@@ -1,0 +1,244 @@
+package app.stolenguard.ui
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.os.Bundle
+import android.os.Build
+import android.os.CancellationSignal
+import android.provider.Settings
+import android.hardware.biometrics.BiometricPrompt
+import android.view.WindowManager
+import android.view.KeyEvent
+import android.media.AudioManager
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
+import android.widget.TextView
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.text.Editable
+import android.text.TextWatcher
+import app.stolenguard.R
+import app.stolenguard.data.ProtectionRepository
+import app.stolenguard.data.RecoveryMode
+import app.stolenguard.data.EventClass
+import app.stolenguard.data.RecoveryEvent
+import app.stolenguard.data.RecoveryEventStore
+import app.stolenguard.data.ContactDisclosure
+import app.stolenguard.recovery.RecoveryService
+import app.stolenguard.recovery.StopAttemptLimiter
+import app.stolenguard.admin.FortifiedRecovery
+
+class RecoveryActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
+            )
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SECURE)
+        setContentView(R.layout.activity_recovery)
+        val repository = ProtectionRepository(this)
+        prioritizeOwnerControls()
+        bindMode(repository)
+        bindRecoveryContacts(repository)
+        bindMissingBiometric(repository)
+        bindOwnerDrawer(repository)
+        bindConnectivityControls(repository)
+        if (repository.recoveryMode == RecoveryMode.STOLEN) {
+            FortifiedRecovery.enter(this)
+        }
+        val limiter = StopAttemptLimiter(this)
+        val pinInput = findViewById<EditText>(R.id.recovery_pin_input)
+        val stopButton = findViewById<Button>(R.id.stop_recovery_button)
+        stopButton.isEnabled = false
+        stopButton.alpha = 0.42f
+        pinInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(value: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(value: CharSequence?, start: Int, before: Int, count: Int) {
+                val ready = !value.isNullOrBlank()
+                stopButton.isEnabled = ready
+                stopButton.animate().alpha(if (ready) 1f else 0.42f).setDuration(180L).start()
+            }
+            override fun afterTextChanged(value: Editable?) = Unit
+        })
+        stopButton.setOnClickListener {
+            val blockedFor = limiter.secondsRemaining()
+            if (blockedFor > 0) {
+                toast("Try again in $blockedFor seconds")
+                return@setOnClickListener
+            }
+            val candidate = pinInput.text.toString().toCharArray()
+            pinInput.text.clear()
+            if (repository.stopPinMatches(candidate)) {
+                limiter.clear()
+                stopRecovery(repository, "Owner PIN accepted")
+            } else {
+                limiter.recordFailure()
+                RecoveryEventStore(this).record(
+                    RecoveryEvent(
+                        if (repository.isRecoveryDrill) EventClass.DRILL else EventClass.REAL,
+                        "Incorrect Owner PIN attempt",
+                        "Stop request was rejected",
+                    ),
+                )
+                toast("Incorrect stop PIN")
+            }
+        }
+    }
+
+    private fun bindMissingBiometric(repository: ProtectionRepository) {
+        if (repository.recoveryMode != RecoveryMode.MISSING || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        findViewById<Button>(R.id.biometric_stop_button).apply {
+            visibility = View.VISIBLE
+            setOnClickListener {
+                BiometricPrompt.Builder(this@RecoveryActivity)
+                    .setTitle("Stop MISSING search")
+                    .setSubtitle("Confirm that you found your phone")
+                    .setNegativeButton("Use Owner PIN", mainExecutor) { _, _ -> }
+                    .build()
+                    .authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
+                            stopRecovery(repository, "Device biometric accepted")
+                        }
+                    })
+            }
+        }
+    }
+
+    private fun stopRecovery(repository: ProtectionRepository, detail: String) {
+        val wasDrill = repository.isRecoveryDrill
+        RecoveryEventStore(this).record(
+            RecoveryEvent(
+                if (repository.isRecoveryDrill) EventClass.DRILL else EventClass.REAL,
+                "${repository.recoveryMode.name} response stopped",
+                detail,
+            ),
+        )
+        FortifiedRecovery.exit(this)
+        repository.setRecoveryActive(false)
+        startService(RecoveryService.stopIntent(this))
+        if (wasDrill) finish() else finishAndRemoveTask()
+    }
+
+    private fun bindMode(repository: ProtectionRepository) {
+        val missing = repository.recoveryMode == RecoveryMode.MISSING
+        findViewById<TextView>(R.id.recovery_status).text = if (missing) "MISSING SEARCH ACTIVE" else "RECOVERY ACTIVE"
+        findViewById<TextView>(R.id.recovery_title).text = if (missing) "Your phone is ringing." else "This phone is lost."
+        findViewById<TextView>(R.id.recovery_message).text = if (missing) {
+            "Follow the ringtone and calm torch pulses. Enter your Owner PIN when you find it."
+        } else {
+            "Thank you for helping it get home. Please contact its owner. The alarm continues until they unlock it."
+        }
+        findViewById<TextView>(R.id.recovery_auth_title).text = if (missing) "Found it?" else "Owner? Unlock"
+        findViewById<TextView>(R.id.recovery_auth_message).text = "Enter your Owner PIN. The Recovery Code cannot stop this response."
+    }
+
+    private fun bindRecoveryContacts(repository: ProtectionRepository) {
+        val contacts = repository.recoveryContacts
+        val hasAllContacts = listOf(contacts.ownerName, contacts.contactOneName, contacts.contactOnePhone, contacts.contactTwoName, contacts.contactTwoPhone).all(String::isNotBlank)
+        val showContacts = hasAllContacts && repository.recoveryMode == RecoveryMode.STOLEN
+        findViewById<View>(R.id.recovery_contacts_card).visibility = if (showContacts) View.VISIBLE else View.GONE
+        if (!showContacts) return
+        findViewById<TextView>(R.id.recovery_owner_name).text = contacts.ownerName
+        findViewById<TextView>(R.id.recovery_owner_phone).visibility = View.GONE
+        findViewById<TextView>(R.id.recovery_contact_one).text = "${contacts.contactOneName}  ·  ${contacts.contactOnePhone}"
+        findViewById<TextView>(R.id.recovery_contact_two).text = "${contacts.contactTwoName}  ·  ${contacts.contactTwoPhone}"
+        val ownerName = findViewById<TextView>(R.id.recovery_owner_name)
+        val ownerPhone = findViewById<TextView>(R.id.recovery_owner_phone)
+        val contactOne = findViewById<TextView>(R.id.recovery_contact_one)
+        val contactTwo = findViewById<TextView>(R.id.recovery_contact_two)
+        val reveal = findViewById<Button>(R.id.reveal_contacts_button)
+        contactOne.isClickable = false
+        contactTwo.isClickable = false
+        when (repository.contactDisclosure) {
+            ContactDisclosure.FULL -> Unit
+            ContactDisclosure.ALTERNATIVES_ONLY -> {
+                ownerName.visibility = View.GONE
+                ownerPhone.visibility = View.GONE
+            }
+            ContactDisclosure.TAP_TO_REVEAL -> {
+                listOf(ownerName, ownerPhone, contactOne, contactTwo).forEach { it.visibility = View.GONE }
+                reveal.visibility = View.VISIBLE
+                reveal.setOnClickListener {
+                    listOf(ownerName, ownerPhone, contactOne, contactTwo).forEach { view -> view.visibility = View.VISIBLE }
+                    reveal.visibility = View.GONE
+                }
+            }
+        }
+    }
+
+    private fun bindOwnerDrawer(repository: ProtectionRepository) {
+        val unlock = findViewById<Button>(R.id.owner_unlock_button)
+        val card = findViewById<LinearLayout>(R.id.recovery_auth_card)
+        unlock.visibility = View.GONE
+        card.visibility = View.VISIBLE
+    }
+
+    private fun prioritizeOwnerControls() {
+        val contacts = findViewById<View>(R.id.recovery_contacts_card)
+        val authentication = findViewById<View>(R.id.recovery_auth_card)
+        val parent = contacts.parent as? LinearLayout ?: return
+        val contactIndex = parent.indexOfChild(contacts)
+        if (parent.indexOfChild(authentication) > contactIndex) {
+            parent.removeView(authentication)
+            parent.addView(authentication, contactIndex)
+        }
+    }
+
+    private fun bindConnectivityControls(repository: ProtectionRepository) {
+        findViewById<Button>(R.id.recovery_connectivity_button).apply {
+            visibility = if (repository.recoveryMode == RecoveryMode.STOLEN) View.VISIBLE else View.GONE
+            setOnClickListener {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY)
+                } else {
+                    Intent(Settings.ACTION_WIRELESS_SETTINGS)
+                }
+                runCatching { startActivity(intent) }.onFailure { toast("Internet controls are unavailable on this device") }
+            }
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) {
+            val audio = getSystemService(AudioManager::class.java)
+            audio.setStreamVolume(AudioManager.STREAM_ALARM, audio.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            val audio = getSystemService(AudioManager::class.java)
+            audio.setStreamVolume(AudioManager.STREAM_ALARM, audio.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
+        }
+    }
+
+    @Deprecated("Recovery cannot be dismissed without authentication")
+    override fun onBackPressed() = Unit
+    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+
+    private fun styleDialog(dialog: AlertDialog) {
+        dialog.window?.decorView?.post { applyDialogTypeface(dialog.window?.decorView) }
+    }
+
+    private fun applyDialogTypeface(view: View?) {
+        if (view == null) return
+        if (view is TextView) {
+            val titleId = resources.getIdentifier("alertTitle", "id", "android")
+            view.typeface = resources.getFont(if (view.id == titleId) R.font.fraunces else R.font.manrope)
+        }
+        if (view is ViewGroup) for (index in 0 until view.childCount) applyDialogTypeface(view.getChildAt(index))
+    }
+}

@@ -1,0 +1,25 @@
+<resources>
+    <style name="Theme.StolenGuard" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/manrope</item><item name="android:colorAccent">@color/gold</item>
+        <item name="android:navigationBarColor">@color/ink</item><item name="android:statusBarColor">@color/ink</item>
+        <item name="android:windowLightStatusBar">false</item><item name="android:windowBackground">@color/ink</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:alertDialogTheme">@style/Theme.StolenGuard.Modal</item>
+    </style>
+    <style name="Theme.StolenGuard.Modal" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:windowBackground">@drawable/bg_modal</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:textColorPrimary">@color/paper</item>
+        <item name="android:textColorSecondary">@color/paper_muted</item>
+        <item name="android:textAppearanceLarge">@style/TextAppearance.StolenGuard.ModalTitle</item>
+        <item name="android:textAppearanceMedium">@style/TextAppearance.StolenGuard.ModalBody</item>
+        <item name="android:textAppearanceSmall">@style/TextAppearance.StolenGuard.ModalBody</item>
+        <item name="android:textAppearanceButton">@style/TextAppearance.StolenGuard.ModalAction</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+        <item name="android:windowNoTitle">false</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+    </style>
+    <style name="Theme.StolenGuard.Launch" parent="Theme.StolenGuard"><item name="android:windowBackground">@color/ink</item></style>
+</resources>

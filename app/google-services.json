@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "637830184455",
+    "project_id": "stolen-guard",
+    "storage_bucket": "stolen-guard.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:637830184455:android:1fcf2f0a67f46fd27074a2",
+        "android_client_info": {
+          "package_name": "app.stolenguard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3TMWgZzLKTOtKY42Z0KtIAy_lif4SSzo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

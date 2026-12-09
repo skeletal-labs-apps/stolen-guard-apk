@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="screen_gutter">22dp</dimen>
+    <dimen name="screen_top">34dp</dimen>
+    <dimen name="card_padding">22dp</dimen>
+    <dimen name="hero_text">34sp</dimen>
+    <dimen name="onboarding_art_size">142dp</dimen>
+</resources>

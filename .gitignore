@@ -1,0 +1,11 @@
+.android-sdk/
+.gradle/
+.gradle-dist/
+commandlinetools-*.zip
+gradle-*-bin.zip
+local.properties
+**/build/
+*.iml
+*.jks
+*.keystore
+signing.properties

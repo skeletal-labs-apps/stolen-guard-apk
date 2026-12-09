@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stolen Guard - Privacy Policy</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1a1a1a; }
+        h1 { font-size: 28px; margin-bottom: 8px; }
+        h2 { font-size: 20px; margin-top: 24px; margin-bottom: 8px; }
+        p { margin-bottom: 16px; }
+        .updated { color: #666; font-size: 14px; margin-bottom: 24px; }
+        a { color: #0066cc; }
+        .note { background: #f5f5f5; padding: 16px; border-radius: 8px; margin-top: 24px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>Stolen Guard — Privacy Policy</h1>
+    <p class="updated">Last updated: December 2026</p>
+
+    <p>Stolen Guard is an anti-theft alarm app for Android. It is triggered by an SMS containing your four-digit recovery code sent to your phone.</p>
+
+    <h2>What we collect</h2>
+    <ul>
+        <li><strong>SMS messages:</strong> Stolen Guard reads incoming SMS messages locally on your device to look for the authorized trigger command (<code>STOLEN ####</code> or <code>MISSING ####</code>). It does not upload, retain, or transmit SMS content to any server.</li>
+        <li><strong>Recovery code and Owner PIN:</strong> Stored locally on your device only, as a PBKDF2-HMAC-SHA256 hash with a random salt. The actual digits are never written to logs or analytics and are never transmitted.</li>
+        <li><strong>Recovery contacts:</strong> Names and phone numbers you optionally enter, stored locally on your device. They appear on the recovery screen so a finder can call them.</li>
+        <li><strong>Device information:</strong> Manufacturer, model, Android version, and capability profile are scanned locally to tailor setup guidance. Not uploaded.</li>
+        <li><strong>Support submissions:</strong> If you use the in-app support form, your message, category, optional contact, app version, device, and install ID are sent to Firestore (Firebase) so we can respond.</li>
+        <li><strong>Anonymous statistics:</strong> Optional. If enabled, app opens, app version, general device model, and crash diagnostics may be reported when internet is available. SMS content, security codes, contacts, and location are never included.</li>
+    </ul>
+
+    <h2>What we do not collect</h2>
+    <ul>
+        <li>Your location history is not retained or uploaded.</li>
+        <li>Your SMS messages are not uploaded or retained.</li>
+        <li>Your recovery code and Owner PIN are never transmitted.</li>
+        <li>We do not sell or share personal data with third parties.</li>
+    </ul>
+
+    <h2>Permissions</h2>
+    <p>Stolen Guard requests SMS receipt, camera (torch), notifications, vibration, foreground service, full-screen intent, device administrator, and battery exemption permissions. These are required for the alarm and recovery features to work and are used only on your device.</p>
+
+    <h2>Children</h2>
+    <p>Stolen Guard is not directed at children under 13 and does not knowingly collect personal data from children.</p>
+
+    <h2>Your rights</h2>
+    <p>You can uninstall Stolen Guard at any time to remove all local data. To request deletion of support submissions, contact us.</p>
+
+    <div class="note">
+        <strong>Important limits:</strong> A powered-off phone cannot receive SMS or run the alarm. Removing the SIM or losing cellular service prevents an SMS trigger from arriving. Modern Android apps cannot force-enable Wi-Fi or mobile data. Stolen Guard is not a substitute for manufacturer theft-protection services (Find My Device, etc.).
+    </div>
+
+    <p>Questions? Contact us through the in-app support form.</p>
+</body>
+</html>

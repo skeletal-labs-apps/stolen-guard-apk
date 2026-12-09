@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/ink" android:gravity="center" android:orientation="vertical" android:padding="32dp">
+    <ImageView android:id="@+id/splash_mark" android:layout_width="88dp" android:layout_height="104dp" android:contentDescription="Stolen Guard shield" android:src="@drawable/shield_mark" />
+    <TextView android:id="@+id/splash_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="26dp" android:fontFamily="@font/fraunces" android:letterSpacing="0.16" android:text="STOLEN GUARD" android:textColor="@color/paper" android:textSize="20sp" android:textStyle="bold" />
+    <TextView android:id="@+id/splash_company" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:letterSpacing="0.12" android:text="BY SKELETAL LABS LIMITED" android:textColor="@color/gold" android:textSize="11sp" android:textStyle="bold" />
+</LinearLayout>

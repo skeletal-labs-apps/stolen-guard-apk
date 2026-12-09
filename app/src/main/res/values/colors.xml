@@ -1,0 +1,15 @@
+<resources>
+    <color name="ink">#F7F4EE</color>
+    <color name="ink_raised">#FFFFFF</color>
+    <color name="ink_soft">#EEE9E0</color>
+    <color name="paper">#1C2129</color>
+    <color name="paper_muted">#66707D</color>
+    <color name="gold">#946E3A</color>
+    <color name="gold_dark">#735329</color>
+    <color name="safe">#617348</color>
+    <color name="safe_surface">#E7EBDB</color>
+    <color name="danger">#9A4942</color>
+    <color name="danger_dark">#F3E4DE</color>
+    <color name="warning_surface">#F2E8D8</color>
+    <color name="stroke">#D8D2C7</color>
+</resources>

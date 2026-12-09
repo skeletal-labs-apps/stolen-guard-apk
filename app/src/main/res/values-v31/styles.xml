@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.StolenGuard.Launch" parent="Theme.StolenGuard">
+        <item name="android:windowSplashScreenBackground">@color/ink</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transition_clear</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
+</resources>
