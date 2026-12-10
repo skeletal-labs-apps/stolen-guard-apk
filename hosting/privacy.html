@@ -1,16 +1,959 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>Stolen Guard Privacy Policy</title>
-<style>:root{color-scheme:dark}body{margin:0;background:#0b0f14;color:#f5f1e8;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}main{width:min(780px,calc(100% - 36px));margin:auto;padding:58px 0}h1,h2{font-family:Georgia,serif}h1{font-size:42px}h2{margin-top:32px;color:#dfbb7b;position:relative}h2:after{content:"";display:block;width:44px;height:2px;margin-top:8px;background:#c39a55;transform:scaleX(0);transform-origin:left;transition:transform .6s ease}h2.is-visible:after{transform:scaleX(1)}p{color:#c0c8d1}a{color:#e3bb75}.policy-intro{font-size:18px;color:#f5f1e8}.policy-section{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}.policy-section.is-visible{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){.policy-section{opacity:1;transform:none;transition:none}}</style>
-</head><body><main>
-<a href="/">← Stolen Guard</a><h1>Privacy policy</h1>
-<p class="policy-intro">Effective 2 December 2026. Stolen Guard is provided by Skeletal Labs Limited to help an owner respond when an Android phone is missing or stolen.</p>
-<div class="policy-section"><h2>Information kept on the phone</h2><p>Recovery Codes are protected with salted password hashes. Owner PIN verification material, recovery contacts, settings, local activity history and recovery state remain on the device during normal offline use. Incoming SMS content is checked locally only for a valid MISSING or STOLEN command and is not uploaded for diagnostics.</p></div>
-<div class="policy-section"><h2>Optional diagnostics and statistics</h2><p>With permission, Firebase may receive an app installation identifier, app version, device manufacturer and model, Android version, capability or setup status, approximate two-letter country code, crashes, non-fatal errors and basic app events. Stolen Guard does not include SMS contents, Recovery Codes, Owner PINs, saved contact names or numbers, precise location, photos, microphone recordings or files in those diagnostics.</p></div>
-<div class="policy-section"><h2>Updates and support</h2><p>Firebase Cloud Messaging and Remote Config deliver product notices and approved update information when internet is available. Information entered into the in-app Support form is sent to Firebase with limited technical details needed to investigate the request. Do not include passwords, Recovery Codes, Owner PINs or private SMS content.</p></div>
-<div class="policy-section"><h2>Choices, retention and deletion</h2><p>Optional analytics and crash reporting can be declined during setup or disabled later under More. Support submissions may be retained for up to 24 months after the last response unless longer retention is required for security, fraud prevention or law. Use More → Support to request deletion and provide the reply address used in the original submission so the request can be verified.</p></div>
-<div class="policy-section"><h2>Services and limitations</h2><p>Stolen Guard uses Google Firebase for installations, Remote Config, push notifications, support storage and—only with consent—analytics and crash reporting. Android and manufacturer restrictions can affect recovery behaviour. No application or transmission system can be guaranteed completely secure.</p></div>
-<div class="policy-section"><h2>Contact</h2><p>Use More → Support inside Stolen Guard to contact Skeletal Labs Limited about privacy, deletion requests or technical issues.</p></div>
-<script>const sections=document.querySelectorAll('.policy-section');const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');entry.target.querySelector('h2').classList.add('is-visible')}}),{threshold:.25});sections.forEach(section=>observer.observe(section));</script>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, follow">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#050507">
+    <title>Privacy Policy — Stolen Guard</title>
+    <meta name="description" content="Stolen Guard privacy policy: what stays on your phone, what optional Firebase diagnostics may receive, and how to request deletion. Skeletal Labs Limited.">
+    <link rel="canonical" href="https://stolen-guard.web.app/privacy.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://stolen-guard.web.app/privacy.html">
+    <meta property="og:title" content="Privacy Policy — Stolen Guard">
+    <meta property="og:description" content="What stays on your phone, and the little that may leave it — only with your consent.">
+    <meta property="og:image" content="https://stolen-guard.web.app/og-image.svg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://stolen-guard.web.app/privacy.html">
+    <meta name="twitter:title" content="Privacy Policy — Stolen Guard">
+    <meta name="twitter:description" content="What stays on your phone, and the little that may leave it — only with your consent.">
+    <meta name="twitter:image" content="https://stolen-guard.web.app/og-image.svg">
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link rel="apple-touch-icon" href="/logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --panel: #0b0b0d;
+            --line: rgba(255, 255, 255, .08);
+            --line2: rgba(255, 255, 255, .16);
+            --text: #ededed;
+            --muted: #a1a1aa;
+            --faint: #6b6b72;
+            --gold: #d4a24e;
+            --gold2: #f0d29a;
+            --gold-dim: rgba(212, 162, 78, .1);
+            --r: 12px;
+            --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            overflow-x: hidden
+        }
+
+        ::selection {
+            background: rgba(212, 162, 78, .28)
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+            border-radius: 4px
+        }
+
+        .skip {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 300;
+            background: var(--gold);
+            color: #16110a;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 14px
+        }
+
+        .skip:focus {
+            left: 0
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        .mono {
+            font-family: var(--mono)
+        }
+
+        /* Static background: grid + one soft glow. No blur filters, no animation = one paint. */
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background: radial-gradient(760px 440px at 50% -90px, rgba(212, 162, 78, .09), transparent 70%)
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+            background-size: 72px 72px;
+            -webkit-mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, #000 30%, transparent 75%);
+            mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, #000 30%, transparent 75%)
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 57px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(5, 5, 5, .72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background .3s
+        }
+
+        nav.scrolled {
+            background: rgba(5, 5, 5, .92)
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            height: 57px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: -.01em
+        }
+
+        .brand svg {
+            width: 26px;
+            height: 30px
+        }
+
+        .brand .g {
+            color: var(--gold)
+        }
+
+        .ver {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line2);
+            border-radius: 6px;
+            padding: 2px 7px
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            list-style: none;
+            margin-left: auto
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            color: var(--muted);
+            transition: color .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--text)
+        }
+
+        .nav-links a[aria-current="page"] {
+            color: var(--text)
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 8px;
+            padding: 10px 18px;
+            transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+            white-space: nowrap
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #1a1408
+        }
+
+        .btn-gold:hover {
+            background: var(--gold2);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(212, 162, 78, .25)
+        }
+
+        .nav-toggle {
+            display: none;
+            margin-left: auto;
+            background: none;
+            border: 1px solid var(--line2);
+            border-radius: 8px;
+            color: var(--text);
+            width: 38px;
+            height: 38px;
+            font-size: 18px
+        }
+
+        .progress {
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold2));
+            transform-origin: 0 50%;
+            transform: scaleX(0)
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-head {
+            padding: 150px 0 50px
+        }
+
+        .crumb {
+            font-size: 12px;
+            color: var(--faint);
+            letter-spacing: .06em;
+            margin-bottom: 22px
+        }
+
+        .crumb span {
+            color: var(--gold)
+        }
+
+        .page-head h1 {
+            font-size: clamp(42px, 6vw, 72px);
+            letter-spacing: -.045em;
+            line-height: .98;
+            font-weight: 700;
+            margin-bottom: 20px
+        }
+
+        .page-head .sub {
+            font-size: clamp(16px, 1.6vw, 18px);
+            color: var(--muted);
+            max-width: 600px
+        }
+
+        .chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px
+        }
+
+        .chip {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+            border: 1px solid var(--line2);
+            border-radius: 999px;
+            padding: 6px 13px
+        }
+
+        /* ===== LAYOUT ===== */
+        .doc {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 64px;
+            padding: 40px 0 100px;
+            align-items: start
+        }
+
+        /* ===== TOC ===== */
+        .toc {
+            position: sticky;
+            top: 90px
+        }
+
+        .toc-label {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--faint);
+            margin-bottom: 16px
+        }
+
+        .toc ol {
+            list-style: none;
+            display: grid;
+            gap: 2px;
+            border-left: 1px solid var(--line)
+        }
+
+        .toc a {
+            display: block;
+            padding: 7px 0 7px 14px;
+            margin-left: -1px;
+            border-left: 1px solid transparent;
+            font-size: 13.5px;
+            color: var(--muted);
+            transition: color .2s, border-color .2s
+        }
+
+        .toc a:hover {
+            color: var(--text)
+        }
+
+        .toc a.active {
+            color: var(--gold);
+            border-left-color: var(--gold)
+        }
+
+        /* ===== CONTENT ===== */
+        .prose {
+            max-width: 680px
+        }
+
+        .prose .summary {
+            border: 1px solid rgba(212, 162, 78, .28);
+            background: rgba(212, 162, 78, .06);
+            border-radius: var(--r);
+            padding: 24px 26px;
+            margin-bottom: 44px
+        }
+
+        .prose .summary h2 {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        .prose .summary h2 svg {
+            width: 16px;
+            height: 16px;
+            color: var(--gold)
+        }
+
+        .prose .summary ul {
+            list-style: none;
+            display: grid;
+            gap: 9px
+        }
+
+        .prose .summary li {
+            font-size: 14px;
+            color: var(--muted);
+            padding-left: 22px;
+            position: relative
+        }
+
+        .prose .summary li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+            font-family: var(--mono);
+            font-size: 12px
+        }
+
+        .policy-section {
+            padding-top: 40px;
+            scroll-margin-top: 80px
+        }
+
+        .policy-section:first-of-type {
+            padding-top: 0
+        }
+
+        .policy-section h2 {
+            font-size: clamp(21px, 2.4vw, 26px);
+            letter-spacing: -.025em;
+            line-height: 1.2;
+            font-weight: 600;
+            margin-bottom: 14px
+        }
+
+        .sec-num {
+            display: block;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .16em;
+            color: var(--gold);
+            margin-bottom: 10px
+        }
+
+        .policy-section p {
+            color: var(--muted);
+            font-size: 15.5px;
+            line-height: 1.75
+        }
+
+        .policy-section p+p {
+            margin-top: 14px
+        }
+
+        .policy-section strong {
+            color: var(--text);
+            font-weight: 600
+        }
+
+        .policy-section code {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--gold2);
+            background: var(--gold-dim);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--line);
+            margin: 44px 0 0
+        }
+
+        /* ===== FOOT CONTACT CARD ===== */
+        .contact-card {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            border-radius: var(--r);
+            padding: 26px;
+            margin-top: 44px
+        }
+
+        .contact-card p {
+            margin-bottom: 18px
+        }
+
+        .contact-card .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--line2);
+            color: var(--text)
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--gold);
+            color: var(--gold)
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 64px 0 40px
+        }
+
+        .foot-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 56px
+        }
+
+        .foot-brand p {
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 300px;
+            margin-top: 16px
+        }
+
+        .foot-col h4 {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--faint);
+            margin-bottom: 18px;
+            font-weight: 500
+        }
+
+        .foot-col ul {
+            list-style: none
+        }
+
+        .foot-col li {
+            margin-bottom: 12px
+        }
+
+        .foot-col a {
+            color: var(--muted);
+            font-size: 14px;
+            transition: color .2s
+        }
+
+        .foot-col a:hover {
+            color: var(--text)
+        }
+
+        .foot-bottom {
+            border-top: 1px solid var(--line);
+            padding-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--faint)
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:1024px) {
+            .doc {
+                grid-template-columns: 1fr;
+                gap: 36px;
+                padding: 24px 0 70px
+            }
+
+            .toc {
+                position: static;
+                border: 1px solid var(--line);
+                background: var(--panel);
+                border-radius: var(--r);
+                padding: 20px 22px
+            }
+
+            .toc ol {
+                border-left: none;
+                grid-template-columns: 1fr 1fr;
+                gap: 0 18px
+            }
+
+            .toc a {
+                padding: 6px 0;
+                border-left: none;
+                margin: 0
+            }
+
+            .toc a.active {
+                color: var(--gold)
+            }
+
+            .foot-grid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 57px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 0;
+                background: #070708;
+                border-bottom: 1px solid var(--line);
+                padding: 8px 24px 16px;
+                margin: 0
+            }
+
+            .nav-links.open {
+                display: flex
+            }
+
+            .nav-links li {
+                border-bottom: 1px solid var(--line)
+            }
+
+            .nav-links li:last-child {
+                border: none
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 14px 0;
+                font-size: 15px
+            }
+
+            .nav-toggle {
+                display: grid;
+                place-items: center
+            }
+
+            .nav-cta {
+                display: none
+            }
+
+            .page-head {
+                padding: 120px 0 36px
+            }
+
+            .toc ol {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:480px) {
+            .ver {
+                display: none
+            }
+
+            .foot-grid {
+                grid-template-columns: 1fr
+            }
+
+            .policy-section p {
+                font-size: 15px
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            html {
+                scroll-behavior: auto
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important
+            }
+        }
+
+        /* Legal text should print cleanly and legibly. */
+        @media print {
+
+            .bg-glow,
+            .bg-grid,
+            nav,
+            footer,
+            .toc,
+            .skip,
+            .progress {
+                display: none !important
+            }
+
+            body {
+                background: #fff;
+                color: #111
+            }
+
+            .page-head {
+                padding: 0 0 24px
+            }
+
+            .crumb,
+            .chip,
+            .sec-num {
+                color: #666
+            }
+
+            .policy-section p,
+            .policy-section strong {
+                color: #111
+            }
+
+            a {
+                color: #111;
+                text-decoration: underline
+            }
+
+            .summary {
+                border-color: #ccc;
+                background: #f7f7f7
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <nav id="nav">
+        <div class="wrap">
+            <a href="/" class="brand" aria-label="Stolen Guard home">
+                <svg viewBox="0 0 200 232" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="sg1a" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f0d29a" />
+                            <stop offset="100%" stop-color="#d4a24e" />
+                        </linearGradient>
+                        <linearGradient id="sg2a" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f5f1e8" />
+                            <stop offset="100%" stop-color="#d4c9b8" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z"
+                        fill="url(#sg1a)" />
+                    <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z"
+                        fill="url(#sg2a)" />
+                    <rect x="90" y="77" width="20" height="49" fill="url(#sg1a)" rx="2" />
+                    <rect x="90" y="139" width="20" height="49" fill="url(#sg1a)" rx="2" />
+                </svg>
+                <span>Stolen<span class="g">Guard</span></span>
+                <span class="ver">v1.0</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/">Home</a></li>
+                <li><a href="how-it-works.html">How it works</a></li>
+                <li><a href="features.html">Features</a></li>
+                <li><a href="download.html">Download</a></li>
+                <li><a href="privacy.html" aria-current="page">Privacy</a></li>
+            </ul>
+            <a href="download.html" class="btn btn-gold nav-cta">Download</a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+            <div class="progress" id="progress"></div>
+        </div>
+    </nav>
+
+    <main id="main">
+        <section class="page-head">
+            <div class="wrap">
+                <p class="crumb mono">stolen-guard <span>/</span> privacy</p>
+                <h1>Privacy policy</h1>
+                <p class="sub">Effective 2 December 2026. Stolen Guard is provided by Skeletal Labs Limited to help an
+                    owner respond when an Android phone is missing or stolen.</p>
+                <div class="chips">
+                    <span class="chip">Effective 2 Dec 2026</span>
+                    <span class="chip">On-device by default</span>
+                    <span class="chip">No account</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="wrap">
+            <div class="doc">
+                <aside class="toc" aria-label="Contents">
+                    <p class="toc-label">Contents</p>
+                    <ol id="tocList">
+                        <li><a href="#summary">In short</a></li>
+                        <li><a href="#on-device">On the phone</a></li>
+                        <li><a href="#diagnostics">Diagnostics</a></li>
+                        <li><a href="#updates">Updates &amp; support</a></li>
+                        <li><a href="#retention">Choices &amp; deletion</a></li>
+                        <li><a href="#limits">Services &amp; limits</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ol>
+                </aside>
+
+                <article class="prose">
+                    <div class="summary" id="summary">
+                        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>In short</h2>
+                        <ul>
+                            <li>Your codes, contacts, settings and recovery state stay on your phone.</li>
+                            <li>Incoming SMS is checked locally — contents are never uploaded.</li>
+                            <li>Optional Firebase diagnostics are sent only with your permission, and you can turn them
+                                off later.</li>
+                            <li>No location, photos, microphone recordings or SMS contents are ever included in
+                                diagnostics.</li>
+                        </ul>
+                    </div>
+
+                    <section class="policy-section" id="on-device">
+                        <span class="sec-num">01</span>
+                        <h2>Information kept on the phone</h2>
+                        <p>Recovery Codes are protected with salted password hashes. Owner PIN verification material,
+                            recovery contacts, settings, local activity history and recovery state remain on the device
+                            during normal offline use. Incoming SMS content is checked locally only for a valid
+                            <strong>MISSING</strong> or <strong>STOLEN</strong> command and is not uploaded for
+                            diagnostics.
+                        </p>
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <section class="policy-section" id="diagnostics">
+                        <span class="sec-num">02</span>
+                        <h2>Optional diagnostics and statistics</h2>
+                        <p>With permission, Firebase may receive an app installation identifier, app version, device
+                            manufacturer and model, Android version, capability or setup status, approximate two-letter
+                            country code, crashes, non-fatal errors and basic app events. Stolen Guard does not include
+                            SMS contents, Recovery Codes, Owner PINs, saved contact names or numbers, precise location,
+                            photos, microphone recordings or files in those diagnostics.</p>
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <section class="policy-section" id="updates">
+                        <span class="sec-num">03</span>
+                        <h2>Updates and support</h2>
+                        <p>Firebase Cloud Messaging and Remote Config deliver product notices and approved update
+                            information when internet is available. Information entered into the in-app Support form is
+                            sent to Firebase with limited technical details needed to investigate the request. Do not
+                            include passwords, Recovery Codes, Owner PINs or private SMS content.</p>
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <section class="policy-section" id="retention">
+                        <span class="sec-num">04</span>
+                        <h2>Choices, retention and deletion</h2>
+                        <p>Optional analytics and crash reporting can be declined during setup or disabled later under
+                            <strong>More</strong>. Support submissions may be retained for up to 24 months after the
+                            last response unless longer retention is required for security, fraud prevention or law. Use
+                            <strong>More → Support</strong> to request deletion and provide the reply address used in
+                            the original submission so the request can be verified.
+                        </p>
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <section class="policy-section" id="limits">
+                        <span class="sec-num">05</span>
+                        <h2>Services and limitations</h2>
+                        <p>Stolen Guard uses Google Firebase for installations, Remote Config, push notifications,
+                            support storage and—only with consent—analytics and crash reporting. Android and
+                            manufacturer restrictions can affect recovery behaviour. No application or transmission
+                            system can be guaranteed completely secure.</p>
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <section class="policy-section" id="contact">
+                        <span class="sec-num">06</span>
+                        <h2>Contact</h2>
+                        <p>Use <strong>More → Support</strong> inside Stolen Guard to contact Skeletal Labs Limited
+                            about privacy, deletion requests or technical issues.</p>
+                        <div class="contact-card">
+                            <p>Privacy question, deletion request or a bug to report? The in-app Support form reaches us
+                                with the technical details already attached — no account needed.</p>
+                            <div class="row">
+                                <a class="btn btn-gold" href="download.html">Download Stolen Guard</a>
+                                <a class="btn btn-ghost" href="features.html">See features</a>
+                            </div>
+                        </div>
+                    </section>
+                </article>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <div class="foot-grid">
+                <div class="foot-brand">
+                    <a href="/" class="brand"><svg viewBox="0 0 200 232" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="sg1c" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f0d29a" />
+                                    <stop offset="100%" stop-color="#d4a24e" />
+                                </linearGradient>
+                                <linearGradient id="sg2c" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#f5f1e8" />
+                                    <stop offset="100%" stop-color="#d4c9b8" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z"
+                                fill="url(#sg1c)" />
+                            <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z"
+                                fill="url(#sg2c)" />
+                            <rect x="90" y="77" width="20" height="49" fill="url(#sg1c)" rx="2" />
+                            <rect x="90" y="139" width="20" height="49" fill="url(#sg1c)" rx="2" />
+                        </svg><span>Stolen<span class="g">Guard</span></span></a>
+                    <p>Offline-first Android anti-theft recovery by Skeletal Labs Limited. Install only from this
+                        official page.</p>
+                </div>
+                <div class="foot-col">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="/">Home</a></li>
+                        <li><a href="how-it-works.html">How it works</a></li>
+                        <li><a href="features.html">Features</a></li>
+                        <li><a href="download.html">Download</a></li>
+                    </ul>
+                </div>
+                <div class="foot-col">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="privacy.html">Privacy policy</a></li>
+                        <li><a href="#limits">Honest limits</a></li>
+                    </ul>
+                </div>
+                <div class="foot-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="https://play.google.com/store/search?q=Skeletal%20Labs%20Limited&c=apps"
+                                target="_blank" rel="noopener">More apps</a></li>
+                        <li><a href="#contact">Support</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="foot-bottom"><span>© 2026 Skeletal Labs Limited. All rights reserved.</span><span>ANDROID 8.0+ ·
+                    PRIVATE DISTRIBUTION</span></div>
+        </div>
+    </footer>
+
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+        /* ---------- nav ---------- */
+        const nav = $('#nav'), prog = $('#progress'), navLinks = $('#navLinks'), navToggle = $('#navToggle');
+        navToggle.addEventListener('click', () => { const open = navLinks.classList.toggle('open'); navToggle.setAttribute('aria-expanded', open) });
+        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { navLinks.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false') }));
+
+        /* ---------- TOC active state (one observer, six targets) ---------- */
+        const tocLinks = [...$$('#tocList a')];
+        const targets = tocLinks.map(a => $(a.getAttribute('href'))).filter(Boolean);
+        const spy = new IntersectionObserver(es => {
+            es.forEach(e => {
+                if (!e.isIntersecting) return;
+                tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+            });
+        }, { rootMargin: '-80px 0px -70% 0px' });
+        targets.forEach(t => spy.observe(t));
+
+        /* ---------- one rAF loop for scroll-driven nav state ---------- */
+        function loop() {
+            nav.classList.toggle('scrolled', scrollY > 40);
+            const h = document.documentElement.scrollHeight - innerHeight;
+            prog.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+    </script>
+</body>
+
+</html>
