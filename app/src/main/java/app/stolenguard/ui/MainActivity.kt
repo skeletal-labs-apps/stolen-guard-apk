@@ -1364,6 +1364,7 @@ class MainActivity : Activity() {
             "stolen-guard.firebaseapp.com",
             "firebasestorage.googleapis.com",
             "storage.googleapis.com",
+            "stolen-guard-hosting.vercel.app",
         )
         const val REQUEST_PERMISSIONS = 1001
         const val REQUEST_RINGTONE = 1002
