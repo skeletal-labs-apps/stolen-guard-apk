@@ -9,3 +9,5 @@ local.properties
 *.jks
 *.keystore
 signing.properties
+.firebase/
+firebase-debug.log
