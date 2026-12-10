@@ -1265,9 +1265,9 @@
         <section class="hero">
             <div class="container">
                 <div class="hero-content">
-                    <div class="badge">● Android 8.0+ · Offline SMS trigger · Private distribution</div>
-                    <h1>Your phone,<br><span class="highlight">protected offline.</span></h1>
-                    <p>Anti-theft alarm triggered by your private SMS recovery code. Full-screen alarm, maximum volume,
+                    <div class="badge" id="heroBadge">● Android 8.0+ · Offline SMS trigger · Private distribution</div>
+                    <h1 id="heroTitle">Your phone,<br><span class="highlight">protected offline.</span></h1>
+                    <p id="heroDesc">Anti-theft alarm triggered by your private SMS recovery code. Full-screen alarm, maximum volume,
                         torch flashing, and optional device lock. Stops only with your Owner PIN — never with the
                         recovery code.</p>
                     <div class="hero-actions"><a class="btn-primary" href="download.html">Download Stolen Guard</a><a
@@ -1466,12 +1466,12 @@
 
         /* ---- 3D phone ---- */
         const SCREENS = [
-            { name: 'Welcome', src: 'sg_onboarding.png' },
-            { name: 'Home', src: 'sg_shell_home.png' },
-            { name: 'Readiness', src: 'sg_guard_health.png' },
-            { name: 'Protected', src: 'sg_page2.png' },
-            { name: 'Set your code', src: 'sg_page3.png' },
-            { name: 'Protection', src: 'sg_protection.png' }
+            { name: 'Welcome', src: 'sg_onboarding.png', badge: '● Android 8.0+ · Offline SMS trigger · Private distribution', title: 'Your phone,<br><span class="highlight">protected offline.</span>', desc: 'Anti-theft alarm triggered by your private SMS recovery code. Full-screen alarm, maximum volume, torch flashing, and optional device lock. Stops only with your Owner PIN — never with the recovery code.' },
+            { name: 'Home', src: 'sg_shell_home.png', badge: '● Step 1 · Set your private codes', title: 'Four-digit Recovery Code<br><span class="highlight">Six-digit Owner PIN</span>', desc: 'Choose a four-digit Recovery Code to activate and a separate six-digit Owner PIN to stop. Both stay on your phone — never uploaded.' },
+            { name: 'Readiness', src: 'sg_guard_health.png', badge: '● Step 2 · Send the trigger SMS', title: 'Text <code>STOLEN ####</code><br><span class="highlight">from any phone</span>', desc: 'Any sender can trigger recovery with your private code. No internet needed — SMS works even in Do Not Disturb mode.' },
+            { name: 'Protected', src: 'sg_page2.png', badge: '● Step 3 · Your phone answers', title: 'Siren · Torch · Vibration<br><span class="highlight">Full-screen alert</span>', desc: 'Alarm streams at maximum volume, torch pulses, vibration fires, and the screen stays on — even if the phone is locked or silent.' },
+            { name: 'Set your code', src: 'sg_page3.png', badge: '● Step 4 · Only you stop it', title: 'Owner PIN cancels recovery<br><span class="highlight">Never the recovery code</span>', desc: 'The four-digit code starts the alarm. It never stops it. Only your six-digit Owner PIN cancels recovery and silences the siren.' },
+            { name: 'Protection', src: 'sg_protection.png', badge: '● Optional · Device Admin lock', title: 'Instant screen lock<br><span class="highlight">on stolen trigger</span>', desc: 'Optional Device Administrator access locks the screen immediately when the theft trigger fires. Fortified Lock Shield on provisioned devices.' }
         ];
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const desktop = matchMedia('(min-width: 1025px)');
@@ -1486,6 +1486,12 @@
             k = (k + SCREENS.length) % SCREENS.length; if (k === cur) return; cur = k;
             imgs.forEach((im, j) => im.classList.toggle('on', j === k));
             [...dots.children].forEach((b, j) => b.setAttribute('aria-current', j === k)); nameEl.textContent = SCREENS[k].name
+            /* also change hero text to match the screen */
+            const s = SCREENS[k];
+            const badgeEl = document.getElementById('heroBadge'), titleEl = document.getElementById('heroTitle'), descEl = document.getElementById('heroDesc');
+            if (badgeEl) badgeEl.textContent = s.badge;
+            if (titleEl) titleEl.innerHTML = s.title;
+            if (descEl) descEl.textContent = s.desc;
         }
         function progress() { const r = track.getBoundingClientRect(), range = track.offsetHeight - innerHeight; return range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 0 }
         function go(k) {
@@ -3191,107 +3197,6 @@
         </div>
     </footer>
 
-    <script>
-        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const desktop = matchMedia('(min-width: 1025px)');
-
-        /* ---------- nav ---------- */
-        const nav = $('#nav'), prog = $('#progress'), navLinks = $('#navLinks'), navToggle = $('#navToggle');
-        navToggle.addEventListener('click', () => { const open = navLinks.classList.toggle('open'); navToggle.setAttribute('aria-expanded', open) });
-        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { navLinks.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false') }));
-
-        /* ---------- reveals (one-shot, unobserved after) ---------- */
-        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
-        $$('.reveal').forEach(el => io.observe(el));
-
-        /* ---------- 3D phone ---------- */
-        const SCREENS = [
-            { name: 'Welcome', src: 'sg_onboarding.png' },
-            { name: 'Home', src: 'sg_shell_home.png' },
-            { name: 'Readiness', src: 'sg_guard_health.png' },
-            { name: 'Protected', src: 'sg_page2.png' },
-            { name: 'Set your code', src: 'sg_page3.png' },
-            { name: 'Protection', src: 'sg_protection.png' }
-        ];
-        const glass = $('#glass'), dots = $('#dots'), nameEl = $('#screenName'), stage = $('#stage'), phone = $('#phone'), track = $('#heroTrack');
-        const imgs = SCREENS.map((s, k) => {
-            const im = new Image(); im.src = s.src; im.alt = s.name + ' screen'; im.draggable = false; im.decoding = 'async'; if (k > 0) im.loading = 'lazy'; glass.appendChild(im);
-            const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Show ' + s.name); b.addEventListener('click', () => go(k)); dots.appendChild(b); return im;
-        });
-        let cur = -1, lastAct = 0;
-        function show(k) { k = (k + SCREENS.length) % SCREENS.length; if (k === cur) return; cur = k; imgs.forEach((im, j) => im.classList.toggle('on', j === k));[...dots.children].forEach((b, j) => b.setAttribute('aria-current', j === k)); nameEl.textContent = SCREENS[k].name }
-        function heroP() { const r = track.getBoundingClientRect(), range = track.offsetHeight - innerHeight; return range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 0 }
-        function go(k) { k = (k + SCREENS.length) % SCREENS.length; lastAct = performance.now(); if (desktop.matches) { const range = track.offsetHeight - innerHeight; scrollTo({ top: track.offsetTop + (k + .5) / SCREENS.length * range, behavior: reduce ? 'auto' : 'smooth' }) } else show(k) }
-        show(0);
-
-        /* tilt + drag */
-        let tx = 0, ty = 0, px = 0, py = 0, dragX = 0, dragY = 0, drag = null, moved = false;
-        addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2 }, { passive: true });
-        stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; moved = false; stage.classList.add('grab'); try { stage.setPointerCapture(e.pointerId) } catch (_) { } });
-        stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; dragY += dx * .5; dragX = Math.max(-45, Math.min(45, dragX - dy * .35)); drag = { x: e.clientX, y: e.clientY } });
-        const endDrag = e => { if (!drag) return; drag = null; stage.classList.remove('grab'); if (!moved && e.target.closest('.front')) go(cur + 1) };
-        stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
-
-        /* pause phone work when hero is off-screen */
-        let heroVisible = true;
-        new IntersectionObserver(es => es.forEach(e => heroVisible = e.isIntersecting), { threshold: 0 }).observe(track);
-
-        /* ---------- steps ---------- */
-        const stepsList = $('#stepsList'), fill = $('#stepsFill'), stepItems = $$('#stepsList li');
-
-        /* ---------- one rAF loop for everything scroll-driven ---------- */
-        function loop() {
-            nav.classList.toggle('scrolled', scrollY > 40);
-            const h = document.documentElement.scrollHeight - innerHeight;
-            prog.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
-            const r = stepsList.getBoundingClientRect();
-            fill.style.setProperty('--fill', Math.min(1, Math.max(0, (innerHeight * .62 - r.top) / r.height)));
-            stepItems.forEach(li => li.classList.toggle('lit', li.getBoundingClientRect().top < innerHeight * .62));
-            if (heroVisible && !document.hidden) {
-                const p = desktop.matches ? heroP() : 0;
-                if (!drag) { dragX *= .94; dragY *= .94 }
-                px += ((reduce ? 0 : tx) - px) * .08; py += ((reduce ? 0 : ty) - py) * .08;
-                const rx = 6 - py * 5 + dragX, ry = -18 + p * 36 + px * 9 + dragY;
-                phone.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-            }
-            requestAnimationFrame(loop);
-        }
-        requestAnimationFrame(loop);
-
-        /* mobile auto-advance */
-        setInterval(() => { if (!desktop.matches && !reduce && heroVisible && !drag && performance.now() - lastAct > 6000) show(cur + 1) }, 3500);
-
-        /* ---------- stat counters ---------- */
-        const cio = new IntersectionObserver(es => es.forEach(e => {
-            if (!e.isIntersecting) return; cio.unobserve(e.target);
-            const el = e.target, to = +el.dataset.to, dec = +(el.dataset.dec || 0);
-            if (reduce) { el.textContent = to.toFixed(dec); return }
-            const t0 = performance.now(), dur = 1300;
-            (function tick(t) { const k = Math.min(1, (t - t0) / dur); el.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(dec); if (k < 1) requestAnimationFrame(tick) })(t0);
-        }), { threshold: .5 });
-        $$('.stat-num span[data-to]').forEach(el => cio.observe(el));
-
-        /* ---------- trigger simulator ---------- */
-        const out = $('#termOut'), input = $('#codeInput');
-        function tline(txt, cls) { const d = document.createElement('div'); d.className = 'tl ' + (cls || ''); d.textContent = txt; out.appendChild(d); out.scrollTop = out.scrollHeight }
-        function send(kind) {
-            const code = input.value.trim();
-            if (!/^\d{4}$/.test(code)) { tline('✗ "' + (code || '∅') + '" is not a 4-digit code — ignored', 'err'); return }
-            const lines = [
-                ['> ' + kind + ' ' + code, 'cmd'],
-                ['✓ Recovery code verified', 'ok'],
-                kind === 'STOLEN' ? ['✓ Alarm armed — volume max · torch flashing · vibration on', 'ok'] : ['✓ Nearby search — gentle chime · torch on · vibration on', 'ok'],
-                ['✓ Full-screen alert displayed', 'ok'],
-                ['■ Stops only with your 6-digit Owner PIN', 'dim']
-            ];
-            lines.forEach((l, i) => setTimeout(() => tline(l[0], l[1]), reduce ? 0 : i * 260));
-            input.value = '';
-        }
-        $('#btnStolen').addEventListener('click', () => send('STOLEN'));
-        $('#btnMissing').addEventListener('click', () => send('MISSING'));
-        input.addEventListener('keydown', e => { if (e.key === 'Enter') send('STOLEN') });
-    </script>
 </body>
 
 </html>
