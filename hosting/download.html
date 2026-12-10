@@ -1,247 +1,1099 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Download Stolen Guard — Official APK</title>
-    <meta name="description" content="Download the official signed Stolen Guard APK. Anti-theft recovery for Android 8.0+ with SMS trigger, full-screen alarm, and Owner PIN stop.">
+    <meta name="description"
+        content="Download the official signed Stolen Guard APK. Anti-theft recovery for Android 8.0+ with SMS trigger, full-screen alarm, and Owner PIN stop.">
+    <meta name="theme-color" content="#050505">
+    <meta property="og:title" content="Download Stolen Guard">
+    <meta property="og:description" content="The official signed release APK for Android 8.0+.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Manrope:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #050507; --surface: rgba(10, 10, 14, 0.6); --surface-elev: rgba(17, 17, 24, 0.7);
-            --ink: #f5f1e8; --ink-muted: #aeb7c2; --gold: #c39a55; --gold-glow: rgba(195, 154, 85, 0.35);
-            --line: rgba(28, 28, 38, 0.6); --transition: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            --bg: #050505;
+            --panel: #0b0b0d;
+            --line: rgba(255, 255, 255, .08);
+            --line2: rgba(255, 255, 255, .16);
+            --text: #ededed;
+            --muted: #a1a1aa;
+            --faint: #6b6b72;
+            --gold: #d4a24e;
+            --gold2: #f0d29a;
+            --gold-dim: rgba(212, 162, 78, .1);
+            --green: #3fb950;
+            --r: 12px;
+            --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body { background: var(--bg); color: var(--ink); font-family: 'Manrope', sans-serif; line-height: 1.6; overflow-x: hidden; }
-        h1, h2, h3, .brand { font-family: 'Fraunces', Georgia, serif; line-height: 1.05; }
-        a { color: var(--gold); text-decoration: none; }
-        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 28px; }
-        .mesh { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
-        .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; animation: float 14s ease-in-out infinite; }
-        .blob-1 { top: -10%; left: -10%; width: 600px; height: 600px; background: radial-gradient(circle, var(--gold-glow) 0%, transparent 60%); animation-delay: 0s; }
-        .blob-2 { bottom: -10%; right: -10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(74, 74, 96, 0.5) 0%, transparent 60%); animation-delay: -4s; }
-        @keyframes float { 0%, 100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-50px) scale(1.1); } 66% { transform: translate(-20px,40px) scale(0.95); } }
-        nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-bottom: 1px solid var(--line); backdrop-filter: blur(24px); background: rgba(5,5,7,0.7); }
-        nav .container { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-        .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
-        .brand-svg { width: 34px; height: 34px; display: block; }
-        .brand span { color: var(--gold); }
-        .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
-        .nav-links a { color: var(--ink-muted); font-size: 15px; font-weight: 500; transition: color 0.2s; text-decoration: none; }
-        .nav-links a:hover { color: var(--ink); }
-        .nav-toggle { display: none; color: var(--ink); font-size: 22px; background: none; border: none; cursor: pointer; }
-        .page-header { padding: 140px 28px 80px; text-align: center; }
-        .page-header h1 { font-size: clamp(48px, 8vw, 80px); margin-bottom: 24px; letter-spacing: -0.02em; }
-        .page-header p { color: var(--ink-muted); font-size: 20px; max-width: 600px; margin: 0 auto 40px; }
-        .download-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-bottom: 100px; align-items: center; }
-        @media (max-width: 768px) { .download-hero { grid-template-columns: 1fr; gap: 40px; } }
-        .download-info h2 { font-size: clamp(36px, 5vw, 56px); margin-bottom: 24px; letter-spacing: -0.02em; }
-        .download-info p { color: var(--ink-muted); font-size: 17px; margin-bottom: 32px; line-height: 1.7; }
-        .version-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; background: rgba(17,17,24,0.6); border: 1px solid var(--line); border-radius: 100px; font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 24px; backdrop-filter: blur(12px); }
-        .download-card { background: rgba(17,17,24,0.5); border: 1px solid var(--line); border-radius: 28px; padding: 48px 40px; backdrop-filter: blur(16px); position: relative; overflow: hidden; }
-        .download-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-        .download-card h3 { font-size: 28px; margin-bottom: 12px; letter-spacing: -0.01em; }
-        .download-card p { color: var(--ink-muted); font-size: 16px; margin-bottom: 32px; }
-        .sha-box { background: rgba(0,0,0,0.4); border: 1px solid var(--line); border-radius: 14px; padding: 20px; font-family: ui-monospace, monospace; font-size: 14px; color: var(--ink-muted); margin-bottom: 32px; word-break: break-all; }
-        .download-actions { display: flex; gap: 20px; flex-wrap: wrap; }
-        .btn-download { background: var(--gold); color: #16110a; padding: 20px 44px; border-radius: 18px; font-weight: 800; font-size: 19px; display: inline-block; transition: all 0.3s ease; border: none; cursor: pointer; position: relative; overflow: hidden; min-width: 200px; text-align: center; text-decoration: none; }
-        .btn-download::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transform: translateX(-100%); transition: 0.5s; }
-        .btn-download:hover::before { transform: translateX(100%); }
-        .btn-download:hover { transform: translateY(-4px); box-shadow: 0 25px 60px var(--gold-glow); }
-        .btn-secondary { background: rgba(17,17,24,0.6); color: var(--ink); padding: 20px 44px; border-radius: 18px; font-weight: 600; font-size: 19px; border: 1px solid var(--line); display: inline-block; transition: all 0.3s ease; cursor: pointer; backdrop-filter: blur(10px); min-width: 200px; text-align: center; text-decoration: none; }
-        .btn-secondary:hover { border-color: var(--ink); transform: translateY(-2px); }
-        .install-steps { margin-top: 80px; }
-        .install-steps h3 { font-size: 28px; margin-bottom: 32px; letter-spacing: -0.02em; }
-        .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 28px; }
-        .step { background: rgba(17,17,24,0.4); border: 1px solid var(--line); border-radius: 20px; padding: 32px 24px; transition: transform 0.3s; }
-        .step:hover { transform: translateY(-4px); }
-        .step-number { font-family: 'Fraunces', serif; font-size: 48px; font-weight: 900; color: #16161e; line-height: 1; margin-bottom: 16px; }
-        .step h4 { font-size: 18px; margin-bottom: 10px; letter-spacing: -0.01em; }
-        .step p { color: var(--ink-muted); font-size: 15px; }
-        .requirements { background: rgba(17,17,24,0.4); border: 1px solid var(--line); border-radius: 20px; padding: 36px 32px; margin-top: 80px; }
-        .requirements h3 { font-size: 24px; margin-bottom: 24px; letter-spacing: -0.01em; }
-        .req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
-        .req-item { display: flex; align-items: center; gap: 14px; }
-        .req-check { width: 20px; height: 20px; border-radius: 6px; background: rgba(195,154,85,0.15); border: 1px solid var(--gold); color: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
-        .req-item span { color: var(--ink-muted); font-size: 15px; }
-        footer { padding: 80px 28px 50px; border-top: 1px solid var(--line); }
-        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px; margin-bottom: 60px; }
-        .footer-brand .brand { font-size: 20px; margin-bottom: 16px; display: block; }
-        .footer-brand p { color: var(--ink-muted); font-size: 14px; line-height: 1.7; }
-        .footer-col h4 { color: var(--ink); font-size: 14px; margin-bottom: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
-        .footer-col ul { list-style: none; }
-        .footer-col li { margin-bottom: 14px; }
-        .footer-col a { color: var(--ink-muted); font-size: 14px; transition: all 0.2s; text-decoration: none; }
-        .footer-col a:hover { color: var(--gold); transform: translateX(4px); }
-        .footer-bottom { border-top: 1px solid var(--line); padding-top: 32px; color: var(--ink-muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-        @media (max-width: 768px) {
-            .nav-links { display: none; position: absolute; top: 72px; left: 0; width: 100%; background: #0a0a0e; border-bottom: 1px solid var(--line); flex-direction: column; padding: 32px 28px; gap: 24px; }
-            .nav-links.active { display: flex; }
-            .nav-toggle { display: block; }
-            .page-header { padding: 110px 24px 60px; }
-            .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
-            .download-card { padding: 36px 28px; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
         }
-        @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            overflow-x: hidden
+        }
+
+        ::selection {
+            background: rgba(212, 162, 78, .28)
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+            border-radius: 4px
+        }
+
+        .skip {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 300;
+            background: var(--gold);
+            color: #16110a;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 14px
+        }
+
+        .skip:focus {
+            left: 0
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        .mono {
+            font-family: var(--mono)
+        }
+
+        /* Static background: grid + one soft glow. No blur filters, no animation = one paint. */
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background: radial-gradient(760px 440px at 50% -90px, rgba(212, 162, 78, .09), transparent 70%)
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+            background-size: 72px 72px;
+            -webkit-mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, #000 30%, transparent 75%);
+            mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, #000 30%, transparent 75%)
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 57px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(5, 5, 5, .72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background .3s
+        }
+
+        nav.scrolled {
+            background: rgba(5, 5, 5, .92)
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            height: 57px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: -.01em
+        }
+
+        .brand svg {
+            width: 26px;
+            height: 30px
+        }
+
+        .brand .g {
+            color: var(--gold)
+        }
+
+        .ver {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line2);
+            border-radius: 6px;
+            padding: 2px 7px
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            list-style: none;
+            margin-left: auto
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            color: var(--muted);
+            transition: color .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--text)
+        }
+
+        .nav-links a[aria-current="page"] {
+            color: var(--text)
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 8px;
+            padding: 10px 18px;
+            transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+            white-space: nowrap
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #1a1408
+        }
+
+        .btn-gold:hover {
+            background: var(--gold2);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(212, 162, 78, .25)
+        }
+
+        .btn-lg {
+            padding: 14px 24px;
+            font-size: 15px;
+            border-radius: 10px
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--line2);
+            color: var(--text)
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--gold);
+            color: var(--gold)
+        }
+
+        .nav-toggle {
+            display: none;
+            margin-left: auto;
+            background: none;
+            border: 1px solid var(--line2);
+            border-radius: 8px;
+            color: var(--text);
+            width: 38px;
+            height: 38px;
+            font-size: 18px
+        }
+
+        .progress {
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold2));
+            transform-origin: 0 50%;
+            transform: scaleX(0)
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-head {
+            padding: 150px 0 60px
+        }
+
+        .crumb {
+            font-size: 12px;
+            color: var(--faint);
+            letter-spacing: .06em;
+            margin-bottom: 22px
+        }
+
+        .crumb span {
+            color: var(--gold)
+        }
+
+        .page-head h1 {
+            font-size: clamp(44px, 6.4vw, 76px);
+            letter-spacing: -.045em;
+            line-height: .98;
+            font-weight: 700;
+            margin-bottom: 20px
+        }
+
+        .page-head .sub {
+            font-size: clamp(16px, 1.6vw, 19px);
+            color: var(--muted);
+            max-width: 560px
+        }
+
+        .chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px
+        }
+
+        .chip {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+            border: 1px solid var(--line2);
+            border-radius: 999px;
+            padding: 6px 13px
+        }
+
+        /* ===== SECTIONS ===== */
+        .sec {
+            padding: 70px 0;
+            scroll-margin-top: 70px
+        }
+
+        @media(min-width:1025px) {
+            .sec {
+                content-visibility: auto;
+                contain-intrinsic-size: auto 700px
+            }
+        }
+
+        .kicker {
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .2em;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 18px
+        }
+
+        .sec-head {
+            max-width: 640px;
+            margin-bottom: 40px
+        }
+
+        .sec-head h2 {
+            font-size: clamp(28px, 3.6vw, 38px);
+            letter-spacing: -.035em;
+            line-height: 1.05;
+            font-weight: 700;
+            margin-bottom: 14px
+        }
+
+        .sec-head p {
+            color: var(--muted);
+            font-size: 16px
+        }
+
+        /* ===== DOWNLOAD HERO ===== */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 56px;
+            align-items: start
+        }
+
+        .hero-info h2 {
+            font-size: clamp(30px, 4vw, 42px);
+            letter-spacing: -.035em;
+            line-height: 1.06;
+            font-weight: 700;
+            margin-bottom: 18px
+        }
+
+        .hero-info p {
+            color: var(--muted);
+            font-size: 16px;
+            margin-bottom: 26px
+        }
+
+        .ticks {
+            list-style: none;
+            display: grid;
+            gap: 12px
+        }
+
+        .ticks li {
+            font-size: 14px;
+            color: var(--muted);
+            padding-left: 26px;
+            position: relative
+        }
+
+        .ticks li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+            font-family: var(--mono);
+            font-size: 13px
+        }
+
+        .dl-card {
+            position: relative;
+            background: var(--panel);
+            border: 1px solid var(--line2);
+            border-radius: 16px;
+            padding: 28px;
+            overflow: hidden
+        }
+
+        .dl-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent)
+        }
+
+        .dl-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px
+        }
+
+        .dl-card-top h3 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -.01em
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .08em;
+            color: var(--gold);
+            border: 1px solid rgba(212, 162, 78, .35);
+            background: var(--gold-dim);
+            border-radius: 999px;
+            padding: 4px 11px;
+            text-transform: uppercase
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 162, 78, .16)
+        }
+
+        .dl-actions {
+            display: grid;
+            gap: 10px
+        }
+
+        .dl-actions .btn {
+            justify-content: center;
+            padding: 14px 20px;
+            font-size: 15px;
+            border-radius: 10px
+        }
+
+        .sha {
+            margin-top: 22px;
+            border-top: 1px solid var(--line);
+            padding-top: 20px
+        }
+
+        .sha-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .sha-label span {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--faint)
+        }
+
+        .copy {
+            background: none;
+            border: 1px solid var(--line2);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 6px;
+            transition: color .2s, border-color .2s
+        }
+
+        .copy:hover {
+            color: var(--gold);
+            border-color: var(--gold)
+        }
+
+        .sha-box {
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--muted);
+            background: #060607;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 12px 14px;
+            word-break: break-all;
+            user-select: all
+        }
+
+        /* ===== STEPS ===== */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px
+        }
+
+        .step {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 26px;
+            transition: border-color .25s, transform .25s
+        }
+
+        .step:hover {
+            border-color: rgba(212, 162, 78, .35);
+            transform: translateY(-2px)
+        }
+
+        .step-num {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--gold);
+            letter-spacing: .14em;
+            margin-bottom: 16px;
+            display: block
+        }
+
+        .step h3 {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            margin-bottom: 8px
+        }
+
+        .step p {
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        .path {
+            display: inline-block;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--gold2);
+            background: var(--gold-dim);
+            border-radius: 5px;
+            padding: 2px 7px;
+            margin-top: 10px
+        }
+
+        /* ===== SPECS ===== */
+        .specs {
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            overflow: hidden
+        }
+
+        .spec {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--line);
+            background: var(--panel)
+        }
+
+        .spec:last-child {
+            border-bottom: none
+        }
+
+        .spec span {
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--faint)
+        }
+
+        .spec b {
+            font-weight: 500;
+            font-size: 15px;
+            text-align: right
+        }
+
+        .req-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 16px
+        }
+
+        .req {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 13.5px;
+            color: var(--muted)
+        }
+
+        .req svg {
+            width: 15px;
+            height: 15px;
+            color: var(--gold);
+            flex: none
+        }
+
+        /* ===== NOTE ===== */
+        .note {
+            display: flex;
+            gap: 14px;
+            border: 1px solid rgba(212, 162, 78, .28);
+            background: rgba(212, 162, 78, .06);
+            border-radius: var(--r);
+            padding: 20px 22px;
+            margin-top: 32px
+        }
+
+        .note svg {
+            width: 18px;
+            height: 18px;
+            color: var(--gold);
+            flex: none;
+            margin-top: 2px
+        }
+
+        .note p {
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        .note b {
+            color: var(--text);
+            font-weight: 600
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 64px 0 40px;
+            margin-top: 40px
+        }
+
+        .foot-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 56px
+        }
+
+        .foot-brand p {
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 300px;
+            margin-top: 16px
+        }
+
+        .foot-col h4 {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--faint);
+            margin-bottom: 18px;
+            font-weight: 500
+        }
+
+        .foot-col ul {
+            list-style: none
+        }
+
+        .foot-col li {
+            margin-bottom: 12px
+        }
+
+        .foot-col a {
+            color: var(--muted);
+            font-size: 14px;
+            transition: color .2s
+        }
+
+        .foot-col a:hover {
+            color: var(--text)
+        }
+
+        .foot-bottom {
+            border-top: 1px solid var(--line);
+            padding-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--faint)
+        }
+
+        /* ===== REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .7s ease, transform .7s ease
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 36px
+            }
+
+            .steps {
+                grid-template-columns: 1fr
+            }
+
+            .req-grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .foot-grid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 57px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 0;
+                background: #070708;
+                border-bottom: 1px solid var(--line);
+                padding: 8px 24px 16px;
+                margin: 0
+            }
+
+            .nav-links.open {
+                display: flex
+            }
+
+            .nav-links li {
+                border-bottom: 1px solid var(--line)
+            }
+
+            .nav-links li:last-child {
+                border: none
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 14px 0;
+                font-size: 15px
+            }
+
+            .nav-toggle {
+                display: grid;
+                place-items: center
+            }
+
+            .nav-cta {
+                display: none
+            }
+
+            .spec {
+                grid-template-columns: 1fr;
+                gap: 4px
+            }
+
+            .spec b {
+                text-align: left
+            }
+
+            .page-head {
+                padding: 120px 0 40px
+            }
+
+            .sec {
+                padding: 56px 0
+            }
+        }
+
+        @media(max-width:480px) {
+            .ver {
+                display: none
+            }
+
+            .req-grid {
+                grid-template-columns: 1fr
+            }
+
+            .foot-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            html {
+                scroll-behavior: auto
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none
+            }
+        }
     </style>
 </head>
+
 <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
 
-    <div class="mesh">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-    </div>
-
-    <nav>
-        <div class="container">
-            <a href="/" class="brand">
-                <svg class="brand-svg" viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg">
+    <nav id="nav">
+        <div class="wrap">
+            <a href="/" class="brand" aria-label="Stolen Guard home">
+                <svg viewBox="0 0 200 232" aria-hidden="true">
                     <defs>
-                        <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" style="stop-color:#e3bb75;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#c39a55;stop-opacity:1" />
+                        <linearGradient id="sg1a" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f0d29a" />
+                            <stop offset="100%" stop-color="#d4a24e" />
                         </linearGradient>
-                        <linearGradient id="shieldInk" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" style="stop-color:#f5f1e8;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#d4c9b8;stop-opacity:1" />
+                        <linearGradient id="sg2a" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f5f1e8" />
+                            <stop offset="100%" stop-color="#d4c9b8" />
                         </linearGradient>
                     </defs>
-                    <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#shieldGold)" />
-                    <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="url(#shieldInk)" />
-                    <rect x="90" y="77" width="20" height="49" fill="url(#shieldGold)" rx="2" />
-                    <rect x="90" y="139" width="20" height="49" fill="url(#shieldGold)" rx="2" />
+                    <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z"
+                        fill="url(#sg1a)" />
+                    <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z"
+                        fill="url(#sg2a)" />
+                    <rect x="90" y="77" width="20" height="49" fill="url(#sg1a)" rx="2" />
+                    <rect x="90" y="139" width="20" height="49" fill="url(#sg1a)" rx="2" />
                 </svg>
-                <span>Stolen<span style="color:var(--gold)">Guard</span></span>
+                <span>Stolen<span class="g">Guard</span></span>
+                <span class="ver">v1.0</span>
             </a>
-            <ul class="nav-links">
+            <ul class="nav-links" id="navLinks">
                 <li><a href="/">Home</a></li>
                 <li><a href="how-it-works.html">How it works</a></li>
                 <li><a href="features.html">Features</a></li>
+                <li><a href="download.html" aria-current="page">Download</a></li>
                 <li><a href="privacy.html">Privacy</a></li>
             </ul>
-            <button class="nav-toggle" id="navToggle">☰</button>
+            <a href="download.html" class="btn btn-gold nav-cta">Download</a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+            <div class="progress" id="progress"></div>
         </div>
     </nav>
 
-    <section class="page-header">
-        <div class="container">
-            <h1>Download Stolen Guard</h1>
-            <p>The official signed release APK. Install on Android 8.0 or later. Enable “Install from unknown sources” on your device.</p>
-        </div>
-    </section>
-
-    <section class="download-hero">
-        <div class="download-info">
-            <div class="version-badge">Latest · v1.0.1</div>
-            <h2>Stolen Guard for Android</h2>
-            <p>Anti-theft alarm with SMS trigger, full-screen recovery screen, torch flashing, vibration, and Owner PIN stop. No internet required for the trigger — only your private SMS command.</p>
-        </div>
-        <div class="download-card">
-            <h3>Download APK</h3>
-            <p>Signed release build. Same signing key as previous versions — updates install seamlessly.</p>
-            <div class="sha-box" id="shaBox">SHA-256: loading…</div>
-            <div class="download-actions">
-                <a class="btn-download" href="/release/v1.0.1/stolen-guard-1.0.1.apk" id="dlBtn">Download APK</a>
-                <a class="btn-secondary" href="how-it-works.html">How it works</a>
-            </div>
-        </div>
-    </section>
-
-    <section class="install-steps">
-        <div class="container">
-            <h3>How to install</h3>
-            <div class="steps-grid">
-                <div class="step">
-                    <div class="step-number">01</div>
-                    <h4>Download the APK</h4>
-                    <p>Click the Download button above to get the signed Stolen Guard APK.</p>
-                </div>
-                <div class="step">
-                    <div class="step-number">02</div>
-                    <h4>Allow unknown sources</h4>
-                    <p>On your Android device, go to Settings &gt; Apps &gt; Special app access &gt; Install unknown apps, and enable it for your browser or file manager.</p>
-                </div>
-                <div class="step">
-                    <div class="step-number">03</div>
-                    <h4>Install &amp; set up</h4>
-                    <p>Open the APK, install it, then launch Stolen Guard to create your Recovery Code and Owner PIN.</p>
+    <main id="main">
+        <section class="page-head">
+            <div class="wrap">
+                <p class="crumb mono">stolen-guard <span>/</span> download</p>
+                <h1>Download Stolen Guard</h1>
+                <p class="sub">The official signed release APK. Install on Android 8.0 or later. Enable “Install from
+                    unknown sources” on your device.</p>
+                <div class="chips">
+                    <span class="chip">v1.0.1</span>
+                    <span class="chip">Android 8.0+</span>
+                    <span class="chip">No account</span>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="requirements">
-        <div class="container">
-            <h3>Requirements</h3>
-            <div class="req-grid">
-                <div class="req-item"><div class="req-check">✓</div><span>Android 8.0 (API 26) or later</span></div>
-                <div class="req-item"><div class="req-check">✓</div><span>SMS reception capability</span></div>
-                <div class="req-item"><div class="req-check">✓</div><span>Camera (for torch)</span></div>
-                <div class="req-item"><div class="req-check">✓</div><span>Vibration hardware</span></div>
+        <section class="sec" id="get">
+            <div class="wrap">
+                <div class="hero-grid">
+                    <div class="hero-info reveal">
+                        <h2>Stolen Guard for Android</h2>
+                        <p>Anti-theft alarm with SMS trigger, full-screen recovery screen, torch flashing, vibration,
+                            and Owner PIN stop. No internet required for the trigger — only your private SMS command.
+                        </p>
+                        <ul class="ticks">
+                            <li>Signed release build, same signing key as previous versions</li>
+                            <li>Updates install seamlessly over your existing install</li>
+                            <li>Fully offline — no server, no account, no telemetry</li>
+                        </ul>
+                    </div>
+
+                    <div class="dl-card reveal" id="dlCard">
+                        <div class="dl-card-top">
+                            <h3 id="dlTitle">Download APK</h3>
+                            <span class="badge"><span class="dot"></span><span id="dlVer">Latest · v1.0.1</span></span>
+                        </div>
+                        <div class="dl-actions">
+                            <a class="btn btn-gold" id="dlBtn" href="/release/v1.0.1/stolen-guard-1.0.1.apk"
+                                rel="noopener">Download APK</a>
+                            <a class="btn btn-ghost" href="how-it-works.html">How it works</a>
+                        </div>
+                        <div class="sha">
+                            <div class="sha-label">
+                                <span>SHA-256</span>
+                                <button class="copy" id="copyHash" type="button">Copy</button>
+                            </div>
+                            <div class="sha-box" id="shaBox">
+                                402475D13B70AAF9C2A8FAB288E7DC647598F380A9C5595D421EB81C1BCC20CB</div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+
+        <section class="sec" id="install">
+            <div class="wrap">
+                <div class="sec-head reveal">
+                    <p class="kicker">// Install</p>
+                    <h2>How to install</h2>
+                    <p>Three steps, about a minute. Android will warn you once about installing outside the Play Store —
+                        that's expected for direct distribution.</p>
+                </div>
+                <div class="steps">
+                    <article class="step reveal">
+                        <span class="step-num">01</span>
+                        <h3>Download the APK</h3>
+                        <p>Tap Download APK above to get the signed Stolen Guard package.</p>
+                        <span class="path">.apk</span>
+                    </article>
+                    <article class="step reveal">
+                        <span class="step-num">02</span>
+                        <h3>Allow unknown sources</h3>
+                        <p>On your device, open Settings → Apps → Special app access → Install unknown apps, and enable
+                            it for your browser or file manager.</p>
+                    </article>
+                    <article class="step reveal">
+                        <span class="step-num">03</span>
+                        <h3>Install &amp; set up</h3>
+                        <p>Open the APK, install it, then launch Stolen Guard to create your Recovery Code and Owner
+                            PIN.</p>
+                    </article>
+                </div>
+                <div class="note reveal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="M12 8v5M12 16h.01" />
+                    </svg>
+                    <p><b>Verify before you install.</b> Compare the SHA-256 hash above against the file you downloaded
+                        — on Windows run <code class="mono">certutil -hashfile file.apk SHA256</code>, on macOS run
+                        <code class="mono">shasum -a 256 file.apk</code>. If it doesn't match, don't install it.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="sec" id="requirements">
+            <div class="wrap">
+                <div class="sec-head reveal">
+                    <p class="kicker">// Requirements</p>
+                    <h2>What your phone needs</h2>
+                </div>
+                <div class="specs reveal">
+                    <div class="spec"><span>Operating system</span><b>Android 8.0 (API 26) or later</b></div>
+                    <div class="spec"><span>SMS</span><b>Reception capability</b></div>
+                    <div class="spec"><span>Camera</span><b>Required for torch flash</b></div>
+                    <div class="spec"><span>Vibration</span><b>Vibration hardware</b></div>
+                    <div class="spec"><span>Internet</span><b>Not required to trigger</b></div>
+                    <div class="spec"><span>Account</span><b>None</b></div>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="brand" style="text-decoration:none;color:inherit;">
-                        <svg class="brand-svg" viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg">
+        <div class="wrap">
+            <div class="foot-grid">
+                <div class="foot-brand">
+                    <a href="/" class="brand"><svg viewBox="0 0 200 232" aria-hidden="true">
                             <defs>
-                                <linearGradient id="shieldGoldF" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#e3bb75;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#c39a55;stop-opacity:1" />
+                                <linearGradient id="sg1c" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f0d29a" />
+                                    <stop offset="100%" stop-color="#d4a24e" />
                                 </linearGradient>
-                                <linearGradient id="shieldInkF" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#f5f1e8;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#d4c9b8;stop-opacity:1" />
+                                <linearGradient id="sg2c" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#f5f1e8" />
+                                    <stop offset="100%" stop-color="#d4c9b8" />
                                 </linearGradient>
                             </defs>
-                            <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#shieldGoldF)" />
-                            <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="url(#shieldInkF)" />
-                            <rect x="90" y="77" width="20" height="49" fill="url(#shieldGoldF)" rx="2" />
-                            <rect x="90" y="139" width="20" height="49" fill="url(#shieldGoldF)" rx="2" />
-                        </svg>
-                        <span style="color:var(--ink)">Stolen<span style="color:var(--gold)">Guard</span></span>
-                    </a>
-                    <p>Offline-first Android anti-theft recovery by Skeletal Labs Limited.</p>
+                            <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z"
+                                fill="url(#sg1c)" />
+                            <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z"
+                                fill="url(#sg2c)" />
+                            <rect x="90" y="77" width="20" height="49" fill="url(#sg1c)" rx="2" />
+                            <rect x="90" y="139" width="20" height="49" fill="url(#sg1c)" rx="2" />
+                        </svg><span>Stolen<span class="g">Guard</span></span></a>
+                    <p>Offline-first Android anti-theft recovery by Skeletal Labs Limited. Install only from this
+                        official page.</p>
                 </div>
-                <div class="footer-col"><h4>Product</h4><ul><li><a href="/">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="features.html">Features</a></li></ul></div>
-                <div class="footer-col"><h4>Legal</h4><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="privacy.html">Honest limits</a></li></ul></div>
-                <div class="footer-col"><h4>Company</h4><ul><li><a href="https://play.google.com/store/search?q=Skeletal%20Labs%20Limited&c=apps" target="_blank" rel="noopener">More apps</a></li><li><a href="privacy.html">Support</a></li></ul></div>
+                <div class="foot-col">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="/">Home</a></li>
+                        <li><a href="how-it-works.html">How it works</a></li>
+                        <li><a href="features.html">Features</a></li>
+                        <li><a href="download.html">Download</a></li>
+                    </ul>
+                </div>
+                <div class="foot-col">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="privacy.html">Privacy policy</a></li>
+                        <li><a href="privacy.html">Honest limits</a></li>
+                    </ul>
+                </div>
+                <div class="foot-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="https://play.google.com/store/search?q=Skeletal%20Labs%20Limited&c=apps"
+                                target="_blank" rel="noopener">More apps</a></li>
+                        <li><a href="privacy.html">Support</a></li>
+                    </ul>
+                </div>
             </div>
-            <div class="footer-bottom"><span>&copy; 2026 Skeletal Labs Limited.</span><span>Android 8.0+ · Private</span></div>
+            <div class="foot-bottom"><span>© 2026 Skeletal Labs Limited. All rights reserved.</span><span>ANDROID 8.0+ ·
+                    PRIVATE DISTRIBUTION</span></div>
         </div>
     </footer>
 
     <script>
-        const toggle = document.getElementById('navToggle');
-        const links = document.querySelector('.nav-links');
-        toggle.addEventListener('click', () => links.classList.toggle('active'));
-        document.querySelectorAll('.nav-links a').forEach(a => { a.addEventListener('click', () => links.classList.remove('active')); });
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
-        async function loadLatestRelease() {
+        /* ---------- nav ---------- */
+        const nav = $('#nav'), prog = $('#progress'), navLinks = $('#navLinks'), navToggle = $('#navToggle');
+        navToggle.addEventListener('click', () => { const open = navLinks.classList.toggle('open'); navToggle.setAttribute('aria-expanded', open) });
+        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { navLinks.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false') }));
+
+        /* ---------- reveals (one-shot, unobserved after) ---------- */
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+        $$('.reveal').forEach(el => io.observe(el));
+
+        /* ---------- copy hash ---------- */
+        const shaBox = $('#shaBox'), copyBtn = $('#copyHash');
+        copyBtn.addEventListener('click', async () => {
             try {
-                const resp = await fetch('https://api.github.com/repos/skeletal-labs-limited/stolen-guard/releases/latest', { headers: { 'Accept': 'application/vnd.github+json' } });
-                if (!resp.ok) throw new Error('Not found');
-                const data = await resp.json();
-                const asset = data.assets.find(a => a.name.endsWith('.apk'));
-                if (!asset) throw new Error('No APK asset');
-                const tagName = data.tag_name.replace(/^v/, '');
-                document.getElementById('dlBtn').href = asset.browser_download_url;
-                document.getElementById('dlBtn').textContent = `Download Stolen Guard v${tagName}`;
-                document.querySelector('.version-badge').textContent = `Latest · v${tagName}`;
-                document.querySelector('.download-card h3').textContent = `Stolen Guard v${tagName}`;
-            } catch (err) {
-                document.getElementById('shaBox').textContent = 'SHA-256: 402475D13B70AAF9C2A8FAB288E7DC647598F380A9C5595D421EB81C1BCC20CB';
+                await navigator.clipboard.writeText(shaBox.textContent.trim());
+                copyBtn.textContent = 'Copied';
+            } catch (e) {
+                const r = document.createRange(); r.selectNodeContents(shaBox);
+                const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+                copyBtn.textContent = 'Selected';
             }
+            setTimeout(() => { copyBtn.textContent = 'Copy' }, 1600);
+        });
+
+        /* ---------- latest release (progressive: page works fully without this) ---------- */
+        const dlBtn = $('#dlBtn'), dlTitle = $('#dlTitle'), dlVer = $('#dlVer');
+        (async () => {
+            try {
+                const resp = await fetch('https://api.github.com/repos/skeletal-labs-limited/stolen-guard/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+                if (!resp.ok) return;
+                const data = await resp.json();
+                const asset = (data.assets || []).find(a => a.name.endsWith('.apk'));
+                if (!asset) return;
+                const tag = (data.tag_name || '').replace(/^v/, '');
+                if (!tag) return;
+                dlBtn.href = asset.browser_download_url;
+                dlBtn.textContent = 'Download Stolen Guard v' + tag;
+                dlTitle.textContent = 'Stolen Guard v' + tag;
+                dlVer.textContent = 'Latest · v' + tag;
+                /* GitHub exposes an APK digest on recent releases — use it when present. */
+                if (asset.digest && asset.digest.startsWith('sha256:')) shaBox.textContent = asset.digest.slice(7).toUpperCase();
+            } catch (e) {/* offline or rate-limited: hardcoded release above stands */ }
+        })();
+
+        /* ---------- one rAF loop for scroll-driven nav state ---------- */
+        function loop() {
+            nav.classList.toggle('scrolled', scrollY > 40);
+            const h = document.documentElement.scrollHeight - innerHeight;
+            prog.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+            requestAnimationFrame(loop);
         }
-        loadLatestRelease();
+        requestAnimationFrame(loop);
     </script>
 </body>
+
 </html>

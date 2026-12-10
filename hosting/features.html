@@ -1,198 +1,1027 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Features — Stolen Guard</title>
-    <meta name="description" content="Stolen Guard features: SMS trigger, full-screen alarm, Owner PIN stop, recovery contacts, torch, vibration, device lock.">
+    <meta name="description"
+        content="Stolen Guard features: SMS trigger, full-screen alarm, Owner PIN stop, recovery contacts, torch, vibration, device lock.">
+    <meta name="theme-color" content="#050505">
+    <meta property="og:title" content="Features — Stolen Guard">
+    <meta property="og:description"
+        content="Everything Stolen Guard does when your phone goes missing — and what it deliberately does not.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Manrope:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #050507; --surface: rgba(10, 10, 14, 0.6); --surface-elev: rgba(17, 17, 24, 0.7);
-            --ink: #f5f1e8; --ink-muted: #aeb7c2; --gold: #c39a55; --gold-glow: rgba(195, 154, 85, 0.35);
-            --line: rgba(28, 28, 38, 0.6);
+            --bg: #050505;
+            --panel: #0b0b0d;
+            --line: rgba(255, 255, 255, .08);
+            --line2: rgba(255, 255, 255, .16);
+            --text: #ededed;
+            --muted: #a1a1aa;
+            --faint: #6b6b72;
+            --gold: #d4a24e;
+            --gold2: #f0d29a;
+            --gold-dim: rgba(212, 162, 78, .1);
+            --green: #3fb950;
+            --r: 12px;
+            --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body { background: var(--bg); color: var(--ink); font-family: 'Manrope', sans-serif; line-height: 1.6; overflow-x: hidden; }
-        h1, h2, h3, .brand { font-family: 'Fraunces', Georgia, serif; line-height: 1.05; }
-        a { color: var(--gold); text-decoration: none; }
-        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 28px; }
-        .mesh { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
-        .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; animation: float 14s ease-in-out infinite; }
-        .blob-1 { top: -10%; left: -10%; width: 600px; height: 600px; background: radial-gradient(circle, var(--gold-glow) 0%, transparent 60%); animation-delay: 0s; }
-        .blob-2 { bottom: -10%; right: -10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(74, 74, 96, 0.5) 0%, transparent 60%); animation-delay: -4s; }
-        @keyframes float { 0%, 100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-50px) scale(1.1); } 66% { transform: translate(-20px,40px) scale(0.95); } }
-        nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-bottom: 1px solid var(--line); backdrop-filter: blur(24px); background: rgba(5,5,7,0.7); }
-        nav .container { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-        .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
-        .brand-svg { width: 34px; height: 34px; display: block; }
-        .brand span { color: var(--gold); }
-        .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
-        .nav-links a { color: var(--ink-muted); font-size: 15px; font-weight: 500; transition: color 0.2s; text-decoration: none; }
-        .nav-links a:hover { color: var(--ink); }
-        .nav-download { background: var(--gold); color: #16110a; padding: 11px 24px; border-radius: 12px; font-weight: 800; font-size: 14px; transition: all 0.2s; text-decoration: none; }
-        .nav-download:hover { transform: translateY(-2px); }
-        .nav-toggle { display: none; color: var(--ink); font-size: 22px; background: none; border: none; cursor: pointer; }
-        .page-header { padding: 100px 24px 60px; text-align: center; }
-        .page-header h1 { font-size: clamp(44px, 7vw, 72px); margin-bottom: 20px; letter-spacing: -0.02em; }
-        .page-header p { color: var(--ink-muted); font-size: 19px; max-width: 600px; margin: 0 auto; }
-        .content { padding: 80px 24px; }
-        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; margin-top: 60px; }
-        .card { background: var(--surface-elev); border: 1px solid var(--line); border-radius: 20px; padding: 40px 32px; transition: transform 0.3s; }
-        .card:hover { transform: translateY(-4px); border-color: rgba(195,154,85,0.3); }
-        .card h3 { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 16px; letter-spacing: -0.01em; }
-        .card p { color: var(--ink-muted); font-size: 16px; line-height: 1.7; }
-        .icon { width: 56px; height: 56px; background: rgba(195,154,85,0.1); border: 1px solid rgba(195,154,85,0.2); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; font-size: 28px; }
-        .btn-download { background: var(--gold); color: #16110a; padding: 16px 32px; border-radius: 14px; font-weight: 800; font-size: 17px; display: inline-block; margin-top: 24px; transition: transform 0.2s; text-decoration: none; }
-        .btn-download:hover { transform: translateY(-2px); }
-        footer { padding: 80px 24px 40px; border-top: 1px solid var(--line); }
-        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 60px; }
-        .footer-brand .brand { font-size: 20px; margin-bottom: 16px; display: block; }
-        .footer-brand p { color: var(--ink-muted); font-size: 14px; line-height: 1.7; }
-        .footer-col h4 { color: var(--ink); font-size: 15px; margin-bottom: 20px; font-weight: 700; }
-        .footer-col ul { list-style: none; }
-        .footer-col li { margin-bottom: 12px; }
-        .footer-col a { color: var(--ink-muted); font-size: 14px; transition: color 0.2s; text-decoration: none; }
-        .footer-col a:hover { color: var(--gold); }
-        .footer-bottom { border-top: 1px solid var(--line); padding-top: 32px; color: var(--ink-muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-        @media (max-width: 768px) {
-            .nav-links { display: none; position: absolute; top: 72px; left: 0; width: 100%; background: #0a0a0e; border-bottom: 1px solid var(--line); flex-direction: column; padding: 32px 28px; gap: 24px; }
-            .nav-links.active { display: flex; }
-            .nav-toggle { display: block; }
-            .nav-download { width: 100%; text-align: center; }
-            .page-header { padding: 90px 20px 50px; }
-            .content { padding: 60px 20px; }
-            .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
         }
-        @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            overflow-x: hidden
+        }
+
+        ::selection {
+            background: rgba(212, 162, 78, .28)
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+            border-radius: 4px
+        }
+
+        .skip {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 300;
+            background: var(--gold);
+            color: #16110a;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 14px
+        }
+
+        .skip:focus {
+            left: 0
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        .mono {
+            font-family: var(--mono)
+        }
+
+        /* Static background: grid + one soft glow. No blur filters, no animation = one paint. */
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background: radial-gradient(760px 440px at 50% -90px, rgba(212, 162, 78, .09), transparent 70%)
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+            background-size: 72px 72px;
+            -webkit-mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, #000 30%, transparent 75%);
+            mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, #000 30%, transparent 75%)
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 57px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(5, 5, 5, .72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background .3s
+        }
+
+        nav.scrolled {
+            background: rgba(5, 5, 5, .92)
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            height: 57px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: -.01em
+        }
+
+        .brand svg {
+            width: 26px;
+            height: 30px
+        }
+
+        .brand .g {
+            color: var(--gold)
+        }
+
+        .ver {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line2);
+            border-radius: 6px;
+            padding: 2px 7px
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            list-style: none;
+            margin-left: auto
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            color: var(--muted);
+            transition: color .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--text)
+        }
+
+        .nav-links a[aria-current="page"] {
+            color: var(--text)
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 8px;
+            padding: 10px 18px;
+            transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+            white-space: nowrap
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #1a1408
+        }
+
+        .btn-gold:hover {
+            background: var(--gold2);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(212, 162, 78, .25)
+        }
+
+        .btn-lg {
+            padding: 14px 24px;
+            font-size: 15px;
+            border-radius: 10px
+        }
+
+        .nav-toggle {
+            display: none;
+            margin-left: auto;
+            background: none;
+            border: 1px solid var(--line2);
+            border-radius: 8px;
+            color: var(--text);
+            width: 38px;
+            height: 38px;
+            font-size: 18px
+        }
+
+        .progress {
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold2));
+            transform-origin: 0 50%;
+            transform: scaleX(0)
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-head {
+            padding: 150px 0 70px
+        }
+
+        .crumb {
+            font-size: 12px;
+            color: var(--faint);
+            letter-spacing: .06em;
+            margin-bottom: 22px
+        }
+
+        .crumb span {
+            color: var(--gold)
+        }
+
+        .page-head h1 {
+            font-size: clamp(44px, 6.4vw, 76px);
+            letter-spacing: -.045em;
+            line-height: .98;
+            font-weight: 700;
+            margin-bottom: 20px
+        }
+
+        .page-head .sub {
+            font-size: clamp(16px, 1.6vw, 19px);
+            color: var(--muted);
+            max-width: 560px
+        }
+
+        .chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px
+        }
+
+        .chip {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+            border: 1px solid var(--line2);
+            border-radius: 999px;
+            padding: 6px 13px
+        }
+
+        /* ===== SECTIONS ===== */
+        .sec {
+            padding: 90px 0;
+            scroll-margin-top: 70px
+        }
+
+        @media(min-width:1025px) {
+            .sec {
+                content-visibility: auto;
+                contain-intrinsic-size: auto 800px
+            }
+        }
+
+        .kicker {
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .2em;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 18px
+        }
+
+        .sec-head {
+            max-width: 640px;
+            margin-bottom: 48px
+        }
+
+        .sec-head h2 {
+            font-size: clamp(30px, 4.2vw, 44px);
+            letter-spacing: -.035em;
+            line-height: 1.05;
+            font-weight: 700;
+            margin-bottom: 16px
+        }
+
+        .sec-head p {
+            color: var(--muted);
+            font-size: 17px
+        }
+
+        /* ===== BENTO CARDS ===== */
+        .bento {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 28px;
+            transition: border-color .25s, transform .25s
+        }
+
+        .card:hover {
+            border-color: rgba(212, 162, 78, .35);
+            transform: translateY(-2px)
+        }
+
+        .s4 {
+            grid-column: span 4
+        }
+
+        .s2 {
+            grid-column: span 2
+        }
+
+        .s6 {
+            grid-column: span 6
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px
+        }
+
+        .card .ic {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--line2);
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: var(--gold)
+        }
+
+        .card .ic svg {
+            width: 20px;
+            height: 20px
+        }
+
+        .idx {
+            font-size: 12px;
+            color: var(--faint)
+        }
+
+        .card h3 {
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            margin-bottom: 8px
+        }
+
+        .card p {
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        .card code {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--gold2);
+            background: var(--gold-dim);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .codebox {
+            margin-top: 18px;
+            background: #060607;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-family: var(--mono);
+            font-size: 13px;
+            line-height: 1.9;
+            color: var(--muted);
+            overflow-x: auto;
+            white-space: nowrap
+        }
+
+        .codebox .c {
+            color: var(--gold2)
+        }
+
+        .codebox .d {
+            color: var(--faint)
+        }
+
+        .pin-dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 18px
+        }
+
+        .pin-dots i {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid var(--gold)
+        }
+
+        .pin-dots i.f {
+            background: var(--gold)
+        }
+
+        .admin-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 18px
+        }
+
+        .admin-cols h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px
+        }
+
+        .admin-cols p {
+            font-size: 13px
+        }
+
+        /* ===== SPECS (deliberately absent) ===== */
+        .specs {
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            overflow: hidden
+        }
+
+        .spec {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--line);
+            background: var(--panel)
+        }
+
+        .spec:last-child {
+            border-bottom: none
+        }
+
+        .spec span {
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--faint)
+        }
+
+        .spec b {
+            font-weight: 500;
+            font-size: 15px;
+            text-align: right
+        }
+
+        .spec b.no {
+            color: var(--gold)
+        }
+
+        /* ===== DOWNLOAD ===== */
+        .dl {
+            position: relative;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 72px 32px;
+            text-align: center;
+            overflow: hidden;
+            background: var(--panel)
+        }
+
+        .dl::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+            background-size: 56px 56px;
+            -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000, transparent 75%);
+            mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000, transparent 75%)
+        }
+
+        .dl>* {
+            position: relative
+        }
+
+        .dl h2 {
+            font-size: clamp(34px, 5vw, 56px);
+            letter-spacing: -.04em;
+            font-weight: 700;
+            margin-bottom: 16px
+        }
+
+        .dl p {
+            color: var(--muted);
+            max-width: 520px;
+            margin: 0 auto 32px
+        }
+
+        .dl .meta {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--faint);
+            margin-top: 24px;
+            line-height: 2;
+            letter-spacing: .06em
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 64px 0 40px
+        }
+
+        .foot-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 56px
+        }
+
+        .foot-brand p {
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 300px;
+            margin-top: 16px
+        }
+
+        .foot-col h4 {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--faint);
+            margin-bottom: 18px;
+            font-weight: 500
+        }
+
+        .foot-col ul {
+            list-style: none
+        }
+
+        .foot-col li {
+            margin-bottom: 12px
+        }
+
+        .foot-col a {
+            color: var(--muted);
+            font-size: 14px;
+            transition: color .2s
+        }
+
+        .foot-col a:hover {
+            color: var(--text)
+        }
+
+        .foot-bottom {
+            border-top: 1px solid var(--line);
+            padding-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--faint)
+        }
+
+        /* ===== REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .7s ease, transform .7s ease
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:1024px) {
+            .foot-grid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 57px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 0;
+                background: #070708;
+                border-bottom: 1px solid var(--line);
+                padding: 8px 24px 16px;
+                margin: 0
+            }
+
+            .nav-links.open {
+                display: flex
+            }
+
+            .nav-links li {
+                border-bottom: 1px solid var(--line)
+            }
+
+            .nav-links li:last-child {
+                border: none
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 14px 0;
+                font-size: 15px
+            }
+
+            .nav-toggle {
+                display: grid;
+                place-items: center
+            }
+
+            .nav-cta {
+                display: none
+            }
+
+            .s4,
+            .s2,
+            .s6 {
+                grid-column: span 6
+            }
+
+            .admin-cols {
+                grid-template-columns: 1fr
+            }
+
+            .spec {
+                grid-template-columns: 1fr;
+                gap: 4px
+            }
+
+            .spec b {
+                text-align: left
+            }
+
+            .sec {
+                padding: 70px 0
+            }
+
+            .page-head {
+                padding: 120px 0 50px
+            }
+        }
+
+        @media(max-width:480px) {
+            .ver {
+                display: none
+            }
+
+            .foot-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            html {
+                scroll-behavior: auto
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none
+            }
+        }
     </style>
 </head>
+
 <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
 
-    <div class="mesh">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-    </div>
-
-    <nav>
-        <div class="container">
-            <a href="/" class="brand">
-                <svg class="brand-svg" viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg">
+    <nav id="nav">
+        <div class="wrap">
+            <a href="/" class="brand" aria-label="Stolen Guard home">
+                <svg viewBox="0 0 200 232" aria-hidden="true">
                     <defs>
-                        <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" style="stop-color:#e3bb75;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#c39a55;stop-opacity:1" />
+                        <linearGradient id="sg1a" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f0d29a" />
+                            <stop offset="100%" stop-color="#d4a24e" />
                         </linearGradient>
-                        <linearGradient id="shieldInk" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" style="stop-color:#f5f1e8;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#d4c9b8;stop-opacity:1" />
+                        <linearGradient id="sg2a" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f5f1e8" />
+                            <stop offset="100%" stop-color="#d4c9b8" />
                         </linearGradient>
                     </defs>
-                    <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#shieldGold)" />
-                    <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="url(#shieldInk)" />
-                    <rect x="90" y="77" width="20" height="49" fill="url(#shieldGold)" rx="2" />
-                    <rect x="90" y="139" width="20" height="49" fill="url(#shieldGold)" rx="2" />
+                    <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z"
+                        fill="url(#sg1a)" />
+                    <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z"
+                        fill="url(#sg2a)" />
+                    <rect x="90" y="77" width="20" height="49" fill="url(#sg1a)" rx="2" />
+                    <rect x="90" y="139" width="20" height="49" fill="url(#sg1a)" rx="2" />
                 </svg>
-                <span>Stolen<span style="color:var(--gold)">Guard</span></span>
+                <span>Stolen<span class="g">Guard</span></span>
+                <span class="ver">v1.0</span>
             </a>
-            <ul class="nav-links">
+            <ul class="nav-links" id="navLinks">
                 <li><a href="/">Home</a></li>
                 <li><a href="how-it-works.html">How it works</a></li>
-                <li><a href="features.html">Features</a></li>
+                <li><a href="features.html" aria-current="page">Features</a></li>
                 <li><a href="download.html">Download</a></li>
                 <li><a href="privacy.html">Privacy</a></li>
             </ul>
-            <a href="download.html" class="nav-download">Download</a>
-            <button class="nav-toggle" id="navToggle">☰</button>
+            <a href="download.html" class="btn btn-gold nav-cta">Download</a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+            <div class="progress" id="progress"></div>
         </div>
     </nav>
 
-    <section class="page-header">
-        <div class="container">
-            <h1>Features</h1>
-            <p>Everything Stolen Guard does when your phone goes missing — and what it deliberately does not.</p>
-        </div>
-    </section>
-
-    <section class="content">
-        <div class="container">
-            <div class="feature-grid">
-                <div class="card">
-                    <div class="icon">📱</div>
-                    <h3>SMS Trigger</h3>
-                    <p>Any sender can activate recovery with <code>STOLEN ####</code> or <code>MISSING ####</code> — your private four-digit code. Plain keywords never activate. No internet needed for the trigger.</p>
-                </div>
-                <div class="card">
-                    <div class="icon">🔊</div>
-                    <h3>Full-Screen Alarm</h3>
-                    <p>Siren loops through the built-in speaker, torch flashes (450 ms pulses in STOLEN mode), vibration pattern activates, and alarm stream forced to maximum — even in silent or Do Not Disturb mode.</p>
-                </div>
-                <div class="card">
-                    <div class="icon">🔒</div>
-                    <h3>Owner PIN Stop</h3>
-                    <p>The four-digit recovery code starts the alarm. It never stops it. Only your separate six-digit Owner PIN cancels recovery — or biometrics in MISSING mode.</p>
-                </div>
-                <div class="card">
-                    <div class="icon">📍</div>
-                    <h3>Recovery Contacts</h3>
-                    <p>Show up to two trusted contacts a finder can call. Optional tap-to-reveal disclosure keeps phone numbers private until needed.</p>
-                </div>
-                <div class="card">
-                    <div class="icon">🔋</div>
-                    <h3>Battery-Aware</h3>
-                    <p>No persistent background service while armed. The receiver wakes only on SMS, then exits. Location requested after activation, not polled continuously.</p>
-                </div>
-                <div class="card">
-                    <div class="icon">🛡️</div>
-                    <h3>Device Admin</h3>
-                    <p>Optional Device Administrator access for immediate screen lock on stolen trigger. Fortified Lock Shield available on Device Owner-provisioned devices.</p>
+    <main id="main">
+        <section class="page-head">
+            <div class="wrap">
+                <p class="crumb mono">stolen-guard <span>/</span> features</p>
+                <h1>Features</h1>
+                <p class="sub">Everything Stolen Guard does when your phone goes missing — and what it deliberately does
+                    not.</p>
+                <div class="chips">
+                    <span class="chip">6 features</span>
+                    <span class="chip">Offline-first</span>
+                    <span class="chip">No account</span>
                 </div>
             </div>
-            <div style="text-align:center;margin-top:60px;"><a class="btn-download" href="download.html">Download Stolen Guard</a></div>
-        </div>
-    </section>
+        </section>
+
+        <section class="sec" id="features">
+            <div class="wrap">
+                <div class="bento">
+                    <article class="card s4 reveal">
+                        <div class="card-top">
+                            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path
+                                        d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                                </svg></div>
+                            <span class="idx mono">01</span>
+                        </div>
+                        <h3>SMS trigger</h3>
+                        <p>Any sender can activate recovery with <code>STOLEN ####</code> or <code>MISSING ####</code> —
+                            your private four-digit code. Plain keywords never activate. No internet needed for the
+                            trigger.</p>
+                        <div class="codebox">
+                            <div><span class="d">$</span> send <span class="c">STOLEN 4821</span> <span class="d">→ full
+                                    theft response</span></div>
+                            <div><span class="d">$</span> send <span class="c">MISSING 4821</span> <span class="d">→
+                                    calm nearby search</span></div>
+                        </div>
+                    </article>
+                    <article class="card s2 reveal">
+                        <div class="card-top">
+                            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg></div>
+                            <span class="idx mono">02</span>
+                        </div>
+                        <h3>Owner PIN stop</h3>
+                        <p>The four-digit recovery code starts the alarm. It never stops it. Only your separate
+                            six-digit Owner PIN cancels recovery — or biometrics in MISSING mode.</p>
+                        <div class="pin-dots" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i
+                                class="f"></i><i class="f"></i><i class="f"></i></div>
+                    </article>
+                    <article class="card s2 reveal">
+                        <div class="card-top">
+                            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                </svg></div>
+                            <span class="idx mono">03</span>
+                        </div>
+                        <h3>Full-screen alarm</h3>
+                        <p>Siren loops through the built-in speaker, torch flashes, vibration activates, and the alarm
+                            stream is forced to maximum — even in silent or Do Not Disturb mode.</p>
+                        <div class="codebox">
+                            <div><span class="d">torch</span> <span class="c">450 ms</span> <span class="d">pulses ·
+                                    STOLEN</span></div>
+                            <div><span class="d">volume</span> <span class="c">max</span> <span class="d">· DND
+                                    override</span></div>
+                        </div>
+                    </article>
+                    <article class="card s2 reveal">
+                        <div class="card-top">
+                            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                </svg></div>
+                            <span class="idx mono">04</span>
+                        </div>
+                        <h3>Recovery contacts</h3>
+                        <p>Show up to two trusted contacts a finder can call. Optional tap-to-reveal disclosure keeps
+                            phone numbers private until needed.</p>
+                    </article>
+                    <article class="card s2 reveal">
+                        <div class="card-top">
+                            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <rect x="1" y="6" width="18" height="12" rx="2" />
+                                    <path d="M23 13v-2" />
+                                    <rect x="4" y="9" width="9" height="6" fill="currentColor" stroke="none" />
+                                </svg></div>
+                            <span class="idx mono">05</span>
+                        </div>
+                        <h3>Battery-aware</h3>
+                        <p>No persistent background service while armed. The receiver wakes only on SMS, then exits.
+                            Location is requested after activation, not polled continuously.</p>
+                        <div class="codebox">
+                            <div><span class="d">service</span> <span class="c">none</span> <span class="d">while
+                                    armed</span></div>
+                            <div><span class="d">location</span> <span class="c">after</span> <span class="d">activation
+                                    only</span></div>
+                        </div>
+                    </article>
+                    <article class="card s6 reveal">
+                        <div class="card-top">
+                            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                    <path d="M9 12l2 2 4-4" />
+                                </svg></div>
+                            <span class="idx mono">06</span>
+                        </div>
+                        <h3>Device admin</h3>
+                        <p>Optional hardening for the moments when recovery needs to be unstoppable.</p>
+                        <div class="admin-cols">
+                            <div>
+                                <h4>Device Administrator</h4>
+                                <p>Optional Device Administrator access for immediate screen lock on a stolen trigger.
+                                </p>
+                            </div>
+                            <div>
+                                <h4>Fortified Lock Shield</h4>
+                                <p>Available on Device Owner-provisioned devices, for managed and shared handsets.</p>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="sec" id="absent">
+            <div class="wrap">
+                <div class="sec-head reveal">
+                    <p class="kicker">// Deliberately absent</p>
+                    <h2>What it does not do.</h2>
+                    <p>Every feature above exists because it works offline. Everything below was left out on purpose —
+                        and that restraint is the product.</p>
+                </div>
+                <div class="specs reveal">
+                    <div class="spec"><span>GPS tracking</span><b class="no">Never — location only after activation</b>
+                    </div>
+                    <div class="spec"><span>Remote wipe</span><b class="no">No — it recovers, it doesn't erase</b></div>
+                    <div class="spec"><span>Cloud backup</span><b class="no">None — codes stay on the device</b></div>
+                    <div class="spec"><span>Background service</span><b class="no">None while armed</b></div>
+                    <div class="spec"><span>Account / sign-in</span><b class="no">None</b></div>
+                    <div class="spec"><span>Ads / analytics</span><b class="no">None</b></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="sec" id="download">
+            <div class="wrap">
+                <div class="dl reveal">
+                    <p class="kicker">// Download</p>
+                    <h2>Get Stolen Guard</h2>
+                    <p>One small APK. Set your codes in under a minute, and your phone is ready to answer back —
+                        anywhere, even with no signal.</p>
+                    <a class="btn btn-gold btn-lg" href="download.html">Download the APK</a>
+                    <p class="meta">ANDROID 8.0+ · FREE · NO ACCOUNT<br>SHA-256 — replace with your build hash</p>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="brand" style="text-decoration:none;color:inherit;">
-                        <svg class="brand-svg" viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg">
+        <div class="wrap">
+            <div class="foot-grid">
+                <div class="foot-brand">
+                    <a href="/" class="brand"><svg viewBox="0 0 200 232" aria-hidden="true">
                             <defs>
-                                <linearGradient id="shieldGoldF" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#e3bb75;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#c39a55;stop-opacity:1" />
+                                <linearGradient id="sg1c" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f0d29a" />
+                                    <stop offset="100%" stop-color="#d4a24e" />
                                 </linearGradient>
-                                <linearGradient id="shieldInkF" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#f5f1e8;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#d4c9b8;stop-opacity:1" />
+                                <linearGradient id="sg2c" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#f5f1e8" />
+                                    <stop offset="100%" stop-color="#d4c9b8" />
                                 </linearGradient>
                             </defs>
-                            <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#shieldGoldF)" />
-                            <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="url(#shieldInkF)" />
-                            <rect x="90" y="77" width="20" height="49" fill="url(#shieldGoldF)" rx="2" />
-                            <rect x="90" y="139" width="20" height="49" fill="url(#shieldGoldF)" rx="2" />
-                        </svg>
-                        <span style="color:var(--ink)">Stolen<span style="color:var(--gold)">Guard</span></span>
-                    </a>
-                    <p>Offline-first Android anti-theft recovery by Skeletal Labs Limited.</p>
+                            <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z"
+                                fill="url(#sg1c)" />
+                            <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z"
+                                fill="url(#sg2c)" />
+                            <rect x="90" y="77" width="20" height="49" fill="url(#sg1c)" rx="2" />
+                            <rect x="90" y="139" width="20" height="49" fill="url(#sg1c)" rx="2" />
+                        </svg><span>Stolen<span class="g">Guard</span></span></a>
+                    <p>Offline-first Android anti-theft recovery by Skeletal Labs Limited. Install only from this
+                        official page.</p>
                 </div>
-                <div class="footer-col"><h4>Product</h4><ul><li><a href="/">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="download.html">Download</a></li></ul></div>
-                <div class="footer-col"><h4>Legal</h4><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="privacy.html">Honest limits</a></li></ul></div>
-                <div class="footer-col"><h4>Company</h4><ul><li><a href="https://play.google.com/store/search?q=Skeletal%20Labs%20Limited&c=apps" target="_blank" rel="noopener">More apps</a></li><li><a href="privacy.html">Support</a></li></ul></div>
+                <div class="foot-col">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="/">Home</a></li>
+                        <li><a href="how-it-works.html">How it works</a></li>
+                        <li><a href="features.html">Features</a></li>
+                        <li><a href="download.html">Download</a></li>
+                    </ul>
+                </div>
+                <div class="foot-col">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="privacy.html">Privacy policy</a></li>
+                        <li><a href="privacy.html">Honest limits</a></li>
+                    </ul>
+                </div>
+                <div class="foot-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="https://play.google.com/store/search?q=Skeletal%20Labs%20Limited&c=apps"
+                                target="_blank" rel="noopener">More apps</a></li>
+                        <li><a href="privacy.html">Support</a></li>
+                    </ul>
+                </div>
             </div>
-            <div class="footer-bottom"><span>&copy; 2026 Skeletal Labs Limited.</span><span>Android 8.0+ · Private</span></div>
+            <div class="foot-bottom"><span>© 2026 Skeletal Labs Limited. All rights reserved.</span><span>ANDROID 8.0+ ·
+                    PRIVATE DISTRIBUTION</span></div>
         </div>
     </footer>
 
     <script>
-        const toggle = document.getElementById('navToggle');
-        const links = document.querySelector('.nav-links');
-        toggle.addEventListener('click', () => links.classList.toggle('active'));
-        document.querySelectorAll('.nav-links a').forEach(a => { a.addEventListener('click', () => links.classList.remove('active')); });
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+        /* ---------- nav ---------- */
+        const nav = $('#nav'), prog = $('#progress'), navLinks = $('#navLinks'), navToggle = $('#navToggle');
+        navToggle.addEventListener('click', () => { const open = navLinks.classList.toggle('open'); navToggle.setAttribute('aria-expanded', open) });
+        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { navLinks.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false') }));
+
+        /* ---------- reveals (one-shot, unobserved after) ---------- */
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+        $$('.reveal').forEach(el => io.observe(el));
+
+        /* ---------- one rAF loop for scroll-driven nav state ---------- */
+        function loop() {
+            nav.classList.toggle('scrolled', scrollY > 40);
+            const h = document.documentElement.scrollHeight - innerHeight;
+            prog.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
     </script>
 </body>
+
 </html>

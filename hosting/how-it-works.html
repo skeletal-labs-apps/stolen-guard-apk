@@ -1,196 +1,1056 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>How Stolen Guard Works — Anti-Theft SMS Recovery</title>
-    <meta name="description" content="How Stolen Guard works: set up your Recovery Code and Owner PIN, send STOLEN #### via SMS, and recover your phone with full-screen alarm, torch, and device lock.">
+    <meta name="description"
+        content="How Stolen Guard works: set up your Recovery Code and Owner PIN, send STOLEN #### via SMS, and recover your phone with full-screen alarm, torch, and device lock.">
+    <meta name="theme-color" content="#050505">
+    <meta property="og:title" content="How Stolen Guard Works">
+    <meta property="og:description"
+        content="Set up your codes, send one SMS, and your phone answers back. Fully offline.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Manrope:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #050507; --surface: rgba(10, 10, 14, 0.6); --surface-elev: rgba(17, 17, 24, 0.7);
-            --ink: #f5f1e8; --ink-muted: #aeb7c2; --gold: #c39a55; --gold-glow: rgba(195, 154, 85, 0.35);
-            --line: rgba(28, 28, 38, 0.6); --transition: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            --bg: #050505;
+            --panel: #0b0b0d;
+            --line: rgba(255, 255, 255, .08);
+            --line2: rgba(255, 255, 255, .16);
+            --text: #ededed;
+            --muted: #a1a1aa;
+            --faint: #6b6b72;
+            --gold: #d4a24e;
+            --gold2: #f0d29a;
+            --gold-dim: rgba(212, 162, 78, .1);
+            --green: #3fb950;
+            --r: 12px;
+            --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body { background: var(--bg); color: var(--ink); font-family: 'Manrope', sans-serif; line-height: 1.6; overflow-x: hidden; }
-        h1, h2, h3, .brand { font-family: 'Fraunces', Georgia, serif; line-height: 1.05; }
-        a { color: var(--gold); text-decoration: none; }
-        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 28px; }
-        .mesh { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
-        .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; animation: float 14s ease-in-out infinite; }
-        .blob-1 { top: -10%; left: -10%; width: 600px; height: 600px; background: radial-gradient(circle, var(--gold-glow) 0%, transparent 60%); animation-delay: 0s; }
-        .blob-2 { bottom: -10%; right: -10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(74, 74, 96, 0.5) 0%, transparent 60%); animation-delay: -4s; }
-        @keyframes float { 0%, 100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-50px) scale(1.1); } 66% { transform: translate(-20px,40px) scale(0.95); } }
-        nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-bottom: 1px solid var(--line); backdrop-filter: blur(24px); background: rgba(5,5,7,0.7); }
-        nav .container { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-        .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
-        .brand-svg { width: 34px; height: 34px; display: block; }
-        .brand span { color: var(--gold); }
-        .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
-        .nav-links a { color: var(--ink-muted); font-size: 15px; font-weight: 500; transition: color 0.2s; text-decoration: none; }
-        .nav-links a:hover { color: var(--ink); }
-        .nav-download { background: var(--gold); color: #16110a; padding: 11px 24px; border-radius: 12px; font-weight: 800; font-size: 14px; transition: all 0.2s; text-decoration: none; }
-        .nav-download:hover { transform: translateY(-2px); }
-        .nav-toggle { display: none; color: var(--ink); font-size: 22px; background: none; border: none; cursor: pointer; }
-        .page-header { padding: 100px 24px 60px; text-align: center; }
-        .page-header h1 { font-size: clamp(44px, 7vw, 72px); margin-bottom: 20px; letter-spacing: -0.02em; }
-        .page-header p { color: var(--ink-muted); font-size: 19px; max-width: 600px; margin: 0 auto; }
-        .content { padding: 80px 24px; }
-        .command-box { background: var(--surface-elev); border: 1px solid var(--line); border-radius: 16px; padding: 32px; margin: 40px 0; font-family: ui-monospace, monospace; font-size: 20px; color: var(--gold); text-align: center; letter-spacing: 0.05em; }
-        .command-box .small { font-size: 14px; color: var(--ink-muted); font-family: 'Manrope', sans-serif; display: block; margin-top: 8px; }
-        .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 60px; }
-        .card { background: var(--surface-elev); border: 1px solid var(--line); border-radius: 20px; padding: 36px 28px; }
-        .card h3 { font-family: 'Fraunces', serif; font-size: 20px; margin-bottom: 14px; letter-spacing: -0.01em; }
-        .card p { color: var(--ink-muted); font-size: 15px; }
-        .numbered-list { margin-top: 40px; }
-        .numbered-item { display: flex; gap: 24px; margin-bottom: 40px; }
-        .num { font-family: 'Fraunces', serif; font-size: 56px; font-weight: 900; color: #16161e; line-height: 1; flex-shrink: 0; }
-        .num-content h3 { font-family: 'Fraunces', serif; font-size: 20px; margin-bottom: 10px; letter-spacing: -0.01em; }
-        .num-content p { color: var(--ink-muted); font-size: 15px; }
-        .btn-download { background: var(--gold); color: #16110a; padding: 16px 32px; border-radius: 14px; font-weight: 800; font-size: 17px; display: inline-block; margin-top: 24px; transition: transform 0.2s; }
-        .btn-download:hover { transform: translateY(-2px); }
-        footer { padding: 80px 24px 40px; border-top: 1px solid var(--line); }
-        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 60px; }
-        .footer-brand .brand { font-size: 20px; margin-bottom: 16px; display: block; }
-        .footer-brand p { color: var(--ink-muted); font-size: 14px; line-height: 1.7; }
-        .footer-col h4 { color: var(--ink); font-size: 15px; margin-bottom: 20px; font-weight: 700; }
-        .footer-col ul { list-style: none; }
-        .footer-col li { margin-bottom: 12px; }
-        .footer-col a { color: var(--ink-muted); font-size: 14px; transition: color 0.2s; text-decoration: none; }
-        .footer-col a:hover { color: var(--gold); }
-        .footer-bottom { border-top: 1px solid var(--line); padding-top: 32px; color: var(--ink-muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-        @media (max-width: 768px) {
-            .nav-links { display: none; position: absolute; top: 72px; left: 0; width: 100%; background: #0a0a0e; border-bottom: 1px solid var(--line); flex-direction: column; padding: 32px 28px; gap: 24px; }
-            .nav-links.active { display: flex; }
-            .nav-toggle { display: block; }
-            .nav-download { width: 100%; text-align: center; }
-            .page-header { padding: 90px 20px 50px; }
-            .content { padding: 60px 20px; }
-            .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
         }
-        @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            overflow-x: hidden
+        }
+
+        ::selection {
+            background: rgba(212, 162, 78, .28)
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+            border-radius: 4px
+        }
+
+        .skip {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 300;
+            background: var(--gold);
+            color: #16110a;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 14px
+        }
+
+        .skip:focus {
+            left: 0
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        .mono {
+            font-family: var(--mono)
+        }
+
+        /* Static background: grid + one soft glow. No blur filters, no animation = one paint. */
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background: radial-gradient(760px 440px at 50% -90px, rgba(212, 162, 78, .09), transparent 70%)
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+            background-size: 72px 72px;
+            -webkit-mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, #000 30%, transparent 75%);
+            mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, #000 30%, transparent 75%)
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 57px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(5, 5, 5, .72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background .3s
+        }
+
+        nav.scrolled {
+            background: rgba(5, 5, 5, .92)
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            height: 57px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: -.01em
+        }
+
+        .brand svg {
+            width: 26px;
+            height: 30px
+        }
+
+        .brand .g {
+            color: var(--gold)
+        }
+
+        .ver {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line2);
+            border-radius: 6px;
+            padding: 2px 7px
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            list-style: none;
+            margin-left: auto
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            color: var(--muted);
+            transition: color .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--text)
+        }
+
+        .nav-links a[aria-current="page"] {
+            color: var(--text)
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 8px;
+            padding: 10px 18px;
+            transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+            white-space: nowrap
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #1a1408
+        }
+
+        .btn-gold:hover {
+            background: var(--gold2);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(212, 162, 78, .25)
+        }
+
+        .btn-lg {
+            padding: 14px 24px;
+            font-size: 15px;
+            border-radius: 10px
+        }
+
+        .nav-toggle {
+            display: none;
+            margin-left: auto;
+            background: none;
+            border: 1px solid var(--line2);
+            border-radius: 8px;
+            color: var(--text);
+            width: 38px;
+            height: 38px;
+            font-size: 18px
+        }
+
+        .progress {
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold2));
+            transform-origin: 0 50%;
+            transform: scaleX(0)
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-head {
+            padding: 150px 0 70px
+        }
+
+        .crumb {
+            font-size: 12px;
+            color: var(--faint);
+            letter-spacing: .06em;
+            margin-bottom: 22px
+        }
+
+        .crumb span {
+            color: var(--gold)
+        }
+
+        .page-head h1 {
+            font-size: clamp(44px, 6.4vw, 76px);
+            letter-spacing: -.045em;
+            line-height: .98;
+            font-weight: 700;
+            margin-bottom: 20px
+        }
+
+        .page-head .sub {
+            font-size: clamp(16px, 1.6vw, 19px);
+            color: var(--muted);
+            max-width: 560px
+        }
+
+        .chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px
+        }
+
+        .chip {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+            border: 1px solid var(--line2);
+            border-radius: 999px;
+            padding: 6px 13px
+        }
+
+        /* ===== SECTIONS ===== */
+        .sec {
+            padding: 90px 0;
+            scroll-margin-top: 70px
+        }
+
+        @media(min-width:1025px) {
+            .sec {
+                content-visibility: auto;
+                contain-intrinsic-size: auto 800px
+            }
+        }
+
+        .kicker {
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .2em;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 18px
+        }
+
+        .sec-head {
+            max-width: 640px;
+            margin-bottom: 48px
+        }
+
+        .sec-head h2 {
+            font-size: clamp(30px, 4.2vw, 44px);
+            letter-spacing: -.035em;
+            line-height: 1.05;
+            font-weight: 700;
+            margin-bottom: 16px
+        }
+
+        .sec-head p {
+            color: var(--muted);
+            font-size: 17px
+        }
+
+        /* ===== CARDS ===== */
+        .duo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 28px;
+            transition: border-color .25s, transform .25s
+        }
+
+        .card:hover {
+            border-color: rgba(212, 162, 78, .35);
+            transform: translateY(-2px)
+        }
+
+        .card .ic {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--line2);
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: var(--gold);
+            margin-bottom: 20px
+        }
+
+        .card .ic svg {
+            width: 20px;
+            height: 20px
+        }
+
+        .card-kicker {
+            font-size: 11px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px
+        }
+
+        .card h3 {
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            margin-bottom: 8px
+        }
+
+        .card p {
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        .card code {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--gold2);
+            background: var(--gold-dim);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .codebox {
+            margin-top: 18px;
+            background: #060607;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-family: var(--mono);
+            font-size: 13px;
+            line-height: 1.9;
+            color: var(--muted);
+            overflow-x: auto;
+            white-space: nowrap
+        }
+
+        .codebox .c {
+            color: var(--gold2)
+        }
+
+        .codebox .d {
+            color: var(--faint)
+        }
+
+        .codebox .ok {
+            color: var(--green)
+        }
+
+        .ticks {
+            list-style: none;
+            margin-top: 16px;
+            display: grid;
+            gap: 10px
+        }
+
+        .ticks li {
+            font-size: 14px;
+            color: var(--muted);
+            padding-left: 26px;
+            position: relative
+        }
+
+        .ticks li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+            font-family: var(--mono);
+            font-size: 13px
+        }
+
+        /* ===== STEPS ===== */
+        .steps-wrap {
+            position: relative;
+            max-width: 640px
+        }
+
+        .steps-line {
+            position: absolute;
+            left: 19px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: var(--line);
+            border-radius: 2px
+        }
+
+        .steps-fill {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(var(--gold), var(--gold2));
+            transform-origin: top;
+            transform: scaleY(var(--fill, 0));
+            border-radius: 2px
+        }
+
+        .steps-list {
+            list-style: none;
+            position: relative;
+            display: grid;
+            gap: 44px;
+            padding-left: 56px
+        }
+
+        .steps-list li {
+            position: relative
+        }
+
+        .step-num {
+            position: absolute;
+            left: -56px;
+            top: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--line2);
+            background: var(--bg);
+            display: grid;
+            place-items: center;
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--muted);
+            transition: background .35s, color .35s, border-color .35s
+        }
+
+        .steps-list li.lit .step-num {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #1a1408
+        }
+
+        .steps-list h3 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            margin-bottom: 6px
+        }
+
+        .steps-list p {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 520px
+        }
+
+        /* ===== SPECS ===== */
+        .specs {
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            overflow: hidden
+        }
+
+        .spec {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--line);
+            background: var(--panel)
+        }
+
+        .spec:last-child {
+            border-bottom: none
+        }
+
+        .spec span {
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--faint)
+        }
+
+        .spec b {
+            font-weight: 500;
+            font-size: 15px;
+            text-align: right
+        }
+
+        /* ===== DOWNLOAD ===== */
+        .dl {
+            position: relative;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 72px 32px;
+            text-align: center;
+            overflow: hidden;
+            background: var(--panel)
+        }
+
+        .dl::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+            background-size: 56px 56px;
+            -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000, transparent 75%);
+            mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000, transparent 75%)
+        }
+
+        .dl>* {
+            position: relative
+        }
+
+        .dl h2 {
+            font-size: clamp(34px, 5vw, 56px);
+            letter-spacing: -.04em;
+            font-weight: 700;
+            margin-bottom: 16px
+        }
+
+        .dl p {
+            color: var(--muted);
+            max-width: 520px;
+            margin: 0 auto 32px
+        }
+
+        .dl .meta {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--faint);
+            margin-top: 24px;
+            line-height: 2;
+            letter-spacing: .06em
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 64px 0 40px
+        }
+
+        .foot-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 56px
+        }
+
+        .foot-brand p {
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 300px;
+            margin-top: 16px
+        }
+
+        .foot-col h4 {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--faint);
+            margin-bottom: 18px;
+            font-weight: 500
+        }
+
+        .foot-col ul {
+            list-style: none
+        }
+
+        .foot-col li {
+            margin-bottom: 12px
+        }
+
+        .foot-col a {
+            color: var(--muted);
+            font-size: 14px;
+            transition: color .2s
+        }
+
+        .foot-col a:hover {
+            color: var(--text)
+        }
+
+        .foot-bottom {
+            border-top: 1px solid var(--line);
+            padding-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--faint)
+        }
+
+        /* ===== REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .7s ease, transform .7s ease
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:1024px) {
+            .foot-grid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 57px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 0;
+                background: #070708;
+                border-bottom: 1px solid var(--line);
+                padding: 8px 24px 16px;
+                margin: 0
+            }
+
+            .nav-links.open {
+                display: flex
+            }
+
+            .nav-links li {
+                border-bottom: 1px solid var(--line)
+            }
+
+            .nav-links li:last-child {
+                border: none
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 14px 0;
+                font-size: 15px
+            }
+
+            .nav-toggle {
+                display: grid;
+                place-items: center
+            }
+
+            .nav-cta {
+                display: none
+            }
+
+            .duo {
+                grid-template-columns: 1fr
+            }
+
+            .spec {
+                grid-template-columns: 1fr;
+                gap: 4px
+            }
+
+            .spec b {
+                text-align: left
+            }
+
+            .sec {
+                padding: 70px 0
+            }
+
+            .page-head {
+                padding: 120px 0 50px
+            }
+        }
+
+        @media(max-width:480px) {
+            .ver {
+                display: none
+            }
+
+            .foot-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            html {
+                scroll-behavior: auto
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none
+            }
+        }
     </style>
 </head>
+
 <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
 
-    <div class="mesh">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-    </div>
-
-    <nav>
-        <div class="container">
-            <a href="/" class="brand">
-                <svg class="brand-svg" viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg">
+    <nav id="nav">
+        <div class="wrap">
+            <a href="/" class="brand" aria-label="Stolen Guard home">
+                <svg viewBox="0 0 200 232" aria-hidden="true">
                     <defs>
-                        <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" style="stop-color:#e3bb75;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#c39a55;stop-opacity:1" />
+                        <linearGradient id="sg1a" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f0d29a" />
+                            <stop offset="100%" stop-color="#d4a24e" />
                         </linearGradient>
-                        <linearGradient id="shieldInk" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" style="stop-color:#f5f1e8;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#d4c9b8;stop-opacity:1" />
+                        <linearGradient id="sg2a" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f5f1e8" />
+                            <stop offset="100%" stop-color="#d4c9b8" />
                         </linearGradient>
                     </defs>
-                    <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#shieldGold)" />
-                    <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="url(#shieldInk)" />
-                    <rect x="90" y="77" width="20" height="49" fill="url(#shieldGold)" rx="2" />
-                    <rect x="90" y="139" width="20" height="49" fill="url(#shieldGold)" rx="2" />
+                    <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z"
+                        fill="url(#sg1a)" />
+                    <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z"
+                        fill="url(#sg2a)" />
+                    <rect x="90" y="77" width="20" height="49" fill="url(#sg1a)" rx="2" />
+                    <rect x="90" y="139" width="20" height="49" fill="url(#sg1a)" rx="2" />
                 </svg>
-                <span>Stolen<span style="color:var(--gold)">Guard</span></span>
+                <span>Stolen<span class="g">Guard</span></span>
+                <span class="ver">v1.0</span>
             </a>
-            <ul class="nav-links">
+            <ul class="nav-links" id="navLinks">
                 <li><a href="/">Home</a></li>
-                <li><a href="how-it-works.html">How it works</a></li>
+                <li><a href="how-it-works.html" aria-current="page">How it works</a></li>
                 <li><a href="features.html">Features</a></li>
                 <li><a href="download.html">Download</a></li>
                 <li><a href="privacy.html">Privacy</a></li>
             </ul>
-            <a href="download.html" class="nav-download">Download</a>
-            <button class="nav-toggle" id="navToggle">☰</button>
+            <a href="download.html" class="btn btn-gold nav-cta">Download</a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+            <div class="progress" id="progress"></div>
         </div>
     </nav>
 
-    <section class="page-header">
-        <div class="container">
-            <h1>How it works</h1>
-            <p>Three steps from setup to recovery. No internet required for the trigger — only your SMS command.</p>
-        </div>
-    </section>
+    <main id="main">
+        <section class="page-head">
+            <div class="wrap">
+                <p class="crumb mono">stolen-guard <span>/</span> how-it-works</p>
+                <h1>How it works</h1>
+                <p class="sub">Three steps from setup to recovery. No internet required for the trigger — only your SMS
+                    command.</p>
+                <div class="chips">
+                    <span class="chip">3 steps</span>
+                    <span class="chip">No internet</span>
+                    <span class="chip">~1 min setup</span>
+                </div>
+            </div>
+        </section>
 
-    <section class="content">
-        <div class="container">
-            <div class="two-col">
-                <div class="card">
-                    <h3>Step 1 — Set up</h3>
-                    <p>Choose a memorable four-digit Recovery Code and a separate six-digit Owner PIN. Grant SMS, camera (torch), notifications, and battery exemption permissions.</p>
-                    <div class="command-box">STOLEN 1234<span class="small">Replace 1234 with your Recovery Code</span></div>
+        <section class="sec" id="setup">
+            <div class="wrap">
+                <div class="sec-head reveal">
+                    <p class="kicker">// Setup &amp; trigger</p>
+                    <h2>Two minutes to arm it.</h2>
+                    <p>Everything happens on the phone. Your codes are hashed and stored locally — they never leave the
+                        device.</p>
                 </div>
-                <div class="card">
-                    <h3>Step 2 — Trigger</h3>
-                    <p>From any phone, send <code>STOLEN 1234</code> to your phone. The app validates the code locally (PBKDF2-HMAC-SHA256 hash), starts the foreground recovery service, and launches the full-screen recovery screen.</p>
+                <div class="duo">
+                    <article class="card reveal">
+                        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="7.5" cy="15.5" r="4.5" />
+                                <path d="M11 12 21 2M16 7l3 3" />
+                            </svg></div>
+                        <p class="card-kicker mono">Step 01 — Set up</p>
+                        <h3>Choose your codes</h3>
+                        <p>Pick a memorable four-digit Recovery Code and a separate six-digit Owner PIN. Grant SMS,
+                            camera (torch), notifications, and battery-exemption permissions.</p>
+                        <div class="codebox">
+                            <div><span class="d">$</span> send <span class="c">STOLEN 1234</span></div>
+                            <div><span class="d">#</span> replace 1234 with your Recovery Code</div>
+                        </div>
+                    </article>
+                    <article class="card reveal">
+                        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path
+                                    d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                            </svg></div>
+                        <p class="card-kicker mono">Step 02 — Trigger</p>
+                        <h3>Text it from any phone</h3>
+                        <p>Send <code>STOLEN 1234</code> to your phone. The code is verified locally against a
+                            PBKDF2-HMAC-SHA256 hash, then the foreground recovery service starts.</p>
+                        <div class="codebox">
+                            <div><span class="c">&gt; STOLEN 1234</span></div>
+                            <div><span class="ok">✓ hash verified</span></div>
+                            <div><span class="ok">✓ recovery service started</span></div>
+                            <div><span class="ok">✓ alarm stream → max</span></div>
+                        </div>
+                    </article>
                 </div>
             </div>
-            <div class="numbered-list">
-                <div class="numbered-item">
-                    <div class="num">01</div>
-                    <div class="num-content"><h3>Alarm starts</h3><p>Siren loops through the built-in speaker, torch flashes, vibration activates, and alarm stream forced to maximum — even in silent or Do Not Disturb mode.</p></div>
+        </section>
+
+        <section class="sec" id="recovery">
+            <div class="wrap">
+                <div class="sec-head reveal">
+                    <p class="kicker">// What happens next</p>
+                    <h2>Once triggered, your phone takes over.</h2>
                 </div>
-                <div class="numbered-item">
-                    <div class="num">02</div>
-                    <div class="num-content"><h3>Recovery screen</h3><p>A full-screen activity shows when locked, turns the screen on, and cannot be dismissed with the back button.</p></div>
-                </div>
-                <div class="numbered-item">
-                    <div class="num">03</div>
-                    <div class="num-content"><h3>Stop with Owner PIN</h3><p>The four-digit Recovery Code starts the alarm but never stops it. Only your six-digit Owner PIN cancels recovery.</p></div>
+                <div class="steps-wrap reveal">
+                    <div class="steps-line">
+                        <div class="steps-fill" id="stepsFill"></div>
+                    </div>
+                    <ol class="steps-list" id="stepsList">
+                        <li><span class="step-num">01</span>
+                            <h3>Alarm starts</h3>
+                            <p>Siren loops through the built-in speaker, torch flashes, vibration activates, and the
+                                alarm stream is forced to maximum — even in silent or Do Not Disturb mode.</p>
+                        </li>
+                        <li><span class="step-num">02</span>
+                            <h3>Recovery screen</h3>
+                            <p>A full-screen activity shows when locked, turns the screen on, and cannot be dismissed
+                                with the back button.</p>
+                        </li>
+                        <li><span class="step-num">03</span>
+                            <h3>Stop with Owner PIN</h3>
+                            <p>The four-digit Recovery Code starts the alarm but never stops it. Only your six-digit
+                                Owner PIN cancels recovery.</p>
+                        </li>
+                    </ol>
                 </div>
             </div>
-            <div style="text-align:center;margin-top:60px;"><a class="btn-download" href="download.html">Download Stolen Guard</a></div>
-        </div>
-    </section>
+        </section>
+
+        <section class="sec" id="triggers">
+            <div class="wrap">
+                <div class="sec-head reveal">
+                    <p class="kicker">// Two triggers</p>
+                    <h2>Match the response to the situation.</h2>
+                </div>
+                <div class="duo">
+                    <article class="card reveal">
+                        <p class="card-kicker mono">STOLEN ####</p>
+                        <h3>Full theft response</h3>
+                        <ul class="ticks">
+                            <li>Siren at maximum volume</li>
+                            <li>Torch flashing</li>
+                            <li>Vibration</li>
+                            <li>Device lock</li>
+                        </ul>
+                    </article>
+                    <article class="card reveal">
+                        <p class="card-kicker mono">MISSING ####</p>
+                        <h3>Calm nearby search</h3>
+                        <ul class="ticks">
+                            <li>Gentle chime</li>
+                            <li>Torch on</li>
+                            <li>Vibration</li>
+                            <li>No lock</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="sec" id="security">
+            <div class="wrap">
+                <div class="sec-head reveal">
+                    <p class="kicker">// Security model</p>
+                    <h2>The code starts it.<br>Only the PIN stops it.</h2>
+                    <p>A finder who picks up your phone can read the recovery screen — but they can't silence it. The
+                        Recovery Code is checked against a salted hash, and the alarm ignores it as a stop signal by
+                        design.</p>
+                </div>
+                <div class="specs reveal">
+                    <div class="spec"><span>Code verification</span><b>PBKDF2-HMAC-SHA256, on-device</b></div>
+                    <div class="spec"><span>Recovery code</span><b>4-digit — starts the alarm only</b></div>
+                    <div class="spec"><span>Owner PIN</span><b>6-digit — the only way to stop it</b></div>
+                    <div class="spec"><span>Network</span><b>None — SMS only</b></div>
+                    <div class="spec"><span>Storage</span><b>On your phone. Nowhere else.</b></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="sec" id="download">
+            <div class="wrap">
+                <div class="dl reveal">
+                    <p class="kicker">// Download</p>
+                    <h2>Get Stolen Guard</h2>
+                    <p>One small APK. Set your codes in under a minute, and your phone is ready to answer back —
+                        anywhere, even with no signal.</p>
+                    <a class="btn btn-gold btn-lg" href="download.html">Download the APK</a>
+                    <p class="meta">ANDROID 8.0+ · FREE · NO ACCOUNT<br>SHA-256 — replace with your build hash</p>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="brand" style="text-decoration:none;color:inherit;">
-                        <svg class="brand-svg" viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg">
+        <div class="wrap">
+            <div class="foot-grid">
+                <div class="foot-brand">
+                    <a href="/" class="brand"><svg viewBox="0 0 200 232" aria-hidden="true">
                             <defs>
-                                <linearGradient id="shieldGoldF" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#e3bb75;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#c39a55;stop-opacity:1" />
+                                <linearGradient id="sg1c" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f0d29a" />
+                                    <stop offset="100%" stop-color="#d4a24e" />
                                 </linearGradient>
-                                <linearGradient id="shieldInkF" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#f5f1e8;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#d4c9b8;stop-opacity:1" />
+                                <linearGradient id="sg2c" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#f5f1e8" />
+                                    <stop offset="100%" stop-color="#d4c9b8" />
                                 </linearGradient>
                             </defs>
-                            <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#shieldGoldF)" />
-                            <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="url(#shieldInkF)" />
-                            <rect x="90" y="77" width="20" height="49" fill="url(#shieldGoldF)" rx="2" />
-                            <rect x="90" y="139" width="20" height="49" fill="url(#shieldGoldF)" rx="2" />
-                        </svg>
-                        <span style="color:var(--ink)">Stolen<span style="color:var(--gold)">Guard</span></span>
-                    </a>
-                    <p>Offline-first Android anti-theft recovery by Skeletal Labs Limited.</p>
+                            <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z"
+                                fill="url(#sg1c)" />
+                            <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z"
+                                fill="url(#sg2c)" />
+                            <rect x="90" y="77" width="20" height="49" fill="url(#sg1c)" rx="2" />
+                            <rect x="90" y="139" width="20" height="49" fill="url(#sg1c)" rx="2" />
+                        </svg><span>Stolen<span class="g">Guard</span></span></a>
+                    <p>Offline-first Android anti-theft recovery by Skeletal Labs Limited. Install only from this
+                        official page.</p>
                 </div>
-                <div class="footer-col"><h4>Product</h4><ul><li><a href="/">Home</a></li><li><a href="features.html">Features</a></li><li><a href="download.html">Download</a></li></ul></div>
-                <div class="footer-col"><h4>Legal</h4><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="privacy.html">Honest limits</a></li></ul></div>
-                <div class="footer-col"><h4>Company</h4><ul><li><a href="https://play.google.com/store/search?q=Skeletal%20Labs%20Limited&c=apps" target="_blank" rel="noopener">More apps</a></li><li><a href="privacy.html">Support</a></li></ul></div>
+                <div class="foot-col">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="/">Home</a></li>
+                        <li><a href="how-it-works.html">How it works</a></li>
+                        <li><a href="features.html">Features</a></li>
+                        <li><a href="download.html">Download</a></li>
+                    </ul>
+                </div>
+                <div class="foot-col">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="privacy.html">Privacy policy</a></li>
+                        <li><a href="privacy.html">Honest limits</a></li>
+                    </ul>
+                </div>
+                <div class="foot-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="https://play.google.com/store/search?q=Skeletal%20Labs%20Limited&c=apps"
+                                target="_blank" rel="noopener">More apps</a></li>
+                        <li><a href="privacy.html">Support</a></li>
+                    </ul>
+                </div>
             </div>
-            <div class="footer-bottom"><span>&copy; 2026 Skeletal Labs Limited.</span><span>Android 8.0+ · Private</span></div>
+            <div class="foot-bottom"><span>© 2026 Skeletal Labs Limited. All rights reserved.</span><span>ANDROID 8.0+ ·
+                    PRIVATE DISTRIBUTION</span></div>
         </div>
     </footer>
 
     <script>
-        const toggle = document.getElementById('navToggle');
-        const links = document.querySelector('.nav-links');
-        toggle.addEventListener('click', () => links.classList.toggle('active'));
-        document.querySelectorAll('.nav-links a').forEach(a => { a.addEventListener('click', () => links.classList.remove('active')); });
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* ---------- nav ---------- */
+        const nav = $('#nav'), prog = $('#progress'), navLinks = $('#navLinks'), navToggle = $('#navToggle');
+        navToggle.addEventListener('click', () => { const open = navLinks.classList.toggle('open'); navToggle.setAttribute('aria-expanded', open) });
+        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { navLinks.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false') }));
+
+        /* ---------- reveals (one-shot, unobserved after) ---------- */
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+        $$('.reveal').forEach(el => io.observe(el));
+
+        /* ---------- steps ---------- */
+        const stepsList = $('#stepsList'), fill = $('#stepsFill'), stepItems = $$('#stepsList li');
+
+        /* ---------- one rAF loop for everything scroll-driven ---------- */
+        function loop() {
+            nav.classList.toggle('scrolled', scrollY > 40);
+            const h = document.documentElement.scrollHeight - innerHeight;
+            prog.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+            const r = stepsList.getBoundingClientRect();
+            fill.style.setProperty('--fill', Math.min(1, Math.max(0, (innerHeight * .62 - r.top) / r.height)));
+            stepItems.forEach(li => li.classList.toggle('lit', li.getBoundingClientRect().top < innerHeight * .62));
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
     </script>
 </body>
+
 </html>
