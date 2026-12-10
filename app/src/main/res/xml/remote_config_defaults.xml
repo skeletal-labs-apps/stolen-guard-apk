@@ -2,7 +2,7 @@
 <defaultsMap>
     <entry><key>latest_version_code</key><value>2</value></entry>
     <entry><key>minimum_supported_version_code</key><value>1</value></entry>
-    <entry><key>update_download_url</key><value>https://stolen-guard-hosting.vercel.app/releases/1.0.1/stolen-guard-1.0.1.apk</value></entry>
+    <entry><key>update_download_url</key><value>https://github.com/skeletal-labs-limited/stolen-guard/releases/download/v1.0.1/stolen-guard-1.0.1.apk</value></entry>
     <entry><key>update_sha256</key><value>402475D13B70AAF9C2A8FAB288E7DC647598F380A9C5595D421EB81C1BCC20CB</value></entry>
     <entry><key>update_message</key><value>A newer version of Stolen Guard is available.</value></entry>
 </defaultsMap>
