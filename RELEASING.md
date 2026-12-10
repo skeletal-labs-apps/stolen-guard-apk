@@ -4,38 +4,7 @@
 
 Stolen Guard is distributed as a signed release APK via private link (not Play Store). Updates are announced through Firebase Remote Config. When a new APK is published, users see an "Update available" dialog with a download link.
 
-## Architecture
-
-| Component | Purpose | Location |
-|-----------|---------|----------|
-| Build | Release APK signed with keystore | `./gradlew :app:assembleRelease` |
-| APK storage | GitHub Releases | `https://github.com/skeletal-labs-limited/stolen-guard/releases` |
-| Website | Download page + privacy policy | Firebase Hosting at `https://stolen-guard.web.app` |
-| Update checks | Firebase Remote Config | `stolen-guard` Firebase project |
-| CI/CD | GitHub Actions | `.github/workflows/release.yml` |
-
-## Prerequisites (local machine)
-
-- Java 17 JDK (Eclipse Temurin recommended)
-- Android SDK: `compileSdk 35`, build-tools `35.0.0`, platform `android-35`
-- Release signing keystore: `C:\old_valid\stolen-guard-release.jks`
-- Gradle wrapper: `gradlew` / `gradlew.bat`
-
-## Signing credentials (never commit to git)
-
-Set these environment variables before building:
-
-```powershell
-$env:STOLEN_GUARD_STORE_FILE="C:\old_valid\stolen-guard-release.jks"
-$env:STOLEN_GUARD_STORE_PASSWORD="<store-password>"
-$env:STOLEN_GUARD_KEY_ALIAS="stolen-guard"
-$env:STOLEN_GUARD_KEY_PASSWORD="<key-password>"
-$env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
-```
-
-The keystore contains one entry: alias `stolen-guard`. Store and key passwords are the same (`GodFav2002*`).
-
-## Release workflow (manual)
+## Release workflow (simplified)
 
 ### Step 1: Bump version
 
@@ -49,13 +18,13 @@ defaultConfig {
 }
 ```
 
-### Step 2: Build the release APK
+### Step 2: Build the release APK locally
 
 ```powershell
 $env:STOLEN_GUARD_STORE_FILE="C:\old_valid\stolen-guard-release.jks"
-$env:STOLEN_GUARD_STORE_PASSWORD="GodFav2002*"
+$env:STOLEN_GUARD_STORE_PASSWORD="<store-password>"
 $env:STOLEN_GUARD_KEY_ALIAS="stolen-guard"
-$env:STOLEN_GUARD_KEY_PASSWORD="GodFav2002*"
+$env:STOLEN_GUARD_KEY_PASSWORD="<key-password>"
 $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
 
 .\gradlew :app:assembleRelease --no-daemon
@@ -63,41 +32,20 @@ $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
 
 Output: `app\build\outputs\apk\release\app-release.apk`
 
-### Step 3: Compute SHA-256
+### Step 3: Copy APK to release directory
 
 ```powershell
-Get-FileHash -Algorithm SHA256 app\build\outputs\apk\release\app-release.apk
+New-Item -ItemType Directory -Path "release\v1.0.2" -Force
+Copy-Item -LiteralPath "app\build\outputs\apk\release\app-release.apk" -Destination "release\v1.0.2\stolen-guard-1.0.2.apk"
 ```
 
-### Step 4: Create GitHub Release
+### Step 4: Get SHA-256
 
-1. Go to https://github.com/skeletal-labs-limited/stolen-guard/releases
-2. Click **"Create a new release"**
-3. Tag: `v1.0.2` (match versionName)
-4. Title: `Stolen Guard v1.0.2`
-5. Upload `app-release.apk` as a release asset
-6. Click **"Publish release"**
-
-This produces a download URL like:
-```
-https://github.com/skeletal-labs-limited/stolen-guard/releases/download/v1.0.2/stolen-guard-1.0.2.apk
+```powershell
+Get-FileHash -Algorithm SHA256 release\v1.0.2\stolen-guard-1.0.2.apk
 ```
 
-### Step 5: Update Firebase Remote Config
-
-In [Firebase Console](https://console.firebase.google.com/project/stolen-guard) → Remote Config, set:
-
-| Parameter | Value |
-|-----------|-------|
-| `latest_version_code` | `3` |
-| `minimum_supported_version_code` | `1` |
-| `update_download_url` | `https://github.com/skeletal-labs-limited/stolen-guard/releases/download/v1.0.2/stolen-guard-1.0.2.apk` |
-| `update_sha256` | `<hash from Step 3>` |
-| `update_message` | `A new version of Stolen Guard is available.` |
-
-The app fetches Remote Config on launch (12-hour cache). When `latest_version_code` > installed `versionCode`, the user sees the update dialog.
-
-### Step 6: Commit and push
+### Step 5: Commit and push
 
 ```powershell
 $env:PATH += ";C:\Program Files\Git\bin"
@@ -106,24 +54,43 @@ git commit -m "Release v1.0.2"
 git push origin main
 ```
 
-This triggers Firebase Hosting redeploy (if connected) and updates the website.
+### Step 6: GitHub Actions does the rest
 
-## Automated workflow (GitHub Actions)
+The workflow (`.github/workflows/release.yml`) automatically:
+- Detects the new APK in `release/v1.0.2/`
+- Creates a GitHub Release tagged `v1.0.2` with the APK as asset
+- Regenerates `hosting/index.html` listing all available versions
+- Deploys the website to Firebase Hosting (`stolen-guard.web.app`)
 
-`.github/workflows/release.yml` runs on every push to `main` and on manual dispatch.
+### Step 7: Update Firebase Remote Config (manual)
 
-### What it does
+In [Firebase Console](https://console.firebase.google.com/project/stolen-guard) → Remote Config, set:
 
-1. Checks out code, sets up JDK 17 + Android SDK
-2. Installs Firebase CLI
-3. Restores signing keystore from base64 secret
-4. Optionally updates `versionCode`/`versionName` from workflow inputs
-5. Builds `:app:assembleRelease` with signing credentials
-6. Computes APK SHA-256
-7. Creates a GitHub Release tagged `v<version>` with the APK as asset
-8. Deploys `hosting/` to Firebase Hosting
+| Parameter | Value |
+|-----------|-------|
+| `latest_version_code` | `3` |
+| `minimum_supported_version_code` | `1` |
+| `update_download_url` | `https://github.com/skeletal-labs-limited/stolen-guard/releases/download/v1.0.2/stolen-guard-1.0.2.apk` |
+| `update_sha256` | `<hash from Step 4>` |
+| `update_message` | `A new version of Stolen Guard is available.` |
 
-### Required GitHub Secrets
+## Directory structure
+
+```
+release/
+  v1.0.1/
+    stolen-guard-1.0.1.apk
+  v1.0.2/
+    stolen-guard-1.0.2.apk
+hosting/
+  index.html          (auto-regenerated by GitHub Actions)
+  privacy.html
+.github/
+  workflows/
+    release.yml       (GitHub Actions workflow)
+```
+
+## GitHub Secrets (required for Actions)
 
 Go to repo **Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
 
@@ -134,10 +101,6 @@ Go to repo **Settings** → **Secrets and variables** → **Actions** → **New 
 | `STOLEN_GUARD_KEY_ALIAS` | Key alias | `stolen-guard` |
 | `STOLEN_GUARD_KEY_PASSWORD` | Key password | `GodFav2002*` |
 | `FIREBASE_TOKEN` | Firebase CLI auth token | Run `firebase login:ci` on your machine |
-
-### Manual trigger
-
-In GitHub → **Actions** → **"Build and Release Stolen Guard"** → **Run workflow** → enter `version_name` and `version_code`.
 
 ## Allowed download hosts
 
@@ -152,15 +115,6 @@ val OFFICIAL_DOWNLOAD_HOSTS = setOf(
     "github.com",
 )
 ```
-
-If you add a new host (e.g., Vercel, custom domain), add it here or the app will reject the download URL.
-
-## Website (Firebase Hosting)
-
-- Live at: `https://stolen-guard.web.app`
-- Source: `hosting/` folder (`index.html`, `privacy.html`)
-- Deploys automatically on push to `main` (via GitHub Actions)
-- APKs are NOT hosted on Firebase (Spark plan blocks executables) — they go to GitHub Releases
 
 ## Testing before release
 
@@ -177,15 +131,7 @@ On a real Android device (API 26+):
 ## Security notes
 
 - Never commit the `.jks` or signing passwords to git (`*.jks`, `*.keystore` are in `.gitignore`)
-- The APK must be signed with the **same keystore/alias** as the installed version, or the update install will fail with a signature mismatch
+- The APK must be signed with the **same keystore/alias** as the installed version
 - Remote Config `update_download_url` is validated against `OFFICIAL_DOWNLOAD_HOSTS`
 - SHA-256 is displayed to users so they can verify download integrity
-- `local.properties`, `.gradle/`, `build/` are excluded from git
-
-## Future releases
-
-1. Bump `versionCode` in `app/build.gradle.kts`
-2. Build release APK locally (or via GitHub Actions)
-3. Create GitHub Release with APK asset
-4. Update Firebase Remote Config with new URL + SHA-256
-5. Commit and push (`git push origin main`)
+- `local.properties`, `.gradle/`, `build/`, `.firebase/`, `firebase-debug.log` are excluded from git

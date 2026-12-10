@@ -7,15 +7,15 @@ on:
     inputs:
       version_name:
         description: 'Release version name (e.g. 1.0.2)'
-        required: true
-        default: '1.0.2'
+        required: false
+        default: ''
       version_code:
         description: 'Release version code (integer, e.g. 3)'
-        required: true
-        default: '3'
+        required: false
+        default: ''
 
 jobs:
-  build-and-release:
+  release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,14 +41,11 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Update version in build.gradle.kts
+      - name: Update version in build.gradle.kts (manual dispatch)
+        if: github.event.inputs.version_name != ''
         run: |
-          if [ -n "${{ github.event.inputs.version_name }}" ]; then
-            sed -i 's/versionName = "[^"]*"/versionName = "${{ github.event.inputs.version_name }}"/' app/build.gradle.kts
-          fi
-          if [ -n "${{ github.event.inputs.version_code }}" ]; then
-            sed -i 's/versionCode = [0-9]*/versionCode = ${{ github.event.inputs.version_code }}/' app/build.gradle.kts
-          fi
+          sed -i 's/versionName = "[^"]*"/versionName = "${{ github.event.inputs.version_name }}"/' app/build.gradle.kts
+          sed -i 's/versionCode = [0-9]*/versionCode = ${{ github.event.inputs.version_code }}/' app/build.gradle.kts
 
       - name: Build release APK
         env:
@@ -58,39 +55,80 @@ jobs:
           STOLEN_GUARD_KEY_PASSWORD: ${{ secrets.STOLEN_GUARD_KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease --no-daemon
 
+      - name: Copy APK to release directory
+        run: |
+          VERSION_NAME=$(grep 'versionName' app/build.gradle.kts | sed 's/.*versionName = "//' | sed 's/".*//')
+          VERSION_CODE=$(grep 'versionCode' app/build.gradle.kts | sed 's/.*versionCode = //' | sed 's/.*versionCode = \([0-9]*\).*/\1/')
+          RELEASE_DIR="release/v${VERSION_NAME}"
+          mkdir -p "$RELEASE_DIR"
+          cp app/build/outputs/apk/release/app-release.apk "$RELEASE_DIR/stolen-guard-${VERSION_NAME}.apk"
+          echo "RELEASE_DIR=$RELEASE_DIR" >> $GITHUB_OUTPUT
+          echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_OUTPUT
+          echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_OUTPUT
+        id: copy
+
       - name: Get APK SHA-256
         id: hash
         run: |
-          APK_PATH=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          echo "APK_PATH=$APK_PATH" >> $GITHUB_OUTPUT
+          APK_PATH="${{ steps.copy.outputs.RELEASE_DIR }}/stolen-guard-${{ steps.copy.outputs.VERSION_NAME }}.apk"
           echo "SHA256=$(sha256sum "$APK_PATH" | awk '{print $1}')" >> $GITHUB_OUTPUT
 
-      - name: Determine tag name
-        id: tag
+      - name: Create GitHub Release (if not exists)
+        id: create_release
         run: |
-          if [ -n "${{ github.event.inputs.version_name }}" ]; then
-            TAG="v${{ github.event.inputs.version_name }}"
+          TAG="v${{ steps.copy.outputs.VERSION_NAME }}"
+          if gh release view "$TAG" --repo ${{ github.repository }} >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping."
+            echo "EXISTED=true" >> $GITHUB_OUTPUT
           else
-            TAG="v$(grep 'versionName' app/build.gradle.kts | sed 's/.*versionName = "//' | sed 's/".*//')"
-          fi
-          echo "TAG=$TAG" >> $GITHUB_OUTPUT
+            gh release create "$TAG" \
+              "${{ steps.copy.outputs.RELEASE_DIR }}/stolen-guard-${{ steps.copy.outputs.VERSION_NAME }}.apk" \
+              --title "Stolen Guard $TAG" \
+              --notes "Stolen Guard $TAG
 
-      - name: Create GitHub Release
-        id: release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.tag.outputs.TAG }}
-          name: Stolen Guard ${{ steps.tag.outputs.TAG }}
-          body: |
-            Stolen Guard ${{ steps.tag.outputs.TAG }}
-            
-            SHA-256: ${{ steps.hash.outputs.SHA256 }}
-            
-            Download the APK from the assets below and install on Android 8.0+.
-          files: ${{ steps.hash.outputs.APK_PATH }}
-          generate_release_notes: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+SHA-256: ${{ steps.hash.outputs.SHA256 }}
+
+Download the APK from the assets below and install on Android 8.0+." \
+              --repo ${{ github.repository }}
+            echo "EXISTED=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Generate download page (index.html)
+        run: |
+          cat > hosting/index.html << 'HTML'
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Stolen Guard — Skeletal Labs Limited</title>
+<style>:root{color-scheme:dark;--ink:#0b0f14;--panel:#151b23;--paper:#f5f1e8;--muted:#aeb7c2;--gold:#c39a55;--line:#2a3441}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}main{width:min(760px,calc(100% - 36px));margin:auto;padding:72px 0}small{color:var(--gold);font-weight:700;letter-spacing:.14em}.hero{font-family:Georgia,serif;font-size:clamp(42px,8vw,72px);line-height:1.02;margin:18px 0}.lead{color:var(--muted);font-size:19px;max-width:650px}.card{margin-top:36px;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--panel)}.status{display:inline-block;padding:7px 12px;border-radius:999px;background:#2a2419;color:#e4bd78;font-size:13px;font-weight:700}.button{display:inline-block;margin-top:18px;padding:14px 20px;border-radius:12px;background:var(--gold);color:#16110a;text-decoration:none;font-weight:800}.meta{margin-top:16px;color:var(--muted);font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted)}a{color:#e3bb75}</style>
+</head><body><main>
+<small>SKELETAL LABS LIMITED</small><h1 class="hero">Stolen Guard</h1>
+<p class="lead">Offline-first Android recovery triggered by your private SMS command. Built to help a missing or stolen phone draw attention and show safe return details.</p>
+<section class="card"><span class="status">OFFICIAL DOWNLOADS</span><h2>Android APK</h2>
+HTML
+          for dir in release/v*/; do
+            ver=$(basename "$dir")
+            apk=$(ls "$dir"*.apk 2>/dev/null | head -1)
+            if [ -n "$apk" ]; then
+              fname=$(basename "$apk")
+              sha=$(sha256sum "$apk" | awk '{print $1}')
+              ver_clean=${ver#v}
+              echo "<div style='margin-top:24px;'><a class=\"button\" href=\"/${dir}${fname}\">Download Stolen Guard v${ver_clean}</a><div class=\"meta\">Version: ${ver_clean}<br>SHA-256: ${sha}</div></div>" >> hosting/index.html
+            fi
+          done
+          cat >> hosting/index.html << 'HTML'
+</section>
+<footer><a href="/privacy.html">Privacy policy</a><br>Only install Stolen Guard from this official page. Android 8.0 or later.</footer>
+</main></body></html>
+HTML
+
+      - name: Commit updated index.html if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add hosting/index.html release/
+          git commit -m "chore: add release ${{ steps.copy.outputs.VERSION_NAME }} and update download page" || echo "No changes to commit"
+          git push origin main || echo "Push skipped or already up to date"
 
       - name: Deploy to Firebase Hosting
         run: firebase deploy --only hosting
