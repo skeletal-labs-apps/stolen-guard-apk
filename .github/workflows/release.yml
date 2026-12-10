@@ -15,8 +15,24 @@ on:
         default: ''
 
 jobs:
+  deploy-hosting:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Firebase CLI
+        run: |
+          npm install -g firebase-tools
+
+      - name: Deploy to Firebase Hosting
+        run: firebase deploy --only hosting
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+
   release:
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || contains(github.ref, 'tags/')
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,10 +45,6 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Firebase CLI
-        run: |
-          npm install -g firebase-tools
 
       - name: Restore signing keystore
         run: |
@@ -93,36 +105,6 @@ Download the APK from the assets below and install on Android 8.0+." \
             echo "EXISTED=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Generate download page (legacy disabled)
-        if: ${{ false }}
-        run: |
-          cat > hosting/index.html << 'HTML'
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>Stolen Guard — Skeletal Labs Limited</title>
-<style>:root{color-scheme:dark;--ink:#0b0f14;--panel:#151b23;--paper:#f5f1e8;--muted:#aeb7c2;--gold:#c39a55;--line:#2a3441}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}main{width:min(760px,calc(100% - 36px));margin:auto;padding:72px 0}small{color:var(--gold);font-weight:700;letter-spacing:.14em}.hero{font-family:Georgia,serif;font-size:clamp(42px,8vw,72px);line-height:1.02;margin:18px 0}.lead{color:var(--muted);font-size:19px;max-width:650px}.card{margin-top:36px;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--panel)}.status{display:inline-block;padding:7px 12px;border-radius:999px;background:#2a2419;color:#e4bd78;font-size:13px;font-weight:700}.button{display:inline-block;margin-top:18px;padding:14px 20px;border-radius:12px;background:var(--gold);color:#16110a;text-decoration:none;font-weight:800}.meta{margin-top:16px;color:var(--muted);font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted)}a{color:#e3bb75}</style>
-</head><body><main>
-<small>SKELETAL LABS LIMITED</small><h1 class="hero">Stolen Guard</h1>
-<p class="lead">Offline-first Android recovery triggered by your private SMS command. Built to help a missing or stolen phone draw attention and show safe return details.</p>
-<section class="card"><span class="status">OFFICIAL DOWNLOADS</span><h2>Android APK</h2>
-HTML
-          for dir in release/v*/; do
-            ver=$(basename "$dir")
-            apk=$(ls "$dir"*.apk 2>/dev/null | head -1)
-            if [ -n "$apk" ]; then
-              fname=$(basename "$apk")
-              sha=$(sha256sum "$apk" | awk '{print $1}')
-              ver_clean=${ver#v}
-              echo "<div style='margin-top:24px;'><a class=\"button\" href=\"/${dir}${fname}\">Download Stolen Guard v${ver_clean}</a><div class=\"meta\">Version: ${ver_clean}<br>SHA-256: ${sha}</div></div>" >> hosting/index.html
-            fi
-          done
-          cat >> hosting/index.html << 'HTML'
-</section>
-<footer><a href="/privacy.html">Privacy policy</a><br>Only install Stolen Guard from this official page. Android 8.0 or later.</footer>
-</main></body></html>
-HTML
-
       - name: Commit updated index.html if changed
         run: |
           git config user.name "github-actions[bot]"
@@ -130,8 +112,3 @@ HTML
           git add hosting/index.html release/
           git commit -m "chore: add release ${{ steps.copy.outputs.VERSION_NAME }} and update download page" || echo "No changes to commit"
           git push origin main || echo "Push skipped or already up to date"
-
-      - name: Deploy to Firebase Hosting
-        run: firebase deploy --only hosting
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
