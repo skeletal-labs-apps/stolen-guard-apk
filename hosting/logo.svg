@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="232" viewBox="0 0 200 232">
+  <defs>
+    <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e3bb75;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#c39a55;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="shieldInk" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5f1e8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#d4c9b8;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Outer shield -->
+  <path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#shieldGold)" />
+  <!-- Inner shield -->
+  <path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="url(#shieldInk)" />
+  <!-- Bars -->
+  <rect x="90" y="77" width="20" height="49" fill="url(#shieldGold)" rx="2" />
+  <rect x="90" y="139" width="20" height="49" fill="url(#shieldGold)" rx="2" />
+</svg>
