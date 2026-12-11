@@ -162,12 +162,13 @@
             .nav-links.active { display: flex; animation: slideDown .3s ease forwards; }
             @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
             .nav-toggle { display: block; }
-            .nav-download { width: 100%; text-align: center; }
+            .nav-download { width: 100%; text-align: center; padding: 9px 16px; font-size: 13px; border-radius: 10px; }
             .hero { padding: 110px 24px 90px; }
             .features, .stats { padding: 100px 24px; }
             .footer-grid { grid-template-columns: 1fr 1fr; gap: 50px; }
             .hero h1 { font-size: 48px; }
-            .hero-visual { display: none; }
+            .hero-visual { position: relative; right: auto; top: auto; margin: 40px auto 0; width: 100%; height: auto; max-width: 260px; }
+            .phone { --w: min(200px, 72vw); }
             .cursor-dot, .cursor-outline { display: none; }
         }
         @media (max-width:480px) {
@@ -467,7 +468,7 @@
             if (desktop.matches) { const range = track.offsetHeight - innerHeight; scrollTo({ top: track.offsetTop + (k + .5) / SCREENS.length * range, behavior: reduce ? 'auto' : 'smooth' }); }
             else show(k);
         }
-        function syncScroll() { if (desktop.matches) show(Math.min(SCREENS.length - 1, Math.floor(progress() * SCREENS.length))); }
+        function syncScroll() { show(Math.min(SCREENS.length - 1, Math.floor(progress() * SCREENS.length))); }
         addEventListener('scroll', syncScroll, { passive: true }); addEventListener('resize', syncScroll);
         show(0); syncScroll();
 
@@ -482,7 +483,7 @@
         const end = e => { if (!drag) return; drag = null; stage.classList.remove('grab'); if (!moved && e.target.closest('.front')) go(cur + 1); };
         stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
         function frame() {
-            const p = desktop.matches ? progress() : 0;
+            const p = progress();
             if (!drag) { dragY *= .94; dragX *= .94; }
             const tx = reduce ? 6 : 6 - tiltY * 6 + dragX, ty = reduce ? -20 : -20 + p * 40 + tiltX * 10 + dragY;
             rx += (tx - rx) * .12; ry += (ty - ry) * .12;
