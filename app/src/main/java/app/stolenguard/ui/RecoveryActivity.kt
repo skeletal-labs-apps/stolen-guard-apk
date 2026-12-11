@@ -2,6 +2,7 @@ package app.stolenguard.ui
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.Build
@@ -56,6 +57,7 @@ class RecoveryActivity : Activity() {
         if (repository.recoveryMode == RecoveryMode.STOLEN) {
             FortifiedRecovery.enter(this)
         }
+        dismissKeyguard()
         val limiter = StopAttemptLimiter(this)
         val pinInput = findViewById<EditText>(R.id.recovery_pin_input)
         val stopButton = findViewById<Button>(R.id.stop_recovery_button)
@@ -227,6 +229,39 @@ class RecoveryActivity : Activity() {
 
     @Deprecated("Recovery cannot be dismissed without authentication")
     override fun onBackPressed() = Unit
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        dismissKeyguard()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
+            )
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    private fun dismissKeyguard() {
+        val km = getSystemService(KeyguardManager::class.java) as KeyguardManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            km.dismissKeyguard()
+        } else {
+            @Suppress("DEPRECATION")
+            km.exitKeyguardSecurely(null)
+        }
+    }
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     private fun styleDialog(dialog: AlertDialog) {
