@@ -78,7 +78,7 @@
         .hero-actions { display: flex; gap: 20px; flex-wrap: wrap; opacity: 0; transform: translateY(30px); animation: revealUp .9s ease forwards .8s; }
         @keyframes revealUp { to { opacity: 1; transform: translateY(0); } }
         /* ===== 3D PHONE ===== */
-        .hero-visual { position: absolute; right: 7%; top: 50%; margin-top: -330px; width: 420px; height: 680px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; opacity: 0; animation: fadeIn 1s ease forwards 1s; }
+        .hero-visual { position: absolute; right: 7%; top: 50%; margin-top: -330px; width: 420px; height: 680px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; opacity: 1; animation: none; }
         .stage { perspective: 1400px; touch-action: pan-y; cursor: grab; padding: 10px; }
         .stage.grab { cursor: grabbing; }
         .phone { --w: 270px; --t: 16px; position: relative; width: var(--w); aspect-ratio: 340/722; transform-style: preserve-3d; will-change: transform; }
@@ -167,7 +167,7 @@
             .features, .stats { padding: 100px 24px; }
             .footer-grid { grid-template-columns: 1fr 1fr; gap: 50px; }
             .hero h1 { font-size: 48px; }
-            .hero-visual { position: relative; right: auto; top: auto; margin: 40px auto 0; width: 100%; height: auto; max-width: 260px; }
+            .hero-visual { position: relative; right: auto; top: auto; margin: 32px auto 0; width: 100%; max-width: 280px; display: flex; flex-direction: column; align-items: center; opacity: 1; }
             .phone { --w: min(200px, 72vw); will-change: auto; }
             .cursor-dot, .cursor-outline { display: none; }
             .grain, .shimmer, .halo { animation: none !important; }
