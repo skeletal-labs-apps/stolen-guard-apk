@@ -162,14 +162,18 @@
             .nav-links.active { display: flex; animation: slideDown .3s ease forwards; }
             @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
             .nav-toggle { display: block; }
-            .nav-download { width: 100%; text-align: center; padding: 9px 16px; font-size: 13px; border-radius: 10px; }
+            .nav-download { display: none; }
             .hero { padding: 110px 24px 90px; }
             .features, .stats { padding: 100px 24px; }
             .footer-grid { grid-template-columns: 1fr 1fr; gap: 50px; }
             .hero h1 { font-size: 48px; }
             .hero-visual { position: relative; right: auto; top: auto; margin: 40px auto 0; width: 100%; height: auto; max-width: 260px; }
-            .phone { --w: min(200px, 72vw); }
+            .phone { --w: min(200px, 72vw); will-change: auto; }
             .cursor-dot, .cursor-outline { display: none; }
+            .grain, .shimmer, .halo { animation: none !important; }
+            body::after { animation: none !important; opacity: 0 !important; }
+            .marquee-track { animation: none !important; }
+            .hero h1 .highlight { animation: none !important; background: linear-gradient(135deg, var(--gold) 0%, #e3bb75 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         }
         @media (max-width:480px) {
             .footer-grid { grid-template-columns: 1fr; }
@@ -473,8 +477,11 @@
         show(0); syncScroll();
 
         /* rotation: scroll sweep + pointer tilt + drag, eased each frame */
-        let tiltX = 0, tiltY = 0, dragX = 0, dragY = 0, rx = 6, ry = -20, drag = null, moved = false, lastTouch = 0;
-        document.addEventListener('mousemove', e => { tiltX = (e.clientX / innerWidth - .5) * 2; tiltY = (e.clientY / innerHeight - .5) * 2; });
+        let tiltX = 0, tiltY = 0, dragX = 0, dragY = 0, rx = 6, ry = -20, drag = null, moved = false, lastTouch = 0, lastP = 0;
+        const isMobile = !desktop.matches;
+        if (!isMobile) {
+            document.addEventListener('mousemove', e => { tiltX = (e.clientX / innerWidth - .5) * 2; tiltY = (e.clientY / innerHeight - .5) * 2; });
+        }
         stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; moved = false; stage.classList.add('grab'); stage.setPointerCapture(e.pointerId); });
         stage.addEventListener('pointermove', e => {
             if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -482,23 +489,28 @@
         });
         const end = e => { if (!drag) return; drag = null; stage.classList.remove('grab'); if (!moved && e.target.closest('.front')) go(cur + 1); };
         stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+        let frameId;
         function frame() {
             const p = progress();
+            if (!drag && Math.abs(p - lastP) < 0.001 && !isMobile) { frameId = requestAnimationFrame(frame); return; }
+            lastP = p;
             if (!drag) { dragY *= .94; dragX *= .94; }
             const tx = reduce ? 6 : 6 - tiltY * 6 + dragX, ty = reduce ? -20 : -20 + p * 40 + tiltX * 10 + dragY;
             rx += (tx - rx) * .12; ry += (ty - ry) * .12;
             phone.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-            requestAnimationFrame(frame);
+            frameId = requestAnimationFrame(frame);
         }
-        frame();
-        setInterval(() => { if (!desktop.matches && !reduce && !drag && performance.now() - lastTouch > 6000) show(cur + 1); }, 3500);
+        frameId = requestAnimationFrame(frame);
+        if (!isMobile) setInterval(() => { if (!reduce && !drag && performance.now() - lastTouch > 6000) show(cur + 1); }, 3500);
 
         /* cursor + reveals */
         const dot = document.querySelector('.cursor-dot'), outline = document.querySelector('.cursor-outline');
-        document.addEventListener('mousemove', e => {
-            dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
-            outline.animate({ left: e.clientX + 'px', top: e.clientY + 'px' }, { duration: 500, fill: 'forwards' });
-        });
+        if (!isMobile) {
+            document.addEventListener('mousemove', e => {
+                dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
+                outline.animate({ left: e.clientX + 'px', top: e.clientY + 'px' }, { duration: 500, fill: 'forwards' });
+            });
+        }
         const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) x.target.classList.add('active'); }), { threshold: .1, rootMargin: '0px 0px -50px 0px' });
         document.querySelectorAll('.feature-card,.stat').forEach(el => { el.classList.add('reveal'); io.observe(el); });
 
