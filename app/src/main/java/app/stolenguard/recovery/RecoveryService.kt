@@ -9,6 +9,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.hardware.camera2.CameraManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -51,12 +52,19 @@ class RecoveryService : Service() {
     private var volumeGuardThread: Thread? = null
     private val recoveryLaunchHandler = Handler(Looper.getMainLooper())
     @Volatile private var running = false
+    private lateinit var wakeLock: PowerManager.WakeLock
 
     override fun onCreate() {
         super.onCreate()
         repository = ProtectionRepository(this)
         audioManager = getSystemService(AudioManager::class.java)
+        val power = getSystemService(PowerManager::class.java) as PowerManager
+        wakeLock = power.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            "$packageName:recovery-cpu",
+        )
         createNotificationChannel()
+        requestBatteryExemption()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -77,6 +85,7 @@ class RecoveryService : Service() {
 
     private fun startRecovery() {
         running = true
+        runCatching { wakeLock.acquire() }
         startForeground(NOTIFICATION_ID, buildNotification())
         runCatching {
             previousAlarmVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
@@ -109,6 +118,7 @@ class RecoveryService : Service() {
 
     private fun stopOutputs() {
         running = false
+        runCatching { if (wakeLock.isHeld) wakeLock.release() }
         recoveryLaunchHandler.removeCallbacksAndMessages(null)
         audioTrack?.runCatching { stop() }
         audioTrack?.release()
@@ -324,6 +334,19 @@ class RecoveryService : Service() {
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             },
         )
+    }
+
+    private fun requestBatteryExemption() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val pm = getSystemService(PowerManager::class.java) as PowerManager
+            if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                runCatching { startActivity(intent) }
+            }
+        }
     }
 
     companion object {
