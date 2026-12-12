@@ -31,13 +31,18 @@ object SetupTaskEvaluator {
         val power = context.getSystemService(PowerManager::class.java)
         return when {
             !repository.isConfigured -> PendingSetupTask("codes", "Set your recovery codes", "Your phone cannot respond until you create the two private codes.", SetupTaskPriority.REQUIRED, SetupTaskAction.RECOVERY_CODES)
-            !granted(Manifest.permission.RECEIVE_SMS) -> PendingSetupTask("sms", "Let a friend’s text reach your phone", "So a friend’s text can reach your phone.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
-            !devicePolicy.isAdminActive(admin) -> PendingSetupTask("lock", "Allow screen locking", "Locks the phone after a STOLEN text.", SetupTaskPriority.IMPORTANT, SetupTaskAction.SCREEN_LOCK)
-            !granted(Manifest.permission.CAMERA) -> PendingSetupTask("torch", "Allow the recovery light", "Only used to flash the torch light when the alarm rings.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
-            Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS) -> PendingSetupTask("notifications", "Allow recovery alerts", "So you can see alarm alerts.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
-            !notifications.isNotificationPolicyAccessGranted -> PendingSetupTask("dnd", "Let the alarm pass silent mode", "Let the alarm ring even when your phone is on silent.", SetupTaskPriority.IMPORTANT, SetupTaskAction.DND)
-            Build.VERSION.SDK_INT >= 34 && !notifications.canUseFullScreenIntent() -> PendingSetupTask("full_screen", "Show the recovery screen", "Let the alarm screen show even on the locked screen.", SetupTaskPriority.IMPORTANT, SetupTaskAction.FULL_SCREEN)
-            !power.isIgnoringBatteryOptimizations(context.packageName) -> PendingSetupTask("battery", "Keep recovery ready", "Stop the phone from closing Stolen Guard just to save battery.", SetupTaskPriority.IMPORTANT, SetupTaskAction.BATTERY)
+            // Core runtime permissions are REQUIRED, not snoozable: without the
+            // text permission no alarm can start, without notifications the
+            // alarm notification (the owner's way back to the PIN pad after an
+            // escape) is hidden by Android, and without the camera the torch
+            // cannot flash. Skipping these silently breaks recovery.
+            !granted(Manifest.permission.RECEIVE_SMS) -> PendingSetupTask("sms", "Let a friend’s text reach your phone", "So a friend’s text can reach your phone and start the alarm.", SetupTaskPriority.REQUIRED, SetupTaskAction.PERMISSIONS)
+            Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS) -> PendingSetupTask("notifications", "Allow recovery alerts", "So the alarm alert stays visible and you can get back to the PIN pad to stop it.", SetupTaskPriority.REQUIRED, SetupTaskAction.PERMISSIONS)
+            !granted(Manifest.permission.CAMERA) -> PendingSetupTask("torch", "Allow the recovery light", "Only used to flash the torch light when the alarm rings.", SetupTaskPriority.REQUIRED, SetupTaskAction.PERMISSIONS)
+            !devicePolicy.isAdminActive(admin) -> PendingSetupTask("lock", "Allow screen locking", "Find Stolen Guard, tap it, then tap Activate. It locks the phone after a STOLEN text.", SetupTaskPriority.IMPORTANT, SetupTaskAction.SCREEN_LOCK)
+            !notifications.isNotificationPolicyAccessGranted -> PendingSetupTask("dnd", "Let the alarm pass silent mode", "In the list, scroll to Stolen Guard, tap it and turn it on. Then come back here.", SetupTaskPriority.IMPORTANT, SetupTaskAction.DND)
+            Build.VERSION.SDK_INT >= 34 && !notifications.canUseFullScreenIntent() -> PendingSetupTask("full_screen", "Show the recovery screen", "Scroll to Stolen Guard and turn on showing over the lock screen. Then come back here.", SetupTaskPriority.IMPORTANT, SetupTaskAction.FULL_SCREEN)
+            !power.isIgnoringBatteryOptimizations(context.packageName) -> PendingSetupTask("battery", "Keep recovery ready", "Tap Allow so Stolen Guard can always run in the background. Then come back here.", SetupTaskPriority.IMPORTANT, SetupTaskAction.BATTERY)
             !repository.adaptiveRecoveryReviewed -> PendingSetupTask("device", "Finish this phone's checks", "Check the extra safety steps for this phone.", SetupTaskPriority.IMPORTANT, SetupTaskAction.DEVICE_GUIDANCE)
             else -> null
         }

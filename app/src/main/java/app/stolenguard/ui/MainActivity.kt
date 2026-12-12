@@ -192,13 +192,7 @@ class MainActivity : Activity() {
             }
         }
         findViewById<Button>(R.id.device_admin_button).setOnClickListener { requestDeviceAdmin() }
-        findViewById<Button>(R.id.permissions_button).setOnClickListener {
-            val permissions = mutableListOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) permissions += Manifest.permission.POST_NOTIFICATIONS
-            val missing = permissions.filterNot(::granted)
-            if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), REQUEST_PERMISSIONS)
-            else toast("Texts, torch and alerts are ready")
-        }
+        findViewById<Button>(R.id.permissions_button).setOnClickListener { requestCorePermissions() }
         findViewById<Button>(R.id.dnd_button).setOnClickListener { requestDoNotDisturbAccess() }
         findViewById<Button>(R.id.full_screen_button).apply {
             visibility = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) View.VISIBLE else View.GONE
@@ -329,7 +323,7 @@ class MainActivity : Activity() {
                 promptedForSetup = false
                 when (task.action) {
                     SetupTaskAction.RECOVERY_CODES -> { showPage(PAGE_PROTECTION); selectProtectionStep(0) }
-                    SetupTaskAction.PERMISSIONS -> { showPage(PAGE_PROTECTION); selectProtectionStep(2) }
+                    SetupTaskAction.PERMISSIONS -> requestCorePermissions()
                     SetupTaskAction.SCREEN_LOCK -> requestDeviceAdmin()
                     SetupTaskAction.DND -> requestDoNotDisturbAccess()
                     SetupTaskAction.FULL_SCREEN -> requestFullScreenAccess()
@@ -1164,6 +1158,28 @@ class MainActivity : Activity() {
             nextCard.visibility = View.VISIBLE
             findViewById<TextView>(R.id.next_action_label).text = "NEXT · ABOUT 20 SECONDS"
             findViewById<TextView>(R.id.next_action_detail).text = "Enable ${checks.first { !it.second }.first}"
+        }
+    }
+
+    // The three runtime permissions recovery silently depends on. Requested
+    // directly (system dialogs) from the setup prompt and the Protection
+    // button. If the user has permanently denied one, Android shows no
+    // dialog at all — after the first request we detect that (no rationale
+    // flag) and send them to this app's settings page instead of looping.
+    private fun requestCorePermissions() {
+        val permissions = mutableListOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) permissions += Manifest.permission.POST_NOTIFICATIONS
+        val missing = permissions.filterNot(::granted)
+        if (missing.isEmpty()) return toast("Texts, torch and alerts are ready")
+        val prefs = getPreferences(MODE_PRIVATE)
+        val askedBefore = prefs.getBoolean("core_permissions_asked", false)
+        val permanentlyDenied = askedBefore && missing.none { shouldShowRequestPermissionRationale(it) }
+        if (permanentlyDenied) {
+            toast("Allow texts, torch and alerts in Stolen Guard settings")
+            openSafely(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")), "core_permissions_settings")
+        } else {
+            prefs.edit().putBoolean("core_permissions_asked", true).apply()
+            requestPermissions(missing.toTypedArray(), REQUEST_PERMISSIONS)
         }
     }
 

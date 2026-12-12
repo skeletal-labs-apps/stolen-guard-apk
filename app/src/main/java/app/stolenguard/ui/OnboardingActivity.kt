@@ -436,11 +436,11 @@ class OnboardingActivity : Activity() {
             return
         }
         val directions = when (kind) {
-            0 -> "Your phone will ask for permission to receive texts, use the torch, and show alerts. Tap Allow for each one. If you land on App info, tap Permissions and allow them there."
-            1 -> "On the next screen, tap Activate. This lets Stolen Guard lock your phone right away when a STOLEN text arrives."
-            2 -> "Find Stolen Guard in the list and allow it to ring even on silent. Then come back to this app."
-            3 -> "Turn on the permission that lets Stolen Guard show over the lock screen, then come back to this app."
-            else -> "Tap Allow so Stolen Guard can keep working in the background, then come back to this app."
+            0 -> "Your phone will ask for permission to receive texts, use the torch, and show alerts. Tap Allow for each one. If you land on App info, tap Permissions and allow them there for Stolen Guard."
+            1 -> "Find Stolen Guard on the list, tap it, then tap Activate. This lets Stolen Guard lock your phone right away when a STOLEN text arrives. Then come back here."
+            2 -> "In the list, scroll to Stolen Guard, tap it and turn it on so it can ring even on silent. Then come back here."
+            3 -> "Scroll to Stolen Guard and turn on the permission that lets it show over the lock screen. Then come back here."
+            else -> "Tap Allow so Stolen Guard can keep working in the background. Then come back here."
         }
         showAppDialog("One quick step", directions, "I’m ready", { doOpenSafeguard(kind) }, "Not yet")
     }
