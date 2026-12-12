@@ -1,0 +1,7 @@
+node_modules/
+audio/
+audio2/
+narration.wav
+narration2.wav
+test_*.png
+*-silent.mp4

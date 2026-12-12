@@ -8,6 +8,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Build
 import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.hardware.biometrics.BiometricPrompt
@@ -104,6 +106,7 @@ class RecoveryActivity : Activity() {
         findViewById<Button>(R.id.biometric_stop_button).apply {
             visibility = View.VISIBLE
             setOnClickListener {
+                suppressRelaunchUntilMs = SystemClock.uptimeMillis() + 60_000L
                 BiometricPrompt.Builder(this@RecoveryActivity)
                     .setTitle("Stop MISSING search")
                     .setSubtitle("Confirm that you found your phone")
@@ -230,6 +233,31 @@ class RecoveryActivity : Activity() {
     override fun onPause() {
         isInForeground = false
         super.onPause()
+        pullTaskToFront()
+        schedulePullRetries()
+    }
+
+    // While recovery is active this screen must stay in front. Pulling the
+    // task forward synchronously from onUserLeaveHint/onPause (still the
+    // foreground task at that moment) is the reliable kiosk behaviour; the
+    // Handler retries cover the case where the launcher wins the first race.
+    // RecoveryService's front-guard loop + screen-on receiver are the
+    // backstop if this activity/task is gone entirely. The suppression
+    // window (Internet settings / biometric prompt) is always honoured, and
+    // everything stops once the repository flag clears (Owner PIN stop).
+    private fun pullTaskToFront(force: Boolean = false) {
+        if (isFinishing || !ProtectionRepository(this).isRecoveryActive) return
+        if (SystemClock.uptimeMillis() < suppressRelaunchUntilMs) return
+        if (!force && !shouldRelaunchToFront()) return
+        runCatching {
+            getSystemService(ActivityManager::class.java)
+                ?.moveTaskToFront(taskId, ActivityManager.MOVE_TASK_WITH_HOME)
+        }
+    }
+
+    private fun schedulePullRetries() {
+        val handler = Handler(Looper.getMainLooper())
+        listOf(400L, 1_000L, 2_000L).forEach { delay -> handler.postDelayed({ pullTaskToFront() }, delay) }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -249,19 +277,8 @@ class RecoveryActivity : Activity() {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
-        // While recovery is active this screen must stay in front: if the
-        // user leaves (Home/recents) and never comes straight back, pull the
-        // task forward again. RecoveryService's front-guard loop and its
-        // screen-on receiver are the backstop if this activity is gone.
-        val activity = this
-        window.decorView.postDelayed({
-            if (!isInForeground && ProtectionRepository(activity).isRecoveryActive && shouldRelaunchToFront()) {
-                runCatching {
-                    activity.getSystemService(ActivityManager::class.java)
-                        ?.moveTaskToFront(activity.taskId, ActivityManager.MOVE_TASK_NO_USER_ACTION)
-                }
-            }
-        }, 700L)
+        pullTaskToFront(force = true)
+        schedulePullRetries()
     }
 
     override fun onAttachedToWindow() {

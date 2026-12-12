@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stolen Guard — Advert (58s deterministic timeline)</title>
+<style>
+  :root{
+    --bg:#050507; --ink:#f5f1e8; --muted:#aeb7c2; --gold:#c39a55; --gold2:#e3bb75;
+    --line:rgba(195,154,85,.28); --card:#101017; --red:#e5483c; --green:#57d38c;
+    --serif:"Fraunces",Georgia,"Times New Roman",serif;
+    --sans:"Manrope","Segoe UI",Arial,Helvetica,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden}
+  body{font-family:var(--sans);color:var(--ink)}
+  /* Fixed 1920x1080 stage, scaled to fit window for preview; exact at 1920x1080 */
+  #viewport{position:fixed;inset:0;background:#000}
+  #stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center center;background:radial-gradient(1200px 700px at 78% 42%,rgba(195,154,85,.16),transparent 60%),radial-gradient(900px 600px at 12% 85%,rgba(74,74,96,.25),transparent 60%),#050507;overflow:hidden}
+  .glow{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+  #glow1{width:640px;height:640px;left:1150px;top:110px;background:rgba(195,154,85,.20)}
+  #glow2{width:520px;height:520px;left:-120px;top:560px;background:rgba(90,90,120,.22)}
+
+  /* ---------- Brand chrome ---------- */
+  #brandTL{position:absolute;left:44px;top:34px;display:flex;align-items:center;gap:14px;z-index:40;opacity:.92}
+  #brandTL svg{width:44px;height:51px}
+  #brandTL .bt{font-family:var(--serif);font-size:30px;font-weight:800;letter-spacing:-.02em}
+  #brandTL .bt span{color:var(--gold2)}
+  #brandTL .bs{font-size:12px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+  #progressWrap{position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(255,255,255,.08);z-index:60}
+  #progress{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+  #caption{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:50;max-width:1500px;background:rgba(5,5,7,.82);border:1px solid var(--line);border-radius:20px;padding:20px 38px;text-align:center;font-size:36px;line-height:1.25;font-weight:600;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  #caption b{color:var(--gold2)}
+
+  /* ---------- Copy blocks (left) ---------- */
+  .copy{position:absolute;left:96px;top:168px;width:900px;z-index:30;opacity:0}
+  .kicker{font-size:17px;font-weight:800;letter-spacing:.30em;text-transform:uppercase;color:var(--gold2);margin-bottom:26px}
+  .copy h1{font-family:var(--serif);font-size:84px;line-height:1.02;font-weight:700;letter-spacing:-.02em}
+  .copy h1 em{font-style:italic;color:var(--gold2)}
+  .copy h1 .red{color:#ff7a6e}
+  .copy p{font-size:31px;line-height:1.4;color:var(--muted);margin-top:30px;max-width:820px}
+  .copy p b{color:var(--ink)}
+  #copy6a,#copy6b{top:150px}
+  .pinpill{display:inline-block;margin-top:28px;background:rgba(195,154,85,.14);border:1px solid var(--line);color:var(--gold2);border-radius:100px;padding:14px 28px;font-size:26px;font-weight:800}
+
+  /* ---------- Cards (map / calendar / sms) ---------- */
+  .card{position:absolute;left:96px;top:600px;width:860px;height:330px;z-index:28;background:rgba(16,16,23,.92);border:1px solid var(--line);border-radius:26px;overflow:hidden;opacity:0;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .cardHead{display:flex;align-items:center;gap:14px;padding:20px 28px;border-bottom:1px solid rgba(255,255,255,.08);font-size:24px;font-weight:700}
+  .cardHead .dot{width:14px;height:14px;border-radius:50%;background:var(--gold)}
+  .cardHead .sub{margin-left:auto;font-size:19px;color:var(--muted);font-weight:600}
+  /* map */
+  #mapArea{position:absolute;left:0;right:0;top:74px;bottom:0;background:#0b0e13}
+  #mapSvg{position:absolute;inset:0;width:100%;height:100%}
+  #mapPin{position:absolute;left:52%;top:38%;width:64px;height:64px;margin:-32px 0 0 -32px}
+  #mapPinRing{position:absolute;left:52%;top:38%;width:120px;height:120px;margin:-60px 0 0 -60px;border:3px solid var(--gold2);border-radius:50%}
+  #searchBar{position:absolute;left:36px;top:24px;right:36px;display:flex;align-items:center;gap:16px;background:#17171f;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 22px;font-size:25px;color:var(--muted)}
+  #spinner{width:30px;height:30px;border-radius:50%;border:4px solid rgba(227,187,117,.25);border-top-color:var(--gold2);flex:none}
+  #mapStatus{position:absolute;left:36px;bottom:26px;font-size:27px;font-weight:700;color:var(--gold2)}
+  #mapStatus.bad{color:#ff7a6e}
+  #offlineStamp{position:absolute;right:44px;bottom:38px;border:4px solid #ff7a6e;color:#ff7a6e;border-radius:14px;padding:12px 24px;font-size:30px;font-weight:900;letter-spacing:.06em;transform:rotate(-8deg);background:rgba(229,72,60,.10)}
+  /* calendar */
+  #calBody{position:absolute;left:0;right:0;top:74px;bottom:0;display:flex;align-items:center;gap:44px;padding:0 44px}
+  #calPage{position:relative;width:300px;height:210px;flex:none;perspective:800px}
+  .sheet{position:absolute;inset:0;background:#17171f;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .sheet .big{font-family:var(--serif);font-size:58px;font-weight:800;color:var(--gold2)}
+  .sheet .small{font-size:20px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+  #flipSheet{transform-origin:top center;background:#1d1d27}
+  #calText{font-size:29px;line-height:1.45;color:var(--muted)}
+  #calText b{color:var(--ink)}
+  #calCount{font-family:var(--serif);font-size:52px;color:#ff7a6e;font-weight:800;margin-bottom:10px}
+  /* sms */
+  #smsTo{font-size:22px;color:var(--muted);margin-left:6px}
+  #smsBody{position:absolute;left:0;right:0;top:74px;bottom:0;padding:26px 30px}
+  #smsBubble{align-self:flex-end;background:#1d2b22;border:1px solid rgba(87,211,140,.35);color:#eafff2;border-radius:22px 22px 6px 22px;padding:20px 26px;font-size:34px;font-weight:800;letter-spacing:.04em;display:inline-block;min-width:340px}
+  #smsBubble .caret{display:inline-block;width:4px;height:34px;background:var(--gold2);vertical-align:-6px;margin-left:4px}
+  #sentLine{margin-top:16px;text-align:right;font-size:21px;color:var(--green);font-weight:700;opacity:0}
+  #sendRow{position:absolute;left:30px;right:30px;bottom:24px;display:flex;align-items:center;gap:18px}
+  #sendHint{font-size:22px;color:var(--muted)}
+  #sendBtn{background:#2a2a35;color:#8b93a1;border-radius:100px;padding:16px 34px;font-size:25px;font-weight:800}
+  #sendBtn.ready{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#16110a}
+  #noNetBadge{position:absolute;left:640px;top:566px;z-index:29;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#16110a;border-radius:100px;padding:15px 30px;font-size:26px;font-weight:900;opacity:0;box-shadow:0 16px 40px rgba(195,154,85,.45)}
+
+  /* ---------- Phone ---------- */
+  #phoneWrap{position:absolute;left:50%;top:50%;width:360px;height:764px;margin:-382px 0 0 -180px;z-index:20;transform-style:preserve-3d}
+  #phoneShadow{position:absolute;left:-70px;right:-70px;bottom:-56px;height:54px;border-radius:50%;background:rgba(195,154,85,.28);filter:blur(22px)}
+  .ring{position:absolute;left:50%;top:50%;border:3px solid rgba(227,187,117,.75);border-radius:50%;pointer-events:none}
+  .vib{position:absolute;top:16%;font-size:44px;color:var(--gold2);font-weight:900;opacity:0}
+  .persp{position:absolute;inset:0;perspective:1500px}
+  #phone3d{--t:16px;position:relative;width:360px;aspect-ratio:340/722;transform-style:preserve-3d;will-change:transform}
+  .face{position:absolute;inset:0;border-radius:15%/7%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .front{transform:translateZ(8px);background:linear-gradient(135deg,#4d3b29,#17151b 45%,#8a6334);padding:2.2%;box-shadow:inset 0 0 0 1px rgba(227,187,117,.4)}
+  .back{transform:rotateY(180deg) translateZ(8px);background:linear-gradient(160deg,#2c241b,#121014 60%,#3a2e20);display:grid;place-items:center}
+  .back svg{width:30%}
+  .lens{position:absolute;top:4%;left:8%;width:30%;aspect-ratio:1;border-radius:28%;background:#0b0a0d;box-shadow:inset 0 0 0 2px #5a4630}
+  .edge{position:absolute;background:linear-gradient(90deg,#17151b,#8a6334,#17151b);backface-visibility:hidden}
+  .er,.el{width:var(--t);height:86%;top:7%}
+  .er{left:calc(100% - var(--t)/2);transform:rotateY(90deg)}
+  .el{left:calc(var(--t)/-2);transform:rotateY(-90deg)}
+  .et,.eb{height:var(--t);width:72%;left:14%;background:linear-gradient(#17151b,#8a6334,#17151b)}
+  .et{top:calc(var(--t)/-2);transform:rotateX(90deg)}
+  .eb{top:calc(100% - var(--t)/2);transform:rotateX(-90deg)}
+  .glass{position:relative;width:100%;height:100%;border-radius:13%/6.2%;overflow:hidden;background:#030507}
+  .glass::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 40%,transparent 41%);pointer-events:none;z-index:30}
+  .cam{position:absolute;top:2.2%;left:50%;width:4.5%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#030507;z-index:31}
+  .scr{position:absolute;inset:0;z-index:10}
+  /* idle screen */
+  #scrIdle{background:linear-gradient(180deg,#0a0c12,#050507);display:flex;flex-direction:column;align-items:center;padding-top:64px}
+  #scrIdle .time{font-family:var(--serif);font-size:76px;font-weight:700}
+  #scrIdle .date{font-size:21px;color:var(--muted);margin-top:6px}
+  #scrIdle svg{width:84px;margin-top:64px}
+  #scrIdle .appname{font-family:var(--serif);font-size:30px;font-weight:800;margin-top:16px}
+  #scrIdle .appname span{color:var(--gold2)}
+  #protectedPill{margin-top:18px;border:1px solid var(--line);color:var(--gold2);border-radius:100px;padding:10px 22px;font-size:18px;font-weight:800;letter-spacing:.14em}
+  #noSig{position:absolute;left:0;right:0;bottom:110px;text-align:center;font-size:24px;font-weight:800;color:#ff7a6e;opacity:0}
+  #noSig .x{display:inline-grid;place-items:center;width:52px;height:52px;border:3px solid #ff7a6e;border-radius:50%;font-size:30px;margin-bottom:10px}
+  /* incoming sms on phone */
+  #scrSmsIn{background:transparent;pointer-events:none}
+  #inBubble{position:absolute;left:26px;right:52px;top:120px;background:#f5f1e8;color:#111;border-radius:24px 24px 24px 6px;padding:20px 24px;transform:translateY(-30px);opacity:0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  #inBubble .from{font-size:16px;color:#777;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+  #inBubble .msg{font-size:33px;font-weight:900;letter-spacing:.03em}
+  /* alarm screen */
+  #scrAlarm{background:#3d0a08;display:flex;flex-direction:column;align-items:center;text-align:center;padding:70px 30px 0}
+  #scrAlarm .big{font-family:var(--serif);font-size:52px;line-height:1.05;font-weight:900;color:#fff}
+  #scrAlarm .lost{font-size:33px;font-weight:900;color:var(--gold2);margin-top:22px;line-height:1.25}
+  #scrAlarm .sub{font-size:20px;color:#ffb9b0;margin-top:16px;line-height:1.4}
+  .torchRow{display:flex;gap:46px;margin-top:44px}
+  .torch{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:#1a1a22;border:2px solid rgba(255,255,255,.25)}
+  .waveRow{font-size:40px;color:var(--gold2);margin-top:34px;letter-spacing:.2em}
+  #lockStamp{margin-top:36px;border:4px solid #fff;color:#fff;border-radius:16px;padding:14px 28px;font-size:30px;font-weight:900;letter-spacing:.08em;transform:rotate(-6deg);opacity:0;background:rgba(0,0,0,.35)}
+  /* pin screen */
+  #scrPin{background:linear-gradient(180deg,#0b0d13,#050507);display:flex;flex-direction:column;align-items:center;padding-top:76px}
+  #scrPin .ttl{font-family:var(--serif);font-size:36px;font-weight:800;text-align:center;line-height:1.15}
+  #scrPin .hint{font-size:20px;color:var(--muted);margin-top:12px}
+  #pinDots{display:flex;gap:16px;margin-top:34px}
+  .pdot{width:22px;height:22px;border-radius:50%;border:3px solid var(--gold);background:transparent}
+  .pdot.on{background:var(--gold2)}
+  #keypad{display:grid;grid-template-columns:repeat(3,84px);gap:16px 26px;margin-top:40px}
+  .key{width:84px;height:84px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;font-size:32px;font-weight:700;background:rgba(255,255,255,.04)}
+  #pinCheck{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,7,5,.88);z-index:20}
+  #pinCheck .box{text-align:center}
+  #pinCheck .tick{width:130px;height:130px;margin:0 auto;border-radius:50%;border:5px solid var(--green);display:grid;place-items:center;font-size:74px;color:var(--green);font-weight:900}
+  #pinCheck .ct{font-family:var(--serif);font-size:38px;font-weight:800;margin-top:22px}
+  #pinCheck .cs{font-size:21px;color:var(--muted);margin-top:8px}
+  /* protected-again (CTA dim phone) */
+  #scrDone{background:linear-gradient(180deg,#0a0c12,#050507);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0}
+  #scrDone .tick{width:110px;height:110px;border-radius:50%;border:4px solid var(--green);display:grid;place-items:center;font-size:60px;color:var(--green);font-weight:900}
+  #scrDone .t{font-family:var(--serif);font-size:34px;font-weight:800}
+  #scrDone .s{font-size:20px;color:var(--muted)}
+
+  /* ---------- Brand reveal ---------- */
+  #brandReveal{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none}
+  #brandReveal svg{width:300px;height:348px;filter:drop-shadow(0 0 46px rgba(195,154,85,.45))}
+  #brandName{font-family:var(--serif);font-size:118px;font-weight:800;letter-spacing:-.02em;margin-top:26px}
+  #brandName span{color:var(--gold2)}
+  #brandTag{font-size:30px;color:var(--muted);margin-top:14px;letter-spacing:.04em}
+  #sweep{position:absolute;top:8%;bottom:8%;width:340px;background:linear-gradient(90deg,transparent,rgba(227,187,117,.20),transparent);transform:skewX(-14deg);pointer-events:none}
+
+  /* ---------- CTA ---------- */
+  #cta{position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:104px;opacity:0;pointer-events:none}
+  #cta svg{width:150px;height:174px}
+  #cta h1{font-family:var(--serif);font-size:92px;line-height:1.08;font-weight:800;max-width:1180px;margin-top:26px}
+  #cta h1 em{font-style:italic;color:var(--gold2)}
+  #ctaUrl{margin-top:36px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#16110a;font-size:46px;font-weight:900;border-radius:100px;padding:22px 54px;letter-spacing:-.01em;box-shadow:0 22px 60px rgba(195,154,85,.4)}
+  #ctaSub{font-size:36px;font-weight:700;margin-top:36px}
+  #ctaShare{font-size:27px;color:var(--muted);margin-top:16px;max-width:1200px;line-height:1.4}
+  #hookQ{position:absolute;left:50%;top:50%;z-index:19;font-family:var(--serif);font-size:340px;font-weight:900;color:rgba(227,187,117,.16);pointer-events:none}
+
+  /* ================= PORTRAIT (1080x1920, ?portrait=1) =================
+     Stacked reframing, not a crop: brand/headline top, phone upper-middle,
+     cards below the phone, captions in the lower third, stacked CTA. */
+  body.portrait #stage{width:1080px;height:1920px;background:radial-gradient(1000px 800px at 50% 34%,rgba(195,154,85,.16),transparent 60%),radial-gradient(800px 700px at 8% 88%,rgba(74,74,96,.25),transparent 60%),#050507}
+  body.portrait #glow1{left:560px;top:260px}
+  body.portrait #glow2{left:-220px;top:1250px}
+  body.portrait #brandTL{left:50%;top:34px;transform:translateX(-50%)}
+  body.portrait .copy{left:56px;width:968px;top:122px !important;text-align:center}
+  body.portrait .copy h1{font-size:57px;line-height:1.06}
+  body.portrait .copy p{font-size:28px;max-width:920px;margin:24px auto 0}
+  body.portrait .kicker{font-size:18px;margin-bottom:20px}
+  body.portrait .pinpill{font-size:25px}
+  body.portrait .card{left:56px;width:968px;top:1066px;height:356px}
+  body.portrait .cardHead{font-size:26px;padding:22px 30px}
+  body.portrait #mapStatus{font-size:29px}
+  body.portrait #offlineStamp{font-size:32px}
+  body.portrait #calText{font-size:30px}
+  body.portrait #calCount{font-size:54px}
+  body.portrait #smsBubble{font-size:36px}
+  body.portrait #noNetBadge{left:auto;right:64px;top:1026px;font-size:28px}
+  body.portrait #caption{width:950px;max-width:950px;bottom:205px;font-size:39px;padding:24px 36px}
+  body.portrait #brandReveal{justify-content:flex-start;padding-top:238px}
+  body.portrait #brandReveal svg{width:232px;height:269px}
+  body.portrait #brandName{font-size:80px}
+  body.portrait #brandTag{font-size:28px;padding:0 70px;text-align:center}
+  body.portrait #cta{padding-top:248px}
+  body.portrait #cta svg{width:168px;height:195px}
+  body.portrait #cta h1{font-size:79px;max-width:940px}
+  body.portrait #ctaUrl{font-size:44px;padding:22px 50px}
+  body.portrait #ctaSub{font-size:35px}
+  body.portrait #ctaShare{font-size:29px;max-width:920px}
+  body.portrait #hookQ{font-size:250px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+  <div class="glow" id="glow1"></div><div class="glow" id="glow2"></div>
+
+  <div id="brandTL">
+    <svg viewBox="0 0 200 232"><defs><linearGradient id="gTL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e3bb75"/><stop offset="100%" stop-color="#c39a55"/></linearGradient></defs><path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#gTL)"/><path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="#f5f1e8"/><rect x="90" y="77" width="20" height="49" fill="url(#gTL)" rx="2"/><rect x="90" y="139" width="20" height="49" fill="url(#gTL)" rx="2"/></svg>
+    <div><div class="bt">Stolen<span>Guard</span></div><div class="bs">Report lost by SMS</div></div>
+  </div>
+
+  <!-- left copy blocks -->
+  <div class="copy" id="copy1">
+    <div class="kicker">Imagine this</div>
+    <h1>What if your phone<br>went missing…<br><em>right now?</em></h1>
+    <p>At a café. On a bus. Anywhere.<br>Your whole digital life — in someone else’s hands.</p>
+  </div>
+
+  <div class="copy" id="copy2">
+    <div class="kicker">First instinct</div>
+    <h1>“Ask a friend to try<br><em>Google Find My Phone</em>…”</h1>
+    <p>Fastest step you could take… <b>if</b> you have signal.</p>
+  </div>
+
+  <div class="copy" id="copy3" style="top:150px">
+    <div class="kicker">Or call the police?</div>
+    <h1>Report it…<br><em>and wait. And wait.</em></h1>
+  </div>
+
+  <div class="copy" id="copy5">
+    <div class="kicker">There is a faster way</div>
+    <h1>Anybody nearby can help —<br><em>with one text message.</em></h1>
+  </div>
+
+  <div class="copy" id="copy6a">
+    <div class="kicker" style="color:#ff7a6e">The moment it arrives</div>
+    <h1>It <span class="red">locks itself</span> and<br>rings an alarm that<br><em>cannot be silenced</em></h1>
+    <p>Crying out, loud enough for the whole street:</p>
+    <div class="pinpill">🔊 “This phone is lost!”</div>
+  </div>
+
+  <div class="copy" id="copy6b">
+    <div class="kicker">One thing stops it</div>
+    <h1>Only <em>you</em> —<br>with your Owner&nbsp;PIN.</h1>
+    <p>Not the recovery code. Not silence.<br><b>Your six-digit Owner PIN.</b></p>
+  </div>
+
+  <!-- map card -->
+  <div class="card" id="mapCard">
+    <div class="cardHead"><span class="dot"></span> Google Find My Phone <span class="sub">friend’s phone</span></div>
+    <div id="mapArea">
+      <svg id="mapSvg" viewBox="0 0 860 256" preserveAspectRatio="none">
+        <rect width="860" height="256" fill="#0b0e13"/>
+        <path d="M0,60 H860 M0,130 H860 M0,200 H860 M140,0 V256 M330,0 V256 M540,0 V256 M700,0 V256" stroke="#232a35" stroke-width="14"/>
+        <path d="M0,60 H860 M0,130 H860 M0,200 H860 M140,0 V256 M330,0 V256 M540,0 V256 M700,0 V256" stroke="#39445a" stroke-width="3"/>
+        <path d="M60,256 C240,170 420,150 620,90" stroke="#2c3646" stroke-width="16" fill="none"/>
+        <rect x="700" y="150" width="120" height="60" rx="10" fill="#151b25"/>
+      </svg>
+      <div id="mapPinRing"></div>
+      <div id="mapPin"><svg viewBox="0 0 64 64"><path d="M32 2 C18 2 8 13 8 26 C8 42 32 62 32 62 C32 62 56 42 56 26 C56 13 46 2 32 2 Z" fill="#c39a55"/><circle cx="32" cy="26" r="10" fill="#050507"/></svg></div>
+      <div id="searchBar"><span id="spinner"></span><span>Find My Phone…</span></div>
+      <div id="mapStatus">Locating device…</div>
+      <div id="offlineStamp" style="opacity:0">NO NETWORK</div>
+    </div>
+  </div>
+
+  <!-- calendar card -->
+  <div class="card" id="calCard">
+    <div class="cardHead"><span class="dot"></span> Police report filed <span class="sub">waiting for news</span></div>
+    <div id="calBody">
+      <div id="calPage">
+        <div class="sheet"><div class="small" id="calSmall">Week</div><div class="big" id="calBig">1</div></div>
+        <div class="sheet" id="flipSheet"><div class="small" id="flipSmall">Week</div><div class="big" id="flipBig">2</div></div>
+      </div>
+      <div id="calText"><div id="calCount">Week 1…</div><b>That could take weeks…</b><br>even months — with your<br>photos, banking &amp; messages at risk.</div>
+    </div>
+  </div>
+
+  <!-- sms card -->
+  <div class="card" id="smsCard">
+    <div class="cardHead"><span class="dot"></span> Messages <span id="smsTo">To: a friend nearby</span></div>
+    <div id="smsBody">
+      <div style="display:flex;justify-content:flex-end"><div id="smsBubble"><span id="smsText"></span><span class="caret" id="smsCaret"></span></div></div>
+      <div id="sentLine">✓ Delivered by SMS — no data needed</div>
+      <div id="sendRow"><div id="sendHint">No internet? No problem.</div><div style="flex:1"></div><div id="sendBtn">Send ➤</div></div>
+    </div>
+  </div>
+  <div id="noNetBadge">✉ No internet needed</div>
+
+  <!-- brand reveal -->
+  <div id="brandReveal">
+    <div id="sweep"></div>
+    <svg viewBox="0 0 200 232"><defs><linearGradient id="gBig" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e3bb75"/><stop offset="100%" stop-color="#c39a55"/></linearGradient></defs><path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#gBig)"/><path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="#f5f1e8"/><rect x="90" y="77" width="20" height="49" fill="url(#gBig)" rx="2"/><rect x="90" y="139" width="20" height="49" fill="url(#gBig)" rx="2"/></svg>
+    <div id="brandName">Stolen<span>Guard</span></div>
+    <div id="brandTag">That’s where Stolen Guard comes in.</div>
+  </div>
+
+  <!-- phone -->
+  <div id="hookQ">?</div>
+  <div id="phoneWrap">
+    <div class="ring" id="ring1"></div><div class="ring" id="ring2"></div><div class="ring" id="ring3"></div>
+    <div class="vib" id="vibL" style="left:-46px">≋</div><div class="vib" id="vibR" style="right:-46px">≋</div>
+    <div id="phoneShadow"></div>
+    <div class="persp"><div id="phone3d">
+      <div class="edge er"></div><div class="edge el"></div><div class="edge et"></div><div class="edge eb"></div>
+      <div class="face back"><div class="lens"></div>
+        <svg viewBox="0 0 200 232"><path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="#c39a55"/><path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="#121014"/><rect x="90" y="77" width="20" height="49" fill="#c39a55" rx="2"/><rect x="90" y="139" width="20" height="49" fill="#c39a55" rx="2"/></svg>
+      </div>
+      <div class="face front"><div class="glass"><span class="cam"></span>
+        <div class="scr" id="scrIdle">
+          <div class="time">9:41</div><div class="date">Tuesday · On the table</div>
+          <svg viewBox="0 0 200 232"><path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="#c39a55"/><path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="#121014"/><rect x="90" y="77" width="20" height="49" fill="#c39a55" rx="2"/><rect x="90" y="139" width="20" height="49" fill="#c39a55" rx="2"/></svg>
+          <div class="appname">Stolen<span>Guard</span></div>
+          <div id="protectedPill">● PROTECTED</div>
+          <div id="noSig"><div class="x">✕</div><div>No signal</div></div>
+        </div>
+        <div class="scr" id="scrSmsIn"><div id="inBubble"><div class="from">Text message · just now</div><div class="msg">STOLEN 4821</div></div></div>
+        <div class="scr" id="scrAlarm" style="opacity:0">
+          <div class="big">RECOVERY<br>ACTIVE</div>
+          <div class="lost">“This phone<br>is lost!”</div>
+          <div class="sub">Full-volume alarm · torch · vibration<br>overrides silent &amp; Do&nbsp;Not&nbsp;Disturb</div>
+          <div class="torchRow"><div class="torch" id="torch1">🔦</div><div class="torch" id="torch2">🔦</div></div>
+          <div class="waveRow">♪))) &nbsp;♪)))</div>
+          <div id="lockStamp">🔒 DEVICE LOCKED</div>
+        </div>
+        <div class="scr" id="scrPin" style="opacity:0">
+          <div class="ttl">Enter<br>Owner PIN</div><div class="hint">to stop the alarm</div>
+          <div id="pinDots"><div class="pdot"></div><div class="pdot"></div><div class="pdot"></div><div class="pdot"></div><div class="pdot"></div><div class="pdot"></div></div>
+          <div id="keypad"></div>
+          <div id="pinCheck"><div class="box"><div class="tick">✓</div><div class="ct">Alarm stopped</div><div class="cs">Only you could do that.</div></div></div>
+        </div>
+        <div class="scr" id="scrDone"><div class="tick">✓</div><div class="t">Protected again</div><div class="s">Stolen Guard is watching.</div></div>
+      </div></div>
+    </div></div>
+  </div>
+
+  <!-- CTA -->
+  <div id="cta">
+    <svg viewBox="0 0 200 232"><defs><linearGradient id="gCTA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e3bb75"/><stop offset="100%" stop-color="#c39a55"/></linearGradient></defs><path d="M100,6 L181,35 L181,101 C181,158 148,201 100,223 C52,201 19,158 19,101 L19,35 Z" fill="url(#gCTA)"/><path d="M100,35 L152,54 L152,101 C152,139 131,170 100,188 C69,170 48,139 48,101 L48,54 Z" fill="#f5f1e8"/><rect x="90" y="77" width="20" height="49" fill="url(#gCTA)" rx="2"/><rect x="90" y="139" width="20" height="49" fill="url(#gCTA)" rx="2"/></svg>
+    <h1>Download <em>Stolen Guard</em> today</h1>
+    <div id="ctaUrl">stolen-guard.web.app</div>
+    <div id="ctaSub">Install it today. Keep your phone safe.</div>
+    <div id="ctaShare">Share this video with your friends —<br>nobody knows when anything can go wrong.</div>
+  </div>
+
+  <div id="caption"></div>
+  <div id="progressWrap"><div id="progress"></div></div>
+</div></div>
+
+<script>
+"use strict";
+const qs0 = new URLSearchParams(location.search);
+const PORTRAIT = qs0.has("portrait");
+if (PORTRAIT) document.body.classList.add("portrait");
+const VW = PORTRAIT ? 1080 : 1920, VH = PORTRAIT ? 1920 : 1080;
+/* Timeline warp: the scene logic below runs on the ORIGINAL 58s timeline
+   (SEG_OLD segment boundaries). A compressed narration re-times it by mapping
+   new segment boundaries (SEG_NEW, set via window.__setTimeline or ?segs=a,b,..)
+   piecewise-linearly onto SEG_OLD — sub-events scale proportionally per segment. */
+const SEG_OLD = [0, 6, 13, 20, 26, 35, 47, 58];
+let SEG_NEW = SEG_OLD.slice();
+let DUR_NEW = 58;
+window.__setTimeline = function (segs) {
+  if (Array.isArray(segs) && segs.length === 8 && segs.every(v => isFinite(Number(v)))) {
+    SEG_NEW = segs.map(Number); DUR_NEW = SEG_NEW[7];
+  }
+};
+Object.defineProperty(window, "__duration", { get: function () { return DUR_NEW; } });
+function warp(tNew) {
+  tNew = Math.max(0, Math.min(DUR_NEW, tNew));
+  for (let i = 0; i < 7; i++) {
+    if (tNew <= SEG_NEW[i + 1] || i === 6) {
+      const a = SEG_NEW[i], b = SEG_NEW[i + 1];
+      const u = b > a ? (tNew - a) / (b - a) : 0;
+      return lerp(SEG_OLD[i], SEG_OLD[i + 1], Math.max(0, Math.min(1, u)));
+    }
+  }
+  return 58;
+}
+const $ = id => document.getElementById(id);
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const ss = (a, b, x) => { const u = clamp01((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const lerp = (a, b, u) => a + (b - a) * u;
+/* opacity window: fade in at s, out ending at e */
+function win(t, s, e, f) { f = f || 0.55; return ss(s, s + f, t) * (1 - ss(e - f, e, t)); }
+function fitStage() {
+  const st = $("stage"), s = Math.min(innerWidth / VW, innerHeight / VH);
+  st.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+}
+addEventListener("resize", fitStage); fitStage();
+
+/* keypad numbers */
+(function(){ const k = $("keypad"); [1,2,3,4,5,6,7,8,9,"",0,"⌫"].forEach(n => { const d = document.createElement("div"); d.className = "key"; d.textContent = n; if (n === "") d.style.opacity = 0; k.appendChild(d); }); })();
+
+/* phone trajectory keys: [t, x, y, scale, rotY, rotX, opacity] */
+const KEYS = [
+  [0,  470, 26, .80, -30, 10, 1],
+  [6,  470, 10, .80, -16,  6, 1],
+  [13, 515,  0, .75,  -8,  4, 1],
+  [20, 485, 20, .75,  16,  8, 1],
+  [21.5, 580, 0, .60, 30,  6, .32],
+  [26, 580,  0, .60,  30,  6, .32],
+  [27.5, 515, 0, .80, -18,  6, 1],
+  [35, 505, -6, .86, -14,  5, 1],
+  [38, 465,  0, .96,  -6,  3, 1],
+  [47, 475,  0, .92, -10,  4, 1],
+  [50, 640, 60, .62, -22,  8, .38],
+  [58, 640, 60, .62, -22,  8, .38]
+];
+function phoneAt(t) {
+  let a = KEYS[0], b = KEYS[KEYS.length - 1];
+  for (let i = 0; i < KEYS.length - 1; i++) if (t >= KEYS[i][0] && t <= KEYS[i + 1][0]) { a = KEYS[i]; b = KEYS[i + 1]; break; }
+  if (t <= KEYS[0][0]) { a = b = KEYS[0]; }
+  const u = (b[0] === a[0]) ? 0 : ss(a[0], b[0], t);
+  const r = []; for (let i = 1; i < 7; i++) r.push(lerp(a[i], b[i], u));
+  return r; /* x,y,scale,ry,rx,op */
+}
+
+const CAPTIONS = [
+  [0,    "What if your phone went missing… <b>right now?</b>"],
+  [6,    "What’s the fastest step? Ask a friend to try <b>Google Find My Phone</b>…"],
+  [11,   "<b>No network. You’re offline.</b>"],
+  [13,   "Report it to the police?"],
+  [16.5, "That could take <b>weeks… even months.</b>"],
+  [20,   "That’s where <b>Stolen Guard</b> comes in."],
+  [26,   "With or without internet, anybody nearby can help —"],
+  [31,   "just by sending one text: <b>STOLEN 4821</b>"],
+  [35,   "It locks itself and rings an alarm that <b>cannot be silenced</b>…"],
+  [39.5, "Crying out: <b>“This phone is lost!”</b>"],
+  [44,   "— until <b>YOU</b> stop it with your Owner PIN."],
+  [47,   "Download Stolen Guard today — <b>stolen-guard.web.app</b>"],
+  [52.5, "Install it today. Keep your phone safe. <b>Share this with your friends.</b>"]
+];
+let lastCap = "";
+const SMS_MSG = "STOLEN 4821";
+
+function render(tIn) {
+  const tProg = Math.max(0, Math.min(DUR_NEW, tIn));
+  const t = warp(tProg); /* old-timeline time; all scene logic below uses t */
+  /* phone */
+  const p = phoneAt(t);
+  let px = p[0], scl = p[2], py = p[1] + Math.sin(t * 1.35) * 7;
+  if (PORTRAIT) {
+    /* stacked portrait choreography: phone centred upper-middle; smaller
+       during card scenes, larger/lower for the alarm, sunk for brand/CTA */
+    px = 0;
+    let yOff = -215;
+    if ((t >= 6 && t < 20) || (t >= 26 && t < 35)) { scl *= 0.72; yOff = -255; }
+    else if (t >= 35 && t < 47) { scl *= 0.98; yOff = -40; }
+    else if (t >= 20 && t < 26) { yOff = 150; }
+    else if (t >= 47) { scl *= 0.85; yOff = 430; }
+    py = p[1] * 0.3 + yOff + Math.sin(t * 1.35) * 6;
+  }
+  if (t >= 35 && t < 46.3) px += Math.sin(t * 36) * 3; /* vibration */
+  $("phoneWrap").style.transform = "translate(" + px + "px," + py + "px) scale(" + scl + ")";
+  $("phoneWrap").style.opacity = p[5];
+  $("phone3d").style.transform = "rotateY(" + p[3] + "deg) rotateX(" + p[4] + "deg)";
+  $("hookQ").style.opacity = win(t, 0, 6, 0.8);
+  $("hookQ").style.transform = "translate(" + (px - 150) + "px," + (py - 330 + Math.sin(t * 1.7) * 14) + "px)";
+
+  /* copy blocks */
+  $("copy1").style.opacity = win(t, 0, 6);
+  $("copy2").style.opacity = win(t, 6, 13);
+  $("copy3").style.opacity = win(t, 13, 20);
+  $("copy5").style.opacity = win(t, 26, 35);
+  $("copy6a").style.opacity = win(t, 35, 42.6);
+  $("copy6b").style.opacity = win(t, 42.6, 47);
+  $("copy6a").style.transform = "translateY(" + (1 - win(t, 35, 42.6)) * 26 + "px)";
+  $("copy6b").style.transform = "translateY(" + (1 - win(t, 42.6, 47)) * 26 + "px)";
+
+  /* glows drift (deterministic) */
+  $("glow1").style.transform = "translate(" + Math.sin(t * .4) * 50 + "px," + Math.cos(t * .3) * 36 + "px)";
+  $("glow2").style.transform = "translate(" + Math.cos(t * .35) * 44 + "px," + Math.sin(t * .28) * 30 + "px)";
+
+  /* ---- scene 2: maps ---- */
+  const mapO = win(t, 6, 13);
+  $("mapCard").style.opacity = mapO;
+  $("mapCard").style.transform = "translateY(" + (1 - mapO) * 30 + "px)";
+  $("spinner").style.transform = "rotate(" + (t * 240) + "deg)";
+  const pinPulse = (t * 0.9) % 1;
+  $("mapPinRing").style.transform = "scale(" + (0.7 + pinPulse * 0.9) + ")";
+  $("mapPinRing").style.opacity = (1 - pinPulse) * mapO;
+  const ms = $("mapStatus");
+  if (t < 10.8) { ms.textContent = "Locating device…"; ms.classList.remove("bad"); }
+  else { ms.textContent = t < 11.8 ? "No network." : "You’re offline."; ms.classList.add("bad"); }
+  const stampO = ss(10.8, 11.3, t) * (1 - ss(12.5, 13, t));
+  $("offlineStamp").style.opacity = stampO;
+  $("offlineStamp").style.transform = "rotate(-8deg) scale(" + (0.6 + 0.4 * stampO) + ")";
+  $("noSig").style.opacity = win(t, 10.8, 13, 0.4);
+
+  /* ---- scene 3: calendar ---- */
+  const calO = win(t, 13, 20);
+  $("calCard").style.opacity = calO;
+  $("calCard").style.transform = "translateY(" + (1 - calO) * 30 + "px)";
+  const el = Math.max(0, t - 13.6);
+  const slot = el * 1.35;                    /* page-turns per second-ish */
+  const idx = Math.floor(slot), frac = slot - idx;
+  function calLabel(i) { return i < 8 ? ["Week", i + 1] : ["Month", Math.floor((i - 8) / 2) + 2]; }
+  const cur = calLabel(idx), nxt = calLabel(idx + 1);
+  $("calSmall").textContent = nxt[0]; $("calBig").textContent = nxt[1];
+  $("flipSmall").textContent = cur[0]; $("flipBig").textContent = cur[1];
+  const flip = Math.max(0, Math.min(1, (frac - 0.55) / 0.45));
+  $("flipSheet").style.transform = "rotateX(" + (-flip * 165) + "deg)";
+  $("flipSheet").style.opacity = flip >= 1 ? 0 : 1;
+  const weeksTotal = idx + 1;
+  $("calCount").textContent = idx < 8 ? ("Week " + (idx + 1) + "…") : ("Month " + (Math.floor((idx - 8) / 2) + 2) + "… still waiting");
+
+  /* ---- scene 5: sms compose ---- */
+  const smsO = win(t, 26, 35);
+  $("smsCard").style.opacity = smsO;
+  $("smsCard").style.transform = "translateY(" + (1 - smsO) * 30 + "px)";
+  const typedN = t < 27.1 ? 0 : Math.min(SMS_MSG.length, Math.floor((t - 27.1) / 0.30) + 1);
+  $("smsText").textContent = SMS_MSG.slice(0, Math.max(0, Math.min(SMS_MSG.length, typedN)));
+  $("smsCaret").style.opacity = (t >= 27.1 && t < 30.8 && Math.floor(t * 2) % 2 === 0) ? 1 : 0;
+  const sent = t >= 33.2;
+  $("sendBtn").classList.toggle("ready", t >= 30.4 && t <= 35);
+  const press = (t > 31.0 && t < 31.5) ? 0.92 : 1;
+  $("sendBtn").style.transform = "scale(" + press + ")";
+  $("sentLine").style.opacity = ss(31.7, 32.2, t) * (t < 35 ? 1 : 0);
+  const badgeO = ss(33.8, 34.4, t) * (1 - ss(34.7, 35, t));
+  $("noNetBadge").style.opacity = badgeO;
+  $("noNetBadge").style.transform = "scale(" + (0.7 + 0.3 * badgeO) + ") rotate(-2deg)";
+  /* incoming bubble on the (waiting) phone */
+  const inO = ss(31.6, 32.2, t) * (1 - ss(34.8, 35.2, t));
+  $("inBubble").style.opacity = inO;
+  $("inBubble").style.transform = "translateY(" + (1 - inO) * -34 + "px)";
+
+  /* ---- scene 4: brand reveal ---- */
+  const brO = win(t, 20, 26, 0.7);
+  $("brandReveal").style.opacity = brO;
+  const brS = 0.82 + 0.18 * ss(20.1, 21.4, t);
+  $("brandReveal").style.transform = "scale(" + brS + ")";
+  $("sweep").style.left = (-200 + 1900 * ss(20.6, 22.6, t)) + "px";
+  $("brandTL").style.opacity = t >= 20 && t < 26 ? 0.25 : 0.92;
+
+  /* ---- scene 6: alarm / lock / pin ---- */
+  const alarmO = (t >= 35 && t < 42.8) ? ss(35, 35.35, t) : 0;
+  $("scrAlarm").style.opacity = alarmO;
+  const flash = Math.floor(t * 2.4) % 2 === 0;
+  $("scrAlarm").style.background = flash ? "#5a0f0a" : "#2e0705";
+  const torchPhase = Math.floor(t * 2.4) % 2 === 0;
+  $("torch1").style.background = torchPhase ? "#e3bb75" : "#1a1a22";
+  $("torch2").style.background = torchPhase ? "#1a1a22" : "#e3bb75";
+  $("torch1").style.color = torchPhase ? "#16110a" : "#f5f1e8";
+  $("torch2").style.color = torchPhase ? "#f5f1e8" : "#16110a";
+  $("lockStamp").style.opacity = ss(39.8, 40.4, t);
+  $("lockStamp").style.transform = "rotate(-6deg) scale(" + (0.7 + 0.3 * ss(39.8, 40.4, t)) + ")";
+  /* rings + vibration marks around phone */
+  const ringO = (t >= 35 && t < 46.6) ? 1 : 0;
+  for (let i = 1; i <= 3; i++) {
+    const ph = (t * 0.55 + i / 3) % 1, r = $("ring" + i);
+    const size = 460 + ph * 440;
+    r.style.width = size + "px"; r.style.height = size + "px";
+    r.style.marginLeft = (-size / 2) + "px"; r.style.marginTop = (-size / 2) + "px";
+    r.style.opacity = ringO * (1 - ph) * 0.75;
+  }
+  const vibO = (t >= 35 && t < 42.8) ? (0.5 + 0.5 * Math.abs(Math.sin(t * 9))) : 0;
+  $("vibL").style.opacity = vibO; $("vibR").style.opacity = vibO;
+  $("vibL").style.transform = "translateY(" + Math.sin(t * 34) * 5 + "px)";
+  $("vibR").style.transform = "translateY(" + Math.cos(t * 34) * 5 + "px)";
+  /* pin */
+  const pinO = ss(42.8, 43.3, t) * (1 - ss(46.9, 47.4, t));
+  $("scrPin").style.opacity = pinO;
+  const dotsN = t < 43.6 ? 0 : Math.min(6, Math.floor((t - 43.6) / 0.38) + 1);
+  document.querySelectorAll(".pdot").forEach((d, i) => d.classList.toggle("on", i < dotsN && t < 46.3));
+  const chk = $("pinCheck");
+  if (t >= 46.3) { chk.style.display = "grid"; chk.style.opacity = ss(46.3, 46.7, t); }
+  else chk.style.display = "none";
+  /* idle/done screens */
+  $("scrIdle").style.opacity = (t < 35) ? 1 : 0;
+  $("scrDone").style.opacity = ss(47.4, 48.2, t);
+
+  /* ---- scene 7: CTA ---- */
+  const ctaO = ss(47, 48, t);
+  $("cta").style.opacity = ctaO;
+  $("cta").style.transform = "translateY(" + (1 - ctaO) * 26 + "px) scale(" + (0.96 + 0.04 * ctaO) + ")";
+  const urlPulse = t >= 52 && t <= 56 ? 1 + Math.sin(t * 3.2) * 0.012 : 1;
+  $("ctaUrl").style.transform = "scale(" + urlPulse + ")";
+
+  /* caption + progress */
+  let cap = CAPTIONS[0][1];
+  for (const c of CAPTIONS) if (t >= c[0]) cap = c[1];
+  if (cap !== lastCap) { $("caption").innerHTML = cap; lastCap = cap; }
+  $("caption").style.opacity = 1 - ss(46.6, 47.2, t); /* CTA end card carries its own text */
+  $("progress").style.width = (tProg / DUR_NEW * 100) + "%";
+}
+window.__setTime = render;
+/* window.__duration is a getter defined above (returns DUR_NEW) */
+
+const qs = new URLSearchParams(location.search);
+if (qs.get("segs")) window.__setTimeline(qs.get("segs").split(",").map(Number));
+const startT = parseFloat(qs.get("t") || "0");
+const capture = qs.has("t") || qs.has("capture");
+render(isNaN(startT) ? 0 : startT);
+window.__ready = true;
+if (!capture) {
+  const t0 = performance.now();
+  (function loop() {
+    const t = ((performance.now() - t0) / 1000) % DUR_NEW;
+    render(t);
+    requestAnimationFrame(loop);
+  })();
+}
+</script>
+</body>
+</html>

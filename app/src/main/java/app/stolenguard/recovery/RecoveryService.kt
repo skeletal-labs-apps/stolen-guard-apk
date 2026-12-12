@@ -1,5 +1,6 @@
 package app.stolenguard.recovery
 
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -66,14 +67,14 @@ class RecoveryService : Service() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != Intent.ACTION_SCREEN_ON && intent?.action != Intent.ACTION_USER_PRESENT) return
             if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
-                runCatching(::wakeAndShowRecovery)
+                runCatching(::bringRecoveryToFront)
             }
         }
     }
     private val frontGuard = object : Runnable {
         override fun run() {
             if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
-                runCatching(::wakeAndShowRecovery)
+                runCatching(::bringRecoveryToFront)
             }
             if (running) recoveryLaunchHandler.postDelayed(this, FRONT_GUARD_INTERVAL_MS)
         }
@@ -284,6 +285,17 @@ class RecoveryService : Service() {
         if (manager.isAdminActive(admin)) runCatching { manager.lockNow() }
     }
 
+    private fun bringRecoveryToFront() {
+        // Move the existing task forward first (no new activity start, so no
+        // background-activity-start restriction applies); then the wake +
+        // full-screen-intent path covers a missing/finished task and a
+        // locked or dark screen.
+        runCatching {
+            getSystemService(ActivityManager::class.java)?.appTasks?.firstOrNull()?.moveToFront()
+        }
+        wakeAndShowRecovery()
+    }
+
     @Suppress("DEPRECATION")
     private fun wakeAndShowRecovery() {
         val power = getSystemService(PowerManager::class.java)
@@ -308,7 +320,7 @@ class RecoveryService : Service() {
     private fun scheduleRecoveryScreenLaunches() {
         listOf(0L, 700L, 1_800L, 4_000L, 8_000L).forEach { delay ->
             recoveryLaunchHandler.postDelayed({
-                if (running && repository.isRecoveryActive) runCatching(::wakeAndShowRecovery)
+                if (running && repository.isRecoveryActive) runCatching(::bringRecoveryToFront)
             }, delay)
         }
     }
