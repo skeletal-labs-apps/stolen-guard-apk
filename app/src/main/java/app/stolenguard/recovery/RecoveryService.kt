@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.app.ActivityOptions
 import android.app.admin.DevicePolicyManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -20,6 +21,7 @@ import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -29,6 +31,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import app.stolenguard.R
 import app.stolenguard.admin.StolenGuardAdminReceiver
 import app.stolenguard.data.ProtectionRepository
@@ -54,6 +57,28 @@ class RecoveryService : Service() {
     @Volatile private var running = false
     private lateinit var wakeLock: PowerManager.WakeLock
 
+    // While the alarm is active the recovery screen must stay triggered to the
+    // front: any screen-on / unlock brings it up immediately (covers deep
+    // battery-saver states where the screen was off), and the guard loop
+    // relaunches it within seconds if the user navigates away. Both stop the
+    // moment the Owner PIN deactivates recovery (running/repository flag).
+    private val screenOnReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intent.ACTION_SCREEN_ON && intent?.action != Intent.ACTION_USER_PRESENT) return
+            if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
+                runCatching(::wakeAndShowRecovery)
+            }
+        }
+    }
+    private val frontGuard = object : Runnable {
+        override fun run() {
+            if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
+                runCatching(::wakeAndShowRecovery)
+            }
+            if (running) recoveryLaunchHandler.postDelayed(this, FRONT_GUARD_INTERVAL_MS)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         repository = ProtectionRepository(this)
@@ -65,6 +90,16 @@ class RecoveryService : Service() {
         )
         createNotificationChannel()
         requestBatteryExemption()
+        runCatching {
+            ContextCompat.registerReceiver(
+                this, screenOnReceiver,
+                IntentFilter().apply {
+                    addAction(Intent.ACTION_SCREEN_ON)
+                    addAction(Intent.ACTION_USER_PRESENT)
+                },
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -81,7 +116,11 @@ class RecoveryService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
-    override fun onDestroy() { stopOutputs(); super.onDestroy() }
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(screenOnReceiver) }
+        stopOutputs()
+        super.onDestroy()
+    }
 
     private fun startRecovery() {
         running = true
@@ -104,6 +143,8 @@ class RecoveryService : Service() {
         runCatching(::startTorchFlashing)
         runCatching { RecoveryConnectivity(this).attempt() }
         scheduleRecoveryScreenLaunches()
+        recoveryLaunchHandler.removeCallbacks(frontGuard)
+        recoveryLaunchHandler.postDelayed(frontGuard, FRONT_GUARD_INTERVAL_MS)
         if (repository.recoveryMode == RecoveryMode.STOLEN) {
             Handler(Looper.getMainLooper()).postDelayed({ runCatching(::lockScreenIfAuthorized) }, 1_200)
         }
@@ -354,6 +395,7 @@ class RecoveryService : Service() {
         private const val NOTIFICATION_ID = 7341
         private const val ACTION_START = "app.stolenguard.action.START_RECOVERY"
         private const val ACTION_STOP = "app.stolenguard.action.STOP_RECOVERY"
+        private const val FRONT_GUARD_INTERVAL_MS = 2_000L
         fun startIntent(context: Context) = Intent(context, RecoveryService::class.java).setAction(ACTION_START)
         fun stopIntent(context: Context) = Intent(context, RecoveryService::class.java).setAction(ACTION_STOP)
     }

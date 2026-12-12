@@ -1,12 +1,14 @@
 package app.stolenguard.ui
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.AlertDialog
 import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.Build
 import android.os.CancellationSignal
+import android.os.SystemClock
 import android.provider.Settings
 import android.hardware.biometrics.BiometricPrompt
 import android.view.WindowManager
@@ -205,6 +207,7 @@ class RecoveryActivity : Activity() {
                 } else {
                     Intent(Settings.ACTION_WIRELESS_SETTINGS)
                 }
+                suppressRelaunchUntilMs = SystemClock.uptimeMillis() + 30_000L
                 runCatching { startActivity(intent) }.onFailure { toast("Internet controls are unavailable on this device") }
             }
         }
@@ -217,6 +220,16 @@ class RecoveryActivity : Activity() {
             return true
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        isInForeground = true
+    }
+
+    override fun onPause() {
+        isInForeground = false
+        super.onPause()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -236,6 +249,19 @@ class RecoveryActivity : Activity() {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
+        // While recovery is active this screen must stay in front: if the
+        // user leaves (Home/recents) and never comes straight back, pull the
+        // task forward again. RecoveryService's front-guard loop and its
+        // screen-on receiver are the backstop if this activity is gone.
+        val activity = this
+        window.decorView.postDelayed({
+            if (!isInForeground && ProtectionRepository(activity).isRecoveryActive && shouldRelaunchToFront()) {
+                runCatching {
+                    activity.getSystemService(ActivityManager::class.java)
+                        ?.moveTaskToFront(activity.taskId, ActivityManager.MOVE_TASK_NO_USER_ACTION)
+                }
+            }
+        }, 700L)
     }
 
     override fun onAttachedToWindow() {
@@ -256,15 +282,21 @@ class RecoveryActivity : Activity() {
     private fun dismissKeyguard() {
         val km = getSystemService(KeyguardManager::class.java) as KeyguardManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            km.dismissKeyguard()
-        } else {
-            @Suppress("DEPRECATION")
-            km.exitKeyguardSecurely(null)
+            try {
+                km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+                    override fun onDismissSucceeded() {}
+                    override fun onDismissCancelled() {}
+                    override fun onDismissError() {}
+                })
+            } catch (_: Exception) {
+                // Fallback: window flags already set showWhenLocked + turnScreenOn
+            }
         }
     }
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     private fun styleDialog(dialog: AlertDialog) {
+        dialog.window?.setBackgroundDrawableResource(R.drawable.bg_modal)
         dialog.window?.decorView?.post { applyDialogTypeface(dialog.window?.decorView) }
     }
 
@@ -273,7 +305,16 @@ class RecoveryActivity : Activity() {
         if (view is TextView) {
             val titleId = resources.getIdentifier("alertTitle", "id", "android")
             view.typeface = resources.getFont(if (view.id == titleId) R.font.fraunces else R.font.manrope)
+            view.fontVariationSettings = if (view.id == titleId) "'opsz' 72, 'wght' 620, 'SOFT' 0, 'WONK' 0" else "'wght' 500"
         }
         if (view is ViewGroup) for (index in 0 until view.childCount) applyDialogTypeface(view.getChildAt(index))
+    }
+
+    companion object {
+        @Volatile var isInForeground = false
+        @Volatile var suppressRelaunchUntilMs = 0L
+
+        fun shouldRelaunchToFront(): Boolean =
+            !isInForeground && SystemClock.uptimeMillis() >= suppressRelaunchUntilMs
     }
 }

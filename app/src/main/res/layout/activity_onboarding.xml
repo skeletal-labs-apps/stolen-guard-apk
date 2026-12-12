@@ -1,69 +1,577 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stolen Guard · onboarding (UX pass)
+  Contract kept: every @+id, view class and default visibility is unchanged,
+  and onboarding_pages still has exactly 4 children in the same order,
+  so displayedChild / showNext() / showPrevious() logic is unaffected.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/ink"
-    android:orientation="vertical" android:paddingStart="@dimen/screen_gutter" android:paddingTop="24dp"
-    android:paddingEnd="@dimen/screen_gutter" android:paddingBottom="20dp">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_gutter"
+    android:paddingTop="20dp"
+    android:paddingEnd="@dimen/screen_gutter"
+    android:paddingBottom="20dp">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-        <ImageView android:layout_width="28dp" android:layout_height="34dp" android:contentDescription="Stolen Guard" android:src="@drawable/shield_mark" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:letterSpacing="0.14" android:text="STOLEN GUARD" android:textColor="@color/paper" android:textSize="13sp" android:textStyle="bold" />
-        <Button android:id="@+id/onboarding_skip" android:layout_width="wrap_content" android:layout_height="44dp" android:background="@android:color/transparent" android:minWidth="48dp" android:text="Skip" android:textAllCaps="false" android:textColor="@color/paper_muted" />
+    <!-- Top bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="28dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/shield_mark" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:letterSpacing="0.14"
+            android:text="STOLEN GUARD"
+            android:textColor="@color/paper"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/onboarding_skip"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:contentDescription="Skip introduction"
+            android:minWidth="64dp"
+            android:paddingHorizontal="12dp"
+            android:stateListAnimator="@null"
+            android:text="Skip"
+            android:textAllCaps="false"
+            android:textColor="@color/paper_muted"
+            android:textSize="14sp" />
     </LinearLayout>
 
-    <ViewFlipper android:id="@+id/onboarding_pages" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <!-- Page 1 -->
-        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:overScrollMode="never">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="34dp" android:paddingBottom="20dp">
-                <ImageView android:layout_width="@dimen/onboarding_art_size" android:layout_height="@dimen/onboarding_art_size" android:contentDescription="Protect your phone" android:src="@drawable/shield_mark" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:fontFamily="@font/fraunces" android:gravity="center" android:text="Protection that waits quietly." android:textColor="@color/paper" android:textSize="@dimen/hero_text" />
-                <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center" android:text="Stolen Guard stays calm in the background and activates only when your private recovery command arrives." />
+    <ViewFlipper
+        android:id="@+id/onboarding_pages"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:accessibilityLiveRegion="polite">
+
+        <!-- ── Page 1 · What it is ── -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingTop="24dp"
+                android:paddingBottom="24dp">
+
+                <FrameLayout
+                    android:layout_width="196dp"
+                    android:layout_height="196dp"
+                    android:layout_gravity="center_horizontal">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/bg_shield_rings" />
+
+                    <ImageView
+                        android:layout_width="@dimen/onboarding_art_size"
+                        android:layout_height="@dimen/onboarding_art_size"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/shield_mark" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Protection that waits quietly."
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="Quiet until needed. One private text wakes it." />
             </LinearLayout>
         </ScrollView>
 
-        <!-- Page 2 -->
-        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:overScrollMode="never">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="34dp" android:paddingBottom="20dp">
-                <TextView android:layout_width="@dimen/onboarding_art_size" android:layout_height="@dimen/onboarding_art_size" android:background="@drawable/bg_card" android:gravity="center" android:text="SMS" android:textColor="@color/gold" android:textSize="28sp" android:textStyle="bold" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:fontFamily="@font/fraunces" android:gravity="center" android:text="One message starts recovery." android:textColor="@color/paper" android:textSize="@dimen/hero_text" />
-                <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center" android:text="Send STOLEN or MISSING followed by your four-digit Recovery Code from any phone. Works even without mobile data or an account." />
-            </LinearLayout>
-        </ScrollView>
+        <!-- ── Page 2 · How it triggers: show the actual message ── -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
-        <!-- Page 3 -->
-        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:overScrollMode="never">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="34dp" android:paddingBottom="20dp">
-                <TextView android:layout_width="@dimen/onboarding_art_size" android:layout_height="@dimen/onboarding_art_size" android:background="@drawable/bg_status_ready" android:gravity="center" android:text="3" android:textColor="@color/safe" android:textSize="48sp" android:textStyle="bold" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:fontFamily="@font/fraunces" android:gravity="center" android:text="Set up in three calm steps." android:textColor="@color/paper" android:textSize="@dimen/hero_text" />
-                <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center" android:text="Set your Recovery Code and Owner PIN, grant Android safeguards, and run one safe practice drill so you know it works." />
-            </LinearLayout>
-        </ScrollView>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingTop="24dp"
+                android:paddingBottom="24dp">
 
-        <!-- Page 4: Diagnostics and usage statistics -->
-        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:overScrollMode="never">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="24dp" android:paddingBottom="20dp">
-                <TextView android:layout_width="76dp" android:layout_height="76dp" android:background="@drawable/bg_card" android:gravity="center" android:text="✓" android:textColor="@color/gold" android:textSize="32sp" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:fontFamily="@font/fraunces" android:gravity="center" android:text="Help us strengthen protection." android:textColor="@color/paper" android:textSize="28sp" />
-                <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:text="Turning on diagnostics and usage statistics helps Stolen Guard stay reliable and secure:" />
+                <!-- Mock SMS thread: the two commands a user will actually send -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:contentDescription="Example texts: STOLEN followed by your code, or MISSING followed by your code."
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_card" android:orientation="vertical" android:padding="18dp">
-                    <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="•  Crash tracking &amp; stability — reports failures so we can fix problems on your Android device model." android:textColor="@color/paper" />
-                    <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="•  Timely app updates — delivers security patches and recovery improvements when you are online." android:textColor="@color/paper" />
-                    <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="•  Advanced security — hardens background alarm &amp; lock reliability across Android versions." android:textColor="@color/paper" />
-                    <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="•  Active installation counts — measures active installations to guide ongoing updates." android:textColor="@color/paper" />
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:text="Text from any phone"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_input"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:importantForAccessibility="no"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="10dp"
+                        android:text="STOLEN  ••••"
+                        android:textColor="@color/gold"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="4dp"
+                        android:importantForAccessibility="no"
+                        android:text="Siren, torch and lock"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_input"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:importantForAccessibility="no"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="10dp"
+                        android:text="MISSING  ••••"
+                        android:textColor="@color/safe"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="4dp"
+                        android:importantForAccessibility="no"
+                        android:text="Calm chime to find it nearby"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
-                <Switch android:id="@+id/onboarding_statistics_switch" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="14dp" android:background="@drawable/bg_card" android:paddingHorizontal="18dp" android:text="Allow diagnostics and usage statistics" android:textColor="@color/paper" android:textSize="15sp" />
-                <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:text="Shares device details, app errors, basic usage and approximate country. Never shares messages, codes, contacts, GPS location or files. You can change this anytime in More." android:textSize="12.5sp" />
-                <Button android:id="@+id/onboarding_privacy_button" style="@style/Button.Secondary" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="12dp" android:text="Read the privacy policy" android:textAllCaps="false" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="One text starts recovery."
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="Then add your 4-digit code. No internet needed." />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ── Page 3 · What setup involves: real steps, not a big "3" ── -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingTop="24dp"
+                android:paddingBottom="24dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Set up in three steps."
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="About two minutes, start to finish." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_status_ready"
+                            android:importantForAccessibility="no"
+                            android:padding="8dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_step_code" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Text.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Choose your codes" />
+
+                            <TextView
+                                style="@style/Text.Body"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="A Recovery Code to start it, an Owner PIN to stop it." />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_status_ready"
+                            android:importantForAccessibility="no"
+                            android:padding="8dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_step_access" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Text.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Add optional protections" />
+
+                            <TextView
+                                style="@style/Text.Body"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Optional extras. Finish anytime." />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_status_ready"
+                            android:importantForAccessibility="no"
+                            android:padding="8dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_step_drill" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Text.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Run a practice drill" />
+
+                            <TextView
+                                style="@style/Text.Body"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Hear it once. Know it works." />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ── Page 4 · Diagnostics consent: honest, optional, specific ── -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Help us make it more reliable?"
+                    android:textColor="@color/paper"
+                    android:textSize="28sp" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:text="Optional. Recovery and updates work the same either way." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="What we receive"
+                        android:textColor="@color/safe"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Crash reports and app errors\nDevice model and Android version\nBasic usage and approximate country"
+                        android:textColor="@color/paper" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="14dp"
+                        android:background="@color/stroke" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="What we never receive"
+                        android:textColor="@color/danger"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Messages, codes or PINs\nContacts, GPS location or files"
+                        android:textColor="@color/paper" />
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Used only to fix crashes and reliability problems."
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="6dp">
+
+                    <Switch
+                        android:id="@+id/onboarding_statistics_switch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="52dp"
+                        android:text="Share diagnostics"
+                        android:textColor="@color/paper"
+                        android:textSize="15.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="You can change this anytime in More."
+                    android:textSize="12.5sp" />
+
+                <Button
+                    android:id="@+id/onboarding_privacy_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:stateListAnimator="@null"
+                    android:text="Read the privacy policy"
+                    android:textAllCaps="false"
+                    android:textColor="@color/gold"
+                    android:textSize="14sp" />
             </LinearLayout>
         </ScrollView>
     </ViewFlipper>
 
-    <TextView android:id="@+id/onboarding_indicator" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:letterSpacing="0.3" android:text="●  ○  ○  ○" android:textColor="@color/gold" android:textSize="12sp" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
-        <Button android:id="@+id/onboarding_back" style="@style/Button.Secondary" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:text="Back" android:textAllCaps="false" android:visibility="invisible" />
-        <Space android:id="@+id/onboarding_gap" android:layout_width="12dp" android:layout_height="1dp" android:visibility="gone" />
-        <Button android:id="@+id/onboarding_next" style="@style/Button.Primary" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="2" android:text="Continue" android:textAllCaps="false" />
+    <!-- Progress dots: decorative; page changes are announced via the flipper's live region -->
+    <TextView
+        android:id="@+id/onboarding_indicator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:letterSpacing="0.3"
+        android:text="●  ○  ○  ○"
+        android:textColor="@color/gold"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/onboarding_back"
+            style="@style/Button.Secondary"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:text="Back"
+            android:textAllCaps="false"
+            android:visibility="invisible" />
+
+        <Space
+            android:id="@+id/onboarding_gap"
+            android:layout_width="12dp"
+            android:layout_height="1dp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/onboarding_next"
+            style="@style/Button.Primary"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="2"
+            android:text="Continue"
+            android:textAllCaps="false" />
     </LinearLayout>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:text="BY SKELETAL LABS LIMITED" android:textColor="@color/gold" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.14" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:text="By Skeletal Labs Limited"
+        android:textColor="@color/paper_muted"
+        android:textSize="11.5sp" />
 </LinearLayout>

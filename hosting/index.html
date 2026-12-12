@@ -78,28 +78,69 @@
         .hero-actions { display: flex; gap: 20px; flex-wrap: wrap; opacity: 0; transform: translateY(30px); animation: revealUp .9s ease forwards .8s; }
         @keyframes revealUp { to { opacity: 1; transform: translateY(0); } }
         /* ===== 3D PHONE ===== */
-        .hero-visual { position: absolute; right: 7%; top: 50%; margin-top: -330px; width: 420px; height: 680px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; opacity: 1; animation: none; }
+        .hero-visual { position: absolute; right: 7%; top: 50%; margin-top: -330px; width: 420px; height: 680px; z-index: 1; perspective: 1200px; display: flex; flex-direction: column; align-items: center; gap: 22px; opacity: 1; animation: none; }
         .stage { perspective: 1400px; touch-action: pan-y; cursor: grab; padding: 10px; }
         .stage.grab { cursor: grabbing; }
-        .phone { --w: 270px; --t: 16px; position: relative; width: var(--w); aspect-ratio: 340/722; transform-style: preserve-3d; will-change: transform; }
-        .face { position: absolute; inset: 0; border-radius: 15%/7%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .phone { --w: 270px; --t: 16px; position: relative; width: var(--w); aspect-ratio: 340/722; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; will-change: transform; }
+        .floatwrap { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+        .stage.tilt-in { animation: tiltIn 1.4s cubic-bezier(.2,.9,.3,1.15) both; }
+        @keyframes tiltIn { from { transform: rotateY(-42deg) rotateX(10deg) translateY(34px); } to { transform: rotateY(0deg) rotateX(0deg) translateY(0); } }
+        .rotate-hint { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 15px; border: 1px solid var(--line); border-radius: 100px; background: rgba(17,17,24,.55); color: var(--gold); font: 700 11px/1 Manrope, sans-serif; letter-spacing: .14em; text-transform: uppercase; backdrop-filter: blur(8px); transition: opacity .6s ease, transform .6s ease; animation: hintPulse 2.2s ease-in-out infinite; }
+        .rotate-hint svg { width: 16px; height: 16px; flex: none; }
+        .rotate-hint.hide { opacity: 0; transform: translateY(6px); pointer-events: none; animation: none; }
+        @keyframes hintPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+        .rotate-arrows { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; z-index: 3; }
+        .rotate-arrows.show { opacity: 1; }
+        .rotate-arrows.gone { display: none; }
+        /* Long rightward arrow (like the scroll cue, rotated horizontal):
+           a gold dot travels right along the line to the arrowhead. */
+        .tilt-track { position: absolute; left: 50%; top: 63%; transform: translateX(-50%); width: min(230px, 72vw); display: flex; flex-direction: column; align-items: center; gap: 7px; }
+        .tilt-label { font: 700 11px/1 Manrope, sans-serif; letter-spacing: .34em; color: var(--gold); text-transform: uppercase; }
+        .tilt-line-wrap { position: relative; width: 100%; height: 2px; }
+        .tilt-line { position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(to right, transparent, var(--gold)); }
+        .tilt-head { position: absolute; right: -1px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 10px solid var(--gold); }
+        /* One-shot slide-through: in from the left, hold centred, out to the
+           right and gone — fired once, never looping or blinking. */
+        .rotate-arrows.play .tilt-track { animation: tiltSlideIn 2.8s cubic-bezier(.22,.9,.3,1) both; }
+        @keyframes tiltSlideIn {
+            0% { transform: translateX(calc(-50% - 170px)); opacity: 0; }
+            16% { opacity: 1; }
+            32% { transform: translateX(-50%); opacity: 1; }
+            72% { transform: translateX(-50%); opacity: 1; }
+            100% { transform: translateX(calc(-50% + 185px)); opacity: 0; }
+        }
+        .tilt-finger { position: absolute; left: 50%; top: 34%; margin: -17px 0 0 -64px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(17,17,24,.72); border: 1px solid var(--line); color: var(--gold); opacity: 0; backdrop-filter: blur(6px); }
+        .tilt-finger svg { width: 18px; height: 18px; }
+        .rotate-arrows.play .tilt-finger { animation: fingerSlide 1.8s ease-in-out both; }
+        @keyframes fingerSlide {
+            0% { transform: translateX(0) scale(.8); opacity: 0; }
+            20% { opacity: 1; transform: translateX(10px) scale(1); }
+            80% { opacity: 1; }
+            100% { transform: translateX(118px) scale(.9); opacity: 0; }
+        }
+        @media (min-width:1025px) { .hint-tilt { display: none; } }
+        @keyframes phoneFloat { from { transform: translateY(-7px) rotateY(-25deg) rotateX(-35deg); } to { transform: translateY(8px) rotateY(25deg) rotateX(35deg); } }
+        @media (max-width:1024px) { .floatwrap { animation: phoneFloat 7s ease-in-out infinite alternate; } }
+        .stage.grab .floatwrap { animation-play-state: paused; }
+        .stage.user-control .floatwrap { animation: none; }
+        .face { position: absolute; inset: 0; border-radius: 15%/7%; backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
         .front { transform: translateZ(calc(var(--t)/2)); background: linear-gradient(135deg, #4d3b29, #17151b 45%, #8a6334); padding: 2.2%; box-shadow: inset 0 0 0 1px rgba(227, 187, 117, .35); }
         .glass { position: relative; width: 100%; height: 100%; border-radius: 13%/6.2%; overflow: hidden; background: #030506; }
-        .glass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; user-select: none; -webkit-user-drag: none; }
+        .glass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; user-select: none; -webkit-user-drag: none; will-change: opacity; }
         .glass img.on { opacity: 1; }
         .glass::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 40%, transparent 41%); pointer-events: none; z-index: 2; }
         .cam { position: absolute; top: 2.4%; left: 50%; width: 4.5%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: #030506; z-index: 3; }
         .back { transform: rotateY(180deg) translateZ(calc(var(--t)/2)); background: linear-gradient(160deg, #2c241b, #121014 60%, #3a2e20); display: grid; place-items: center; }
         .back svg { width: 28%; }
         .lens { position: absolute; top: 4%; left: 8%; width: 30%; aspect-ratio: 1; border-radius: 28%; background: #0b0a0d; box-shadow: inset 0 0 0 2px #5a4630; }
-        .edge { position: absolute; background: linear-gradient(90deg, #17151b, #8a6334, #17151b); }
+        .edge { position: absolute; background: linear-gradient(90deg, #17151b, #8a6334, #17151b); backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
         .er, .el { width: var(--t); height: 86%; top: 7%; }
         .er { left: calc(100% - var(--t)/2); transform: rotateY(90deg); }
         .el { left: calc(var(--t)/-2); transform: rotateY(-90deg); }
         .et, .eb { height: var(--t); width: 72%; left: 14%; background: linear-gradient(#17151b, #8a6334, #17151b); }
         .et { top: calc(var(--t)/-2); transform: rotateX(90deg); }
         .eb { top: calc(100% - var(--t)/2); transform: rotateX(-90deg); }
-        .floor { position: absolute; left: 8%; right: 8%; bottom: -6%; height: 6%; border-radius: 50%; background: var(--gold); opacity: .18; filter: blur(18px); }
+        .floor { position: absolute; left: 8%; right: 8%; bottom: -6%; height: 6%; border-radius: 50%; background: var(--gold); opacity: .18; filter: blur(18px); transform: translateZ(-2px); }
         .screen-nav { display: flex; flex-direction: column; align-items: center; gap: 10px; }
         .screen-name { font: 700 11px/1 Manrope, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); min-height: 11px; }
         .dots { display: flex; gap: 8px; }
@@ -168,7 +209,7 @@
             .footer-grid { grid-template-columns: 1fr 1fr; gap: 50px; }
             .hero h1 { font-size: 48px; }
             .hero-visual { position: relative; right: auto; top: auto; margin: 32px auto 0; width: 100%; max-width: 280px; display: flex; flex-direction: column; align-items: center; opacity: 1; }
-            .phone { --w: min(200px, 72vw); will-change: auto; }
+            .phone { --w: min(200px, 72vw); will-change: transform; }
             .cursor-dot, .cursor-outline { display: none; }
             .grain, .shimmer, .halo { animation: none !important; }
             body::after { animation: none !important; opacity: 0 !important; }
@@ -271,7 +312,15 @@
                 <div class="halo"></div>
                 <div class="halo h2"></div>
                 <div class="halo h3"></div>
+                <div class="rotate-arrows" id="rotateArrows" aria-hidden="true">
+                    <div class="tilt-track">
+                        <span class="tilt-label">Tilt</span>
+                        <div class="tilt-line-wrap"><span class="tilt-line"></span><span class="tilt-head"></span></div>
+                    </div>
+                    <span class="tilt-finger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3" /><path d="M21 3v6h-6" /></svg></span>
+                </div>
                 <div class="stage" id="stage" role="img" aria-label="3D Stolen Guard phone. Scroll, drag or tap to explore the app screens.">
+                    <div class="floatwrap">
                     <div class="phone" id="phone">
                         <div class="floor"></div>
                         <div class="edge er"></div>
@@ -291,10 +340,15 @@
                             <div class="glass" id="glass"><span class="cam"></span></div>
                         </div>
                     </div>
+                    </div>
                 </div>
                 <div class="screen-nav">
                     <div class="screen-name" id="screenName" aria-live="polite"></div>
                     <div class="dots" id="dots"></div>
+                    <div class="rotate-hint" id="rotateHint" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3" /><path d="M21 3v6h-6" /></svg>
+                        <span>Drag to rotate<span class="hint-tilt"> · Tilt your phone</span></span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -440,16 +494,16 @@
 
         /* ---- 3D phone ---- */
         const SCREENS = [
-            { name: 'Welcome', src: 'sg_onboarding.png?v=1.0.1', badge: '● Android 8.0+ · Offline SMS trigger · Private distribution', title: 'Your phone,<br><span class="highlight">protected offline.</span>', desc: 'Anti-theft alarm triggered by your private SMS recovery code. Full-screen alarm, maximum volume, torch flashing, and optional device lock. Stops only with your Owner PIN — never with the recovery code.' },
-            { name: 'Home', src: 'sg_shell_home.png?v=1.0.1', badge: '● Step 1 · Set your private codes', title: 'Four-digit Recovery Code<br><span class="highlight">Six-digit Owner PIN</span>', desc: 'Choose a four-digit Recovery Code to activate and a separate six-digit Owner PIN to stop. Both stay on your phone — never uploaded.' },
-            { name: 'Readiness', src: 'sg_guard_health.png?v=1.0.1', badge: '● Step 2 · Send the trigger SMS', title: 'Text <code>STOLEN ####</code><br><span class="highlight">from any phone</span>', desc: 'Any sender can trigger recovery with your private code. No internet needed — SMS works even in Do Not Disturb mode.' },
-            { name: 'Protected', src: 'sg_page2.png?v=1.0.1', badge: '● Step 3 · Your phone answers', title: 'Siren · Torch · Vibration<br><span class="highlight">Full-screen alert</span>', desc: 'Alarm streams at maximum volume, torch pulses, vibration fires, and the screen stays on — even if the phone is locked or silent.' },
-            { name: 'Set your code', src: 'sg_page3.png?v=1.0.1', badge: '● Step 4 · Only you stop it', title: 'Owner PIN cancels recovery<br><span class="highlight">Never the recovery code</span>', desc: 'The four-digit code starts the alarm. It never stops it. Only your six-digit Owner PIN cancels recovery and silences the siren.' },
-            { name: 'Protection', src: 'sg_protection.png?v=1.0.1', badge: '● Optional · Device Admin lock', title: 'Instant screen lock<br><span class="highlight">on stolen trigger</span>', desc: 'Optional Device Administrator access locks the screen immediately when the theft trigger fires. Fortified Lock Shield on provisioned devices.' }
+            { name: 'Welcome', src: 'sg_onboarding.png?v=1.0.4', badge: '● Android 8.0+ · Offline SMS trigger · Private distribution', title: 'Your phone,<br><span class="highlight">protected offline.</span>', desc: 'Anti-theft alarm triggered by your private SMS recovery code. Full-screen alarm, maximum volume, torch flashing, and optional device lock. Stops only with your Owner PIN — never with the recovery code.' },
+            { name: 'Home', src: 'sg_shell_home.png?v=1.0.4', badge: '● Step 1 · Set your private codes', title: 'Four-digit Recovery Code<br><span class="highlight">Six-digit Owner PIN</span>', desc: 'Choose a four-digit Recovery Code to activate and a separate six-digit Owner PIN to stop. Both stay on your phone — never uploaded.' },
+            { name: 'Readiness', src: 'sg_guard_health.png?v=1.0.4', badge: '● Step 2 · Send the trigger SMS', title: 'Text <code>STOLEN ####</code><br><span class="highlight">from any phone</span>', desc: 'Any sender can trigger recovery with your private code. No internet needed — SMS works even in Do Not Disturb mode.' },
+            { name: 'Protected', src: 'sg_page2.png?v=1.0.4', badge: '● Step 3 · Your phone answers', title: 'Siren · Torch · Vibration<br><span class="highlight">Full-screen alert</span>', desc: 'Alarm streams at maximum volume, torch pulses, vibration fires, and the screen stays on — even if the phone is locked or silent.' },
+            { name: 'Set your code', src: 'sg_page3.png?v=1.0.4', badge: '● Step 4 · Only you stop it', title: 'Owner PIN cancels recovery<br><span class="highlight">Never the recovery code</span>', desc: 'The four-digit code starts the alarm. It never stops it. Only your six-digit Owner PIN cancels recovery and silences the siren.' },
+            { name: 'Protection', src: 'sg_protection.png?v=1.0.4', badge: '● Optional · Device Admin lock', title: 'Instant screen lock<br><span class="highlight">on stolen trigger</span>', desc: 'Optional Device Administrator access locks the screen immediately when the theft trigger fires. Fortified Lock Shield on provisioned devices.' }
         ];
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const desktop = matchMedia('(min-width: 1025px)');
-        const glass = document.getElementById('glass'), dots = document.getElementById('dots'), nameEl = document.getElementById('screenName');
+        const glass = document.getElementById('glass'), dots = document.getElementById('dots'), nameEl = document.getElementById('screenName'), rotateHint = document.getElementById('rotateHint'), rotateArrows = document.getElementById('rotateArrows');
         const track = document.getElementById('heroTrack'), phone = document.getElementById('phone'), stage = document.getElementById('stage');
         const imgs = SCREENS.map((s, k) => {
             const im = new Image(); im.src = s.src; im.alt = s.name + ' screen'; im.draggable = false; glass.appendChild(im);
@@ -461,10 +515,15 @@
             imgs.forEach((im, j) => im.classList.toggle('on', j === k));
             [...dots.children].forEach((b, j) => b.setAttribute('aria-current', j === k)); nameEl.textContent = SCREENS[k].name;
             const s = SCREENS[k];
-            const badgeEl = document.getElementById('heroBadge'), titleEl = document.getElementById('heroTitle'), descEl = document.getElementById('heroDesc');
-            if (badgeEl) badgeEl.textContent = s.badge;
-            if (titleEl) titleEl.innerHTML = s.title;
-            if (descEl) descEl.textContent = s.desc;
+            // Desktop: headline text follows the screen as you scroll.
+            // Mobile: text stays put — only the mockup screen changes, so
+            // nothing jumps around while the user is trying to read/scroll.
+            if (desktop.matches) {
+                const badgeEl = document.getElementById('heroBadge'), titleEl = document.getElementById('heroTitle'), descEl = document.getElementById('heroDesc');
+                if (badgeEl) badgeEl.textContent = s.badge;
+                if (titleEl) titleEl.innerHTML = s.title;
+                if (descEl) descEl.textContent = s.desc;
+            }
         }
         function progress() { const r = track.getBoundingClientRect(), range = track.offsetHeight - innerHeight; return range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 0; }
         function go(k) {
@@ -472,7 +531,24 @@
             if (desktop.matches) { const range = track.offsetHeight - innerHeight; scrollTo({ top: track.offsetTop + (k + .5) / SCREENS.length * range, behavior: reduce ? 'auto' : 'smooth' }); }
             else show(k);
         }
-        function syncScroll() { show(Math.min(SCREENS.length - 1, Math.floor(progress() * SCREENS.length))); }
+        let lastMobileP = 0;
+        function syncScroll() {
+            if (desktop.matches) { show(Math.min(SCREENS.length - 1, Math.floor(progress() * SCREENS.length))); return; }
+            // Mobile maths: journey starts when the mockup's bottom tip enters
+            // the viewport bottom (travelled = 0) and ends when its top tip
+            // reaches the sticky nav (travelled = journey). The journey length
+            // is viewport height minus mockup height minus nav height, shared
+            // evenly across all screens — so screen 1 shows on entry, screens
+            // change one by one as it scrolls toward the centre and past it,
+            // and every screen has shown before the phone reaches the nav.
+            const navEl = document.querySelector('.nav, header');
+            const navH = navEl ? navEl.offsetHeight : 72;
+            const phoneH = phone.getBoundingClientRect().height || 420;
+            const journey = Math.max(120, innerHeight - phoneH - navH);
+            const travelled = innerHeight - phone.getBoundingClientRect().bottom;
+            lastMobileP = Math.min(1, Math.max(0, travelled / journey));
+            show(Math.min(SCREENS.length - 1, Math.floor(lastMobileP * SCREENS.length)));
+        }
         addEventListener('scroll', syncScroll, { passive: true }); addEventListener('resize', syncScroll);
         show(0); syncScroll();
 
@@ -482,24 +558,81 @@
         if (!isMobile) {
             document.addEventListener('mousemove', e => { tiltX = (e.clientX / innerWidth - .5) * 2; tiltY = (e.clientY / innerHeight - .5) * 2; });
         }
+        /* Mobile: tilt the physical phone to turn the mockup (calibrated to
+           the first reading, so it works from any grip). iOS needs a tap on
+           the phone first to grant permission; Android Chrome just works. */
+        let devX = 0, devY = 0, devBase = null;
+        if (isMobile) {
+            const onOrient = e => {
+                if (e.gamma == null || e.beta == null) return;
+                if (rotateHint) rotateHint.classList.add('hide');
+                retireArrows(); userTookControl();
+                if (!devBase) devBase = { b: e.beta, g: e.gamma };
+                devY = Math.max(-24, Math.min(24, (e.gamma - devBase.g) * .7));
+                devX = Math.max(-18, Math.min(18, (e.beta - devBase.b) * .5));
+            };
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                stage.addEventListener('pointerdown', () => DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', onOrient); }).catch(() => {}), { once: true });
+            } else addEventListener('deviceorientation', onOrient);
+        }
         stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; moved = false; stage.classList.add('grab'); stage.setPointerCapture(e.pointerId); });
         stage.addEventListener('pointermove', e => {
             if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-            if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; dragY += dx * .5; dragX = Math.max(-45, Math.min(45, dragX - dy * .35)); drag = { x: e.clientX, y: e.clientY };
+            if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; dragY += dx * .5; if (isMobile) dragY = Math.max(-180, Math.min(180, dragY)); dragX = Math.max(-60, Math.min(60, dragX - dy * .35)); drag = { x: e.clientX, y: e.clientY };
         });
-        const end = e => { if (!drag) return; drag = null; stage.classList.remove('grab'); if (!moved && e.target.closest('.front')) go(cur + 1); };
+        const end = e => { if (!drag) return; drag = null; stage.classList.remove('grab'); if (moved) { if (rotateHint) rotateHint.classList.add('hide'); retireArrows(); userTookControl(); } if (!moved && e.target.closest('.front')) go(cur + 1); };
         stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-        let frameId;
+        let frameId, lastTransform = '';
+        let arrowsDone = false, demoStart = 0;
+        const retireArrows = () => { arrowsDone = true; if (rotateArrows) rotateArrows.classList.add('gone'); };
+        const userTookControl = () => stage.classList.add('user-control');
         function frame() {
+          try {
             const p = progress();
-            if (!drag && Math.abs(p - lastP) < 0.001 && !isMobile) { frameId = requestAnimationFrame(frame); return; }
             lastP = p;
             if (!drag) { dragY *= .94; dragX *= .94; }
-            const tx = reduce ? 6 : 6 - tiltY * 6 + dragX, ty = reduce ? -20 : -20 + p * 40 + tiltX * 10 + dragY;
+            // Mobile: no scroll-sweep — the phone rests facing the user, floats
+            // gently (bob + slight sway so it reads as a 3D object), and eases
+            // back to front after any drag-turn. Desktop keeps sweep+tilt.
+            const now = performance.now();
+            const bob = (isMobile && !reduce && !drag) ? Math.sin(now / 900) * 8 : 0;
+            const sway = (isMobile && !reduce && !drag) ? Math.sin(now / 1700) * 8 : 0;
+            const scrollTilt = (isMobile && !reduce) ? (lastMobileP * 2 - 1) * 10 : 0;
+            // Direct manipulation (drag + device tilt) always counts — only the
+            // idle sway/bob/scroll-sweep are gated by prefers-reduced-motion.
+            // demoStart drives the one-time hint-motion demo turn.
+            let demoY = 0, demoX = 0;
+            if (demoStart && !drag) {
+                const dp = (now - demoStart) / 1800;
+                if (dp >= 1) demoStart = 0;
+                else { const s = Math.sin(dp * Math.PI); demoY = s * 26; demoX = s * -10; }
+            }
+            const tx = isMobile ? dragX + devX + demoX : (reduce ? 6 : 6 - tiltY * 6) + dragX + demoX;
+            const ty = isMobile ? dragY + devY + sway + scrollTilt + demoY : (reduce ? -20 : -20 + p * 40 + tiltX * 10) + dragY + demoY;
             rx += (tx - rx) * .12; ry += (ty - ry) * .12;
-            phone.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-            frameId = requestAnimationFrame(frame);
+            const nextT = `translateY(${bob.toFixed(2)}px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+            if (nextT !== lastTransform) { lastTransform = nextT; phone.style.transform = nextT; }
+          } catch (e) { /* never let the float loop die */ }
+          frameId = requestAnimationFrame(frame);
         }
+        /* One-time tilt-in when the phone first scrolls into view, so visitors
+           immediately see it is a 3D object that can be turned. */
+        const stageIO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { stage.classList.add('tilt-in'); stageIO.disconnect(); } }), { threshold: .35 });
+        stageIO.observe(stage);
+        /* Swipe-hint arrows, like the scroll cue: appear whenever the phone is
+           fully in view, fade after a few seconds, and retire for good once
+           the visitor drags or tilts the phone. */
+        /* Fires once, when the phone is properly in view: the arrow+word slide
+           through once while the phone itself demo-turns (hint motion), then
+           everything retires — no looping, no flicker, no scroll-tracking. */
+        const arrowsIO = new IntersectionObserver(es => es.forEach(en => {
+            if (arrowsDone || !rotateArrows || !en.isIntersecting) return;
+            arrowsIO.disconnect();
+            rotateArrows.classList.add('show', 'play');
+            if (!reduce) demoStart = performance.now();
+            setTimeout(() => { rotateArrows.classList.remove('show', 'play'); retireArrows(); }, 2900);
+        }), { threshold: .85 });
+        arrowsIO.observe(stage);
         frameId = requestAnimationFrame(frame);
         if (!isMobile) setInterval(() => { if (!reduce && !drag && performance.now() - lastTouch > 6000) show(cur + 1); }, 3500);
 

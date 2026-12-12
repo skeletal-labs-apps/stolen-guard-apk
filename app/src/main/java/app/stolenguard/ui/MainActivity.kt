@@ -4,12 +4,10 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
-import android.app.UiModeManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -67,9 +65,7 @@ import app.stolenguard.setup.SetupTaskPriority
 class MainActivity : Activity() {
     private lateinit var repository: ProtectionRepository
     private lateinit var heroTitle: TextView
-    private lateinit var statusPill: TextView
     private lateinit var readinessSummary: TextView
-    private lateinit var readinessList: TextView
     private lateinit var armedSwitch: Switch
     private lateinit var setupForm: LinearLayout
     private lateinit var changeCodesButton: Button
@@ -86,9 +82,9 @@ class MainActivity : Activity() {
     private var settingsRingtoneName: TextView? = null
     private var activityFilter: EventClass? = null
     private var refreshingStatisticsSwitch = false
-    private var safeguardsExpanded = false
     private var promptedForSetup = false
     private var recoveryContactsFlowOpen = false
+    private var contactsPromptSkipped = false
     private var wizardContactNameInput: EditText? = null
     private var wizardContactPhoneInput: EditText? = null
     private var currentPage = PAGE_HOME
@@ -96,11 +92,13 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         repository = ProtectionRepository(this)
+        contactsPromptSkipped = repository.contactsPromptSkipped
         setContentView(R.layout.activity_shell)
         constrainContentOnLargeScreens()
         bindViews()
         bindActions()
-        requestRequiredPermissions()
+        // No automatic permission dialogs on first launch: permissions are
+        // requested from Protection (and the onboarding extras page) only.
         refreshScreen()
     }
 
@@ -136,9 +134,7 @@ class MainActivity : Activity() {
 
     private fun bindViews() {
         heroTitle = findViewById(R.id.hero_title)
-        statusPill = findViewById(R.id.status_pill)
         readinessSummary = findViewById(R.id.readiness_summary)
-        readinessList = findViewById(R.id.readiness_list)
         armedSwitch = findViewById(R.id.armed_switch)
         setupForm = findViewById(R.id.setup_form)
         changeCodesButton = findViewById(R.id.change_codes_button)
@@ -172,7 +168,7 @@ class MainActivity : Activity() {
     private fun bindActions() {
         listOf(
             R.id.save_setup_button, R.id.save_helpers_button,
-            R.id.open_protection_button, R.id.home_guardians_button, R.id.test_alarm_button,
+            R.id.open_protection_button, R.id.test_alarm_button,
             R.id.device_admin_button, R.id.dnd_button, R.id.full_screen_button, R.id.battery_button,
             R.id.fortified_mode_button,
             R.id.guard_health_button, R.id.more_guardians_button, R.id.update_centre_button,
@@ -189,11 +185,6 @@ class MainActivity : Activity() {
             showPage(PAGE_PROTECTION)
             selectProtectionStep(2)
         }
-        findViewById<Button>(R.id.home_guardians_button).setOnClickListener {
-            showPage(PAGE_PROTECTION)
-            selectProtectionStep(1)
-        }
-        findViewById<TextView>(R.id.safeguard_list_toggle).setOnClickListener { toggleSafeguardList() }
         armedSwitch.setOnCheckedChangeListener { _, checked ->
             if (!refreshing && repository.isConfigured && repository.isArmed != checked) {
                 repository.setArmed(checked)
@@ -202,11 +193,11 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.device_admin_button).setOnClickListener { requestDeviceAdmin() }
         findViewById<Button>(R.id.permissions_button).setOnClickListener {
-            val missing = mutableListOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) missing += Manifest.permission.POST_NOTIFICATIONS
-            if (missing.any { !granted(it) }) {
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-            } else toast("SMS, torch and notifications are ready")
+            val permissions = mutableListOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) permissions += Manifest.permission.POST_NOTIFICATIONS
+            val missing = permissions.filterNot(::granted)
+            if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), REQUEST_PERMISSIONS)
+            else toast("SMS, torch and notifications are ready")
         }
         findViewById<Button>(R.id.dnd_button).setOnClickListener { requestDoNotDisturbAccess() }
         findViewById<Button>(R.id.full_screen_button).apply {
@@ -228,7 +219,6 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.update_centre_button).setOnClickListener { showUpdateCentre() }
         findViewById<Button>(R.id.share_app_button).setOnClickListener { shareApp() }
         bindAnonymousStatistics()
-        bindLightMode()
         findViewById<Button>(R.id.support_button).setOnClickListener { showSupportForm() }
         findViewById<Button>(R.id.privacy_policy_button).setOnClickListener {
             startActivity(Intent(this, PrivacyPolicyActivity::class.java))
@@ -330,10 +320,11 @@ class MainActivity : Activity() {
         if (isFinishing || repository.isRecoveryActive) return
         val task = SetupTaskEvaluator.next(this, repository) ?: return
         if (task.priority == SetupTaskPriority.IMPORTANT && System.currentTimeMillis() < repository.setupReminderAfter) return
-        val builder = AlertDialog.Builder(this)
-            .setTitle(task.title)
-            .setMessage(task.message)
-            .setPositiveButton("Do now") { _, _ ->
+        showAppDialog(
+            title = task.title,
+            message = task.message,
+            positiveText = "Do now",
+            onPositive = {
                 repository.clearSetupReminder()
                 promptedForSetup = false
                 when (task.action) {
@@ -345,25 +336,32 @@ class MainActivity : Activity() {
                     SetupTaskAction.BATTERY -> requestBatteryExemption()
                     SetupTaskAction.DEVICE_GUIDANCE -> startActivity(Intent(this, OnboardingActivity::class.java))
                 }
-            }
-        if (task.priority == SetupTaskPriority.IMPORTANT) {
-            builder.setNegativeButton("Later") { _, _ -> repository.snoozeSetupReminder() }
-        }
-        builder.setCancelable(task.priority == SetupTaskPriority.IMPORTANT)
-        builder.show().also(::styleDialog)
+            },
+            negativeText = if (task.priority == SetupTaskPriority.IMPORTANT) "Later" else null,
+            cancelable = task.priority == SetupTaskPriority.IMPORTANT,
+        ) { repository.snoozeSetupReminder() }
     }
 
     private fun showPostOnboardingContactsIfNeeded(): Boolean {
+        if (contactsPromptSkipped) return false
         if (isFinishing || repository.isRecoveryActive || recoveryContactsFlowOpen) return recoveryContactsFlowOpen
         val saved = repository.recoveryContacts
         if (listOf(saved.ownerName, saved.contactOneName, saved.contactOnePhone, saved.contactTwoName, saved.contactTwoPhone).none(String::isBlank)) return false
         recoveryContactsFlowOpen = true
-        AlertDialog.Builder(this)
-            .setTitle("Help your phone get home")
-            .setMessage("Setup is nearly complete. During Missing or Stolen mode, your phone can show two trusted contacts a finder can call. Your missing phone's own number will not be shown.")
-            .setPositiveButton("Add contacts") { _, _ -> showOwnerNameStep(saved) }
-            .setCancelable(false)
-            .show().also(::styleDialog)
+        showAppDialog(
+            title = "Help your phone get home",
+            message = "Add two trusted contacts a finder can call. Your number stays hidden.",
+            positiveText = "Add contacts",
+            onPositive = {
+                recoveryContactsFlowOpen = false
+                showOwnerNameStep(saved)
+            },
+            negativeText = "Later",
+        ) {
+            contactsPromptSkipped = true
+            repository.saveContactsPromptSkipped(true)
+            recoveryContactsFlowOpen = false
+        }
         return true
     }
 
@@ -371,7 +369,7 @@ class MainActivity : Activity() {
         val owner = recoveryContactField("Your name", saved.ownerName, false)
         val dialog = AlertDialog.Builder(this)
             .setTitle("1 of 3 · Who owns this phone?")
-            .setMessage("This name appears on the recovery screen so a finder knows who they are helping.")
+            .setMessage("Shown on the recovery screen.")
             .setView(owner)
             .setPositiveButton("Next", null)
             .setCancelable(false)
@@ -423,7 +421,7 @@ class MainActivity : Activity() {
         }
         val dialog = AlertDialog.Builder(this)
             .setTitle("${number + 1} of 3 · Trusted contact $number")
-            .setMessage(if (number == 1) "Choose someone a finder can call from another phone." else "Add a second person in case the first one cannot answer.")
+            .setMessage(if (number == 1) "Someone a finder can call." else "A second person, just in case.")
             .setView(content)
             .setNegativeButton("Back", null)
             .setPositiveButton(if (number == 1) "Next" else "Save contacts", null)
@@ -484,23 +482,6 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Cancel", null)
             .show().also(::styleDialog)
-    }
-
-    private fun toggleSafeguardList() {
-        safeguardsExpanded = !safeguardsExpanded
-        val toggle = findViewById<TextView>(R.id.safeguard_list_toggle)
-        toggle.text = if (safeguardsExpanded) "Hide safeguards  ↑" else "See all safeguards  ↓"
-        if (safeguardsExpanded) {
-            readinessList.alpha = 0f
-            readinessList.translationY = -8f * resources.displayMetrics.density
-            readinessList.visibility = View.VISIBLE
-            readinessList.animate().alpha(1f).translationY(0f).setDuration(motionDuration(280L))
-                .setInterpolator(PathInterpolator(0.16f, 1f, 0.3f, 1f)).start()
-        } else {
-            readinessList.animate().alpha(0f).translationY(-8f * resources.displayMetrics.density)
-                .setDuration(motionDuration(220L)).setInterpolator(PathInterpolator(0.16f, 1f, 0.3f, 1f))
-                .withEndAction { readinessList.visibility = View.GONE }.start()
-        }
     }
 
     private fun renderGuardians() {
@@ -631,6 +612,7 @@ class MainActivity : Activity() {
         column.addView(backButton)
         column.addView(TextView(this).apply {
             text = "Settings"; textSize = 30f; typeface = resources.getFont(R.font.fraunces)
+            fontVariationSettings = "'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
             setTextColor(getColor(R.color.paper)); setPadding(0, 30, 0, 20)
         })
         fun heading(value: String) = TextView(this).apply {
@@ -649,11 +631,6 @@ class MainActivity : Activity() {
             text = "Choose missing-phone ringtone"; isAllCaps = false
             setBackgroundResource(R.drawable.bg_secondary_button); setTextColor(getColor(R.color.paper))
             setOnClickListener { chooseMissingRingtone() }
-        })
-        column.addView(heading("APPEARANCE"))
-        column.addView(Switch(this).apply {
-            text = "Use light appearance"; setTextColor(getColor(R.color.paper)); isChecked = repository.lightModeEnabled
-            setOnCheckedChangeListener { _, enabled -> applyLightMode(enabled) }
         })
         column.addView(heading("POWER BUTTON LIMIT"))
         column.addView(TextView(this).apply {
@@ -1069,28 +1046,6 @@ class MainActivity : Activity() {
         return (changed + 3 * 24 * 60 * 60 * 1000L - System.currentTimeMillis()).coerceAtLeast(0L)
     }
 
-    private fun bindLightMode() {
-        findViewById<Switch>(R.id.light_mode_switch).apply {
-            isChecked = repository.lightModeEnabled
-            setOnCheckedChangeListener { _, enabled -> applyLightMode(enabled) }
-        }
-    }
-
-    private fun applyLightMode(enabled: Boolean) {
-        repository.saveLightMode(enabled)
-        val manager = getSystemService(UiModeManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            manager.setApplicationNightMode(if (enabled) UiModeManager.MODE_NIGHT_NO else UiModeManager.MODE_NIGHT_AUTO)
-        } else {
-            @Suppress("DEPRECATION")
-            resources.updateConfiguration(Configuration(resources.configuration).apply {
-                uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
-                    if (enabled) Configuration.UI_MODE_NIGHT_NO else Configuration.UI_MODE_NIGHT_UNDEFINED
-            }, resources.displayMetrics)
-            recreate()
-        }
-    }
-
     private fun confirmClose() {
         AlertDialog.Builder(this)
             .setTitle("Close Stolen Guard?")
@@ -1114,16 +1069,16 @@ class MainActivity : Activity() {
     private fun refreshScreen() {
         refreshing = true
         when {
-            repository.isRecoveryActive -> setStatus("Recovery is active.", "●  RECOVERY", R.color.danger, R.drawable.bg_status_off)
-            repository.isArmed -> setStatus("Your guard is on.", "●  ACTIVE", R.color.safe, R.drawable.bg_status_ready)
-            repository.isConfigured -> setStatus("Your guard is paused.", "●  PAUSED", R.color.gold, R.drawable.bg_status_off)
-            else -> setStatus("Let’s get you ready.", "●  SETUP", R.color.gold, R.drawable.bg_status_off)
+            repository.isRecoveryActive -> setStatus("Recovery is active.")
+            repository.isArmed -> setStatus("Your guard is on.")
+            repository.isConfigured -> setStatus("Your guard is paused.")
+            else -> setStatus("Let’s get you ready.")
         }
         findViewById<TextView>(R.id.hero_subtitle).text = when {
-            repository.isRecoveryActive -> "The recovery response is running on this phone."
-            repository.isArmed -> "Your recovery commands are ready. Check your safeguards below."
-            repository.isConfigured -> "Turn protection on to receive recovery commands."
-            else -> "Complete setup to prepare your phone for recovery."
+            repository.isRecoveryActive -> "Recovery is running."
+            repository.isArmed -> "Your recovery commands are ready."
+            repository.isConfigured -> "Turn protection on when you’re ready."
+            else -> "Finish setup in Protection."
         }
         armedSwitch.isEnabled = repository.isConfigured
         armedSwitch.isChecked = repository.isArmed
@@ -1139,11 +1094,8 @@ class MainActivity : Activity() {
         refreshing = false
     }
 
-    private fun setStatus(title: String, pill: String, color: Int, background: Int) {
+    private fun setStatus(title: String) {
         heroTitle.text = title
-        statusPill.text = pill
-        statusPill.setTextColor(getColor(color))
-        statusPill.setBackgroundResource(background)
     }
 
     private fun refreshReadiness() {
@@ -1205,14 +1157,6 @@ class MainActivity : Activity() {
             else -> "Basic"
         }
         readinessSummary.text = "$level · $readyCount of ${checks.size} ready"
-        readinessList.text = checks.joinToString("\n") { (label, ready) -> "${if (ready) "✓" else "○"}  $label" }
-        readinessSummary.text = "$level · $readyCount of ${checks.size} ready"
-        findViewById<TextView>(R.id.guard_tiers).text = when (level) {
-            "Fortress" -> "Basic ✓  ·  Strong ✓  ·  Fortress ✓"
-            "Strong" -> "Basic ✓  ·  Strong ✓  ·  Fortress"
-            else -> "Basic ✓  ·  Strong  ·  Fortress"
-        }
-        readinessList.text = checks.joinToString("\n") { (label, ready) -> "${if (ready) "✓" else "○"}  $label" }
         val nextCard = findViewById<View>(R.id.next_action_card)
         if (readyCount == checks.size) {
             nextCard.visibility = View.GONE
@@ -1335,25 +1279,56 @@ class MainActivity : Activity() {
         startActivityForResult(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI), requestCode)
     }
 
-    private fun requestRequiredPermissions() {
-        val permissions = mutableListOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) permissions += Manifest.permission.POST_NOTIFICATIONS
-        val missing = permissions.filterNot(::granted)
-        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), REQUEST_PERMISSIONS)
-    }
-
     private fun granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     private fun styleDialog(dialog: AlertDialog) {
+        dialog.window?.setBackgroundDrawableResource(R.drawable.bg_modal)
         dialog.window?.decorView?.post { applyDialogTypeface(dialog.window?.decorView) }
     }
+
+    /** Custom modal (dialog_app layout) used instead of stock platform dialogs. */
+    private fun showAppDialog(
+        title: String,
+        message: String,
+        positiveText: String,
+        onPositive: (() -> Unit)? = null,
+        negativeText: String? = null,
+        cancelable: Boolean = true,
+        onNegative: (() -> Unit)? = null,
+    ) {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(R.layout.dialog_app)
+        dialog.findViewById<TextView>(R.id.dialog_title).text = title
+        dialog.findViewById<TextView>(R.id.dialog_message).text = message
+        dialog.findViewById<Button>(R.id.dialog_positive).apply {
+            text = positiveText
+            setOnClickListener { dialog.dismiss(); onPositive?.invoke() }
+        }
+        val negative = dialog.findViewById<Button>(R.id.dialog_negative)
+        if (negativeText == null) {
+            negative.visibility = View.GONE
+        } else {
+            negative.visibility = View.VISIBLE
+            negative.text = negativeText
+            negative.setOnClickListener { dialog.dismiss(); onNegative?.invoke() }
+        }
+        dialog.setCancelable(cancelable)
+        dialog.setCanceledOnTouchOutside(cancelable)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.window?.attributes = dialog.window?.attributes?.apply {
+            width = (resources.displayMetrics.widthPixels * 0.88).toInt()
+        }
+        dialog.show()
+    }
+
 
     private fun applyDialogTypeface(view: View?) {
         if (view == null) return
         if (view is TextView) {
             val titleId = resources.getIdentifier("alertTitle", "id", "android")
             view.typeface = resources.getFont(if (view.id == titleId) R.font.fraunces else R.font.manrope)
+            view.fontVariationSettings = if (view.id == titleId) "'opsz' 72, 'wght' 620, 'SOFT' 0, 'WONK' 0" else "'wght' 500"
         }
         if (view is ViewGroup) for (index in 0 until view.childCount) applyDialogTypeface(view.getChildAt(index))
     }

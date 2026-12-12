@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stolen Guard · setup / overview screen (UX pass)
+  Contract kept: every @+id, view class and default visibility is unchanged.
+-->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ink"
     android:clipToPadding="false"
     android:fillViewport="true"
-    android:overScrollMode="never">
+    android:overScrollMode="never"
+    android:scrollbars="none">
 
     <LinearLayout
         android:id="@+id/content_column"
@@ -17,18 +22,43 @@
         android:paddingEnd="@dimen/screen_gutter"
         android:paddingBottom="44dp">
 
-        <TextView
-            style="@style/Text.Eyebrow"
-            android:layout_width="wrap_content"
+        <!-- Brand + live status on one line -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/brand_lockup" />
+            android:gravity="center_vertical"
+            android:minHeight="32dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Text.Eyebrow"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:importantForAccessibility="no"
+                android:text="@string/brand_lockup" />
+
+            <TextView
+                android:id="@+id/status_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_status_ready"
+                android:letterSpacing="0.05"
+                android:text="●  ARMED"
+                android:textColor="@color/safe"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/hero_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:fontFamily="sans-serif-light"
+            android:layout_marginTop="18dp"
+            android:accessibilityHeading="true"
+            android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+            android:lineSpacingMultiplier="1.05"
             android:text="Your phone is protected."
             android:textColor="@color/paper"
             android:textSize="@dimen/hero_text" />
@@ -36,42 +66,27 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
             android:text="Quiet in the background. Ready when you need it."
             android:textColor="@color/paper_muted"
             android:textSize="16sp" />
 
-        <TextView
-            android:id="@+id/status_pill"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/bg_status_ready"
-            android:text="●  ARMED"
-            android:textColor="@color/safe"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
+        <!-- ── Readiness ── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
+            android:layout_marginTop="24dp"
+            android:animateLayoutChanges="true"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="22dp">
-
-            <TextView
-                style="@style/Text.Eyebrow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SYSTEM CHECK" />
+            android:padding="20dp">
 
             <TextView
                 style="@style/Text.SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:accessibilityHeading="true"
                 android:text="Recovery readiness" />
 
             <TextView
@@ -79,54 +94,55 @@
                 style="@style/Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite"
                 android:text="Checking safeguards…" />
 
             <TextView
                 android:id="@+id/readiness_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_input"
                 android:lineSpacingExtra="7dp"
+                android:padding="14dp"
                 android:textColor="@color/paper"
                 android:textSize="15sp" />
         </LinearLayout>
 
+        <!-- ── Codes ── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
+            android:animateLayoutChanges="true"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="22dp">
-
-            <TextView
-                style="@style/Text.Eyebrow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="PROTECTION" />
+            android:padding="20dp">
 
             <TextView
                 style="@style/Text.SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:accessibilityHeading="true"
                 android:text="Recovery command" />
 
             <TextView
                 style="@style/Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="From any phone, send STOLEN followed by your four-digit code." />
+                android:layout_marginTop="6dp"
+                android:text="If your phone is taken, text this from any phone. No internet needed." />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_input"
+                android:contentDescription="STOLEN, then your four-digit Recovery Code"
                 android:fontFamily="@font/jetbrains_mono"
                 android:gravity="center"
+                android:letterSpacing="0.08"
                 android:padding="16dp"
                 android:text="STOLEN  ••••"
                 android:textColor="@color/gold"
@@ -137,31 +153,76 @@
                 android:id="@+id/setup_form"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="20dp"
                 android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/trigger_code_input"
+                    android:text="Recovery Code"
+                    android:textColor="@color/paper"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="4 digits. This is what you text to start recovery."
+                    android:textSize="12.5sp" />
 
                 <EditText
                     android:id="@+id/trigger_code_input"
-                    android:importantForAutofill="no"
                     android:layout_width="match_parent"
-                    android:layout_height="58dp"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/bg_input"
-                    android:hint="4-digit trigger code"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:hint="••••"
+                    android:imeOptions="actionNext"
+                    android:importantForAutofill="no"
                     android:inputType="numberPassword"
+                    android:letterSpacing="0.16"
                     android:maxLength="4"
+                    android:nextFocusDown="@+id/stop_pin_input"
+                    android:paddingHorizontal="16dp"
                     android:textColor="@color/paper"
                     android:textColorHint="@color/paper_muted" />
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:labelFor="@+id/stop_pin_input"
+                    android:text="Owner PIN"
+                    android:textColor="@color/paper"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="6 digits, different from the code. The only way to stop the alarm."
+                    android:textSize="12.5sp" />
+
                 <EditText
                     android:id="@+id/stop_pin_input"
-                    android:importantForAutofill="no"
                     android:layout_width="match_parent"
-                    android:layout_height="58dp"
-                    android:layout_marginTop="12dp"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/bg_input"
-                    android:hint="Owner PIN — exactly 6 digits"
-                    android:maxLength="6"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:hint="••••••"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
                     android:inputType="numberPassword"
+                    android:letterSpacing="0.16"
+                    android:maxLength="6"
+                    android:paddingHorizontal="16dp"
                     android:textColor="@color/paper"
                     android:textColorHint="@color/paper_muted" />
 
@@ -170,7 +231,7 @@
                     style="@style/Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="18dp"
                     android:text="Save and arm protection"
                     android:textAllCaps="false" />
             </LinearLayout>
@@ -179,125 +240,143 @@
                 android:id="@+id/change_codes_button"
                 style="@style/Button.Secondary"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="18dp"
-                android:text="Change recovery codes"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="Change Recovery Code or Owner PIN"
                 android:textAllCaps="false"
                 android:visibility="gone" />
 
-            <Switch
-                android:id="@+id/armed_switch"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:buttonTint="@color/gold"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
-                android:text="Protection armed"
-                android:textColor="@color/paper"
-                android:textSize="16sp" />
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_input"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="4dp">
+
+                <Switch
+                    android:id="@+id/armed_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/gold"
+                    android:minHeight="48dp"
+                    android:text="Protection armed"
+                    android:textColor="@color/paper"
+                    android:textSize="16sp" />
+            </LinearLayout>
         </LinearLayout>
 
+        <!-- ── Android safeguards ── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="22dp">
-
-            <TextView
-                style="@style/Text.Eyebrow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SAFEGUARDS" />
+            android:padding="20dp">
 
             <TextView
                 style="@style/Text.SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="System access" />
+                android:accessibilityHeading="true"
+                android:text="Android access" />
 
             <TextView
                 style="@style/Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="These controls open Android settings. Stolen Guard only uses them during recovery." />
+                android:layout_marginTop="6dp"
+                android:text="Each one opens an Android setting. Stolen Guard only uses them during recovery." />
 
             <Button
                 android:id="@+id/device_admin_button"
                 style="@style/Button.Secondary"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="18dp"
-                android:text="Immediate screen locking"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical|start"
+                android:minHeight="52dp"
+                android:paddingHorizontal="16dp"
+                android:text="Lock the screen instantly"
                 android:textAllCaps="false" />
 
             <Button
                 android:id="@+id/dnd_button"
                 style="@style/Button.Secondary"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
-                android:text="Do Not Disturb access"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical|start"
+                android:minHeight="52dp"
+                android:paddingHorizontal="16dp"
+                android:text="Sound through Do Not Disturb"
                 android:textAllCaps="false" />
 
             <Button
                 android:id="@+id/full_screen_button"
                 style="@style/Button.Secondary"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
-                android:text="Full-screen recovery alerts"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical|start"
+                android:minHeight="52dp"
+                android:paddingHorizontal="16dp"
+                android:text="Show full-screen alerts"
                 android:textAllCaps="false" />
 
             <Button
                 android:id="@+id/battery_button"
-                style="@style/Button.Secondary"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
-                android:text="Reliable background recovery"
+                android:layout_height="wrap_content"
+                style="@style/Button.Secondary"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical|start"
+                android:minHeight="52dp"
+                android:paddingHorizontal="16dp"
+                android:text="Stay reliable on battery saver"
                 android:textAllCaps="false" />
         </LinearLayout>
 
+        <!-- ── Drill ── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="22dp">
-
-            <TextView
-                style="@style/Text.Eyebrow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="TEST" />
+            android:padding="20dp">
 
             <TextView
                 style="@style/Text.SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:accessibilityHeading="true"
                 android:text="Run a recovery drill" />
 
             <TextView
                 style="@style/Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="This will sound the alarm, flash the torch and lock the screen. Your stop PIN is required." />
+                android:layout_marginTop="6dp"
+                android:text="See exactly what happens if your phone is stolen, before you ever need it." />
+
+            <TextView
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_brass_notice"
+                android:padding="12dp"
+                android:text="It will be loud. The siren plays at full volume, the torch flashes and the screen locks. Have your Owner PIN ready to stop it." />
 
             <Button
                 android:id="@+id/test_alarm_button"
                 style="@style/Button.Secondary"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="18dp"
-                android:text="Start test alarm"
+                android:layout_height="54dp"
+                android:layout_marginTop="14dp"
+                android:text="Start drill"
                 android:textAllCaps="false" />
         </LinearLayout>
     </LinearLayout>

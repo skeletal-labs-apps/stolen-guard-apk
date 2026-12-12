@@ -2,12 +2,14 @@ package app.stolenguard.ui
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Intent
 import android.Manifest
 import android.app.NotificationManager
 import android.os.CountDownTimer
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -16,21 +18,19 @@ import android.provider.Settings
 import android.text.InputType
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.ViewFlipper
 import android.widget.Switch
 import android.widget.Toast
-import android.widget.CheckBox
 import app.stolenguard.R
 import app.stolenguard.admin.StolenGuardAdminReceiver
 import app.stolenguard.data.ProtectionRepository
 import app.stolenguard.firebase.FirebaseRuntime
-import app.stolenguard.admin.ManufacturerPowerProtection
-import app.stolenguard.data.ManufacturerPowerStatus
-import app.stolenguard.admin.XiaomiRecoveryCapability
 import app.stolenguard.admin.AdaptiveRecoveryGuidanceFactory
 import app.stolenguard.admin.DeviceCapabilityProfile
 import app.stolenguard.admin.DeviceCapabilityScanner
@@ -56,19 +56,14 @@ class OnboardingActivity : Activity() {
     private var guided = false
     private val stepIds = mutableListOf("welcome", "sms_intro", "overview", "diagnostics")
     private var recoveryCodePageIndex = 4
-    private var missingStoryPageIndex = 5
-    private var stolenStoryPageIndex = 6
-    private var ownerPinPageIndex = 7
-    private var safeguardStartIndex = 8
-    private var safeguardEndIndex = 12
-    private var rehearsalPageIndex = 13
-    private var manufacturerProtection: ManufacturerPowerProtection? = null
-    private var manufacturerPageIndex: Int? = null
-    private var manufacturerVerified: CheckBox? = null
-    private var xiaomiPageIndex: Int? = null
-    private var xiaomiChecks: List<CheckBox> = emptyList()
-    private var adaptivePageIndex: Int? = null
-    private var adaptiveChecks: List<CheckBox> = emptyList()
+    private var storiesPageIndex = 5
+    private var safeguardStartIndex = 6
+    private var safeguardEndIndex = 6
+    private var rehearsalPageIndex = 7
+    private var savedCode = ""
+    private var protectionsBody: TextView? = null
+    private var protectionsProgress: ProgressBar? = null
+    private val safeguardRows = mutableListOf<Pair<Int, Pair<TextView, Button>>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,6 +105,11 @@ class OnboardingActivity : Activity() {
         if (index !in 0 until pages.childCount) return
         pages.displayedChild = index
         getPreferences(MODE_PRIVATE).edit().putString("setup_step_id", stepIds[index]).apply()
+        if (index != recoveryCodePageIndex) {
+            currentFocus?.clearFocus()
+            (getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+                ?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+        }
         updateControls()
     }
 
@@ -119,151 +119,231 @@ class OnboardingActivity : Activity() {
         gap.visibility = back.visibility
         next.text = when {
             page == pages.childCount - 1 -> "Finish setup"
-            page in safeguardStartIndex..safeguardEndIndex -> "Check or open settings"
-            page == rehearsalPageIndex -> "Start Missing practice"
+            page == rehearsalPageIndex -> "Start the test"
             else -> "Continue"
         }
         indicator.text = (0 until pages.childCount).joinToString("  ") { if (it == page) "●" else "○" }
     }
 
     private fun addGuidedPages() {
+        // One codes page: the 4-digit code that starts recovery and the separate
+        // 6-digit Owner PIN that stops it. Fewer pages, one decision at a time.
         recoveryCodePageIndex = pages.childCount
         stepIds += "recovery_code"
-        val codes = guidedPage("YOUR RECOVERY CODE", "Choose four digits you will remember.", "This code tells Stolen Guard that a real recovery request came from you. You will use the same four digits for both Missing and Stolen mode.")
+        val codes = guidedPage("YOUR TWO CODES", "Choose your codes.", "One starts emergency mode. One stops it.")
+        codes.addView(subHeading("4-digit code · triggers emergency mode"))
+        codes.addView(hintText("Text this after STOLEN or MISSING to trigger emergency mode."))
         trigger = codeField("4-digit Recovery Code")
         confirmTrigger = codeField("Repeat Recovery Code")
         codes.addView(trigger); codes.addView(confirmTrigger)
-
-        missingStoryPageIndex = pages.childCount
-        stepIds += "missing_story"
-        val missingStory = guidedPage("READ THIS · MISSING MODE", "When your phone is nearby but you cannot see it.", "Ask anyone around you to send this text message to your phone:")
-        missingExample = commandExample("MISSING 1234")
-        missingStory.addView(missingExample)
-        missingStory.addView(storyNote("Those four digits are your Recovery Code. Your phone will ring through silent mode and pulse its torch so you can find it."))
-
-        stolenStoryPageIndex = pages.childCount
-        stepIds += "stolen_story"
-        val stolenStory = guidedPage("READ THIS · STOLEN MODE", "When your phone may be in unsafe hands.", "Ask a friend to send this text message to your phone:")
-        stolenExample = commandExample("STOLEN 1234")
-        stolenStory.addView(stolenExample)
-        stolenStory.addView(storyNote("Use that same Recovery Code. Stolen mode responds more strongly: it locks the screen, raises the alarm, flashes the torch and shows your recovery contacts."))
-
-        ownerPinPageIndex = pages.childCount
-        stepIds += "owner_pin"
-        val owner = guidedPage("YOUR OWNER PIN", "Only you should stop recovery.", "After a valid text arrives, the phone enters recovery mode. Create a separate six-digit Owner PIN that stops the alarm when the phone is safely back with you.")
+        codes.addView(subHeading("6-digit PIN · stops emergency mode"))
+        codes.addView(hintText("Type this on the recovery screen to turn it all off. Only you know it."))
         key = codeField("6-digit Owner PIN")
         confirmKey = codeField("Repeat Owner PIN")
-        owner.addView(key); owner.addView(confirmKey)
+        codes.addView(key); codes.addView(confirmKey)
 
+        // Both commands on one page, with the caller's place in each story.
+        storiesPageIndex = pages.childCount
+        stepIds += "missing_story"
+        val stories = guidedPage("WHAT A FRIEND SENDS", "Two texts, two responses.", "Anyone can text these. No internet needed.")
+        missingExample = commandExample("MISSING 1234")
+        stories.addView(missingExample)
+        stories.addView(storyNote("Phone nearby? It rings and pulses the torch."))
+        stolenExample = commandExample("STOLEN 1234")
+        stories.addView(stolenExample)
+        stories.addView(storyNote("Phone taken? It locks, alarms and shows who to call."))
+
+        // All protections on ONE optional page. Nothing here blocks setup:
+        // every item can be finished later in the Protection tab.
         safeguardStartIndex = pages.childCount
-        listOf(
-            Triple("PHONE PERMISSIONS", "Allow recovery essentials.", "Allow SMS reception, camera for the torch, and notifications where requested. These let the app receive your command and alert you."),
-            Triple("SCREEN LOCK", "Allow screen locking.", "Activate device administrator access so Stolen Guard can lock the phone during a stolen-phone response."),
-            Triple("SOUND ACCESS", "Allow Do Not Disturb access.", "Allow the alarm to sound when Do Not Disturb is active."),
-            Triple("FULL-SCREEN ALERT", "Show recovery when needed.", "Allow full-screen alerts where Android supports this setting."),
-            Triple("BACKGROUND RELIABILITY", "Keep recovery available.", "Allow Stolen Guard to run without battery optimization so Android is less likely to interrupt recovery."),
-        ).forEach { (label, title, body) -> guidedPage(label, title, body) }
-        stepIds += listOf("permissions", "screen_lock", "sound", "full_screen", "battery")
-        safeguardEndIndex = pages.childCount - 1
+        safeguardEndIndex = safeguardStartIndex
+        stepIds += "protections"
+        addProtectionsPage()
 
         rehearsalPageIndex = pages.childCount
         stepIds += "missing_rehearsal"
-        val rehearsal = guidedPage("READY FOR A REAL PRACTICE", "Now prove your Owner PIN works.", "Missing mode will begin after a five-second countdown. Find the Owner PIN box on the recovery screen and enter the six digits you just created.")
-        rehearsal.addView(storyNote("The ringtone and torch are part of this safe practice. They stop as soon as your Owner PIN is accepted."))
-        addAdaptiveRecoveryPage()
-        manufacturerProtection = ManufacturerPowerProtection.detect(this)
-            ?.takeUnless { ProtectionRepository(this).manufacturerPowerStatus == ManufacturerPowerStatus.UNAVAILABLE_ON_DEVICE }
-        manufacturerProtection?.let { capability ->
-            manufacturerPageIndex = pages.childCount
-            stepIds += "manufacturer_power"
-            val protectionPage = guidedPage("POWER-OFF PROTECTION", "Protect the phone before an SMS arrives.", "${capability.manufacturer} may provide ${capability.featureName}. Android protects this setting, so you will enable it personally and verify it with one safe lock-screen test.")
-            protectionPage.addView(TextView(this).apply { text = capability.directions; textSize = 15f; setTextColor(getColor(R.color.paper)); setPadding(0, 8, 0, 16) })
-            protectionPage.addView(Button(this).apply { text = "Open ${capability.manufacturer} security settings"; isAllCaps = false; setOnClickListener { openSafely(capability.settingsIntent, "manufacturer_power") } })
-            manufacturerVerified = CheckBox(this).apply {
-                text = "I locked the phone and Power off required authentication"
-                setTextColor(getColor(R.color.paper))
-                isChecked = true
-            }
-            protectionPage.addView(manufacturerVerified)
-            protectionPage.addView(TextView(this).apply {
-                text = "This confirmation starts selected. Untick it if you have not completed the lock-screen test."
-                textSize = 13f; setTextColor(getColor(R.color.paper_muted)); setPadding(0, 8, 0, 12)
-            })
-            protectionPage.addView(Button(this).apply {
-                text = "This option is not on my phone"; isAllCaps = false
-                setOnClickListener {
-                    ProtectionRepository(this@OnboardingActivity).saveManufacturerPowerStatus(ManufacturerPowerStatus.UNAVAILABLE_ON_DEVICE)
-                    showPage(pages.displayedChild + 1)
-                }
-            })
-        }
-        XiaomiRecoveryCapability.detect(this)?.let { capability ->
-            xiaomiPageIndex = pages.childCount
-            stepIds += "xiaomi_recovery"
-            val repository = ProtectionRepository(this)
-            val xiaomiPage = guidedPage(
-                "XIAOMI OFFLINE RECOVERY",
-                "Keep more recovery paths alive.",
-                "This Xiaomi does not expose password-before-power-off as a standard app setting. Instead, confirm every recovery service available on this HyperOS device.",
-            )
-            xiaomiPage.addView(TextView(this).apply {
-                text = "Enable Xiaomi Find Device, Google Offline Device Lock, and Find Hub offline finding. These system services can preserve recovery options when Stolen Guard has no internet."
-                textSize = 15f; setTextColor(getColor(R.color.paper)); setPadding(0, 8, 0, 16)
-            })
-            xiaomiPage.addView(Button(this).apply {
-                text = if (capability.findDeviceInstalled) "Open Xiaomi account & Find Device" else "Open Xiaomi settings"
-                isAllCaps = false; setOnClickListener { openSafely(capability.xiaomiSettingsIntent, "xiaomi_find_device") }
-            })
-            xiaomiPage.addView(Button(this).apply {
-                text = "Open Android theft protection"; isAllCaps = false
-                setOnClickListener { openSafely(capability.androidSecurityIntent, "xiaomi_theft_protection") }
-            })
-            xiaomiChecks = listOf(
-                CheckBox(this).apply { text = "Xiaomi Find Device is enabled"; isChecked = !repository.xiaomiRecoveryReviewed || repository.xiaomiFindDeviceVerified },
-                CheckBox(this).apply { text = "Offline Device Lock is enabled"; isChecked = !repository.xiaomiRecoveryReviewed || repository.xiaomiOfflineLockVerified },
-                CheckBox(this).apply { text = "Find Hub offline finding is enabled"; isChecked = !repository.xiaomiRecoveryReviewed || repository.xiaomiOfflineFindingVerified },
-            ).onEach { check -> check.setTextColor(getColor(R.color.paper)); xiaomiPage.addView(check) }
-            xiaomiPage.addView(TextView(this).apply {
-                text = "These manual confirmations start selected. Untick anything you did not enable or cannot find. Android does not expose these protected switch values to third-party apps."
-                textSize = 13f; setTextColor(getColor(R.color.paper_muted)); setPadding(0, 12, 0, 0)
-            })
-        }
+        val rehearsal = guidedPage("PRACTICE RUN", "Let’s test how it works.", "We’ll pretend your phone is lost. Hear it once — then type your 6-digit PIN to stop it.")
+        rehearsal.addView(storyNote("Too loud? Turn the volume down. Your PIN stops it any time."))
+        rehearsal.addView(Button(this).apply {
+            text = "Skip for now"; isAllCaps = false
+            setBackgroundResource(R.drawable.bg_secondary_button); setTextColor(getColor(R.color.paper))
+            fontVariationSettings = "'wght' 650"
+            setOnClickListener { showPage(rehearsalPageIndex + 1) }
+        })
+        // Final page. Manufacturer power-off protection, Xiaomi offline
+        // recovery and the adaptive per-device checklist all live in the
+        // Protection tab after setup — they no longer block first run.
+        stepIds += "armed"
+        val done = guidedPage("YOU'RE ARMED", "Stolen Guard is watching quietly.", "Text MISSING or STOLEN plus your code, from any phone.")
+        done.addView(storyNote("Extras live in Protection whenever you’re ready. You’re armed now."))
     }
 
-    private fun addAdaptiveRecoveryPage() {
+    private fun subHeading(value: String) = TextView(this).apply {
+        text = value; textSize = 15f; setTextColor(getColor(R.color.paper)); setPadding(0, 20, 0, 4)
+        fontVariationSettings = "'wght' 650"
+    }
+
+    private fun hintText(value: String) = TextView(this).apply {
+        text = value; textSize = 13.5f; setTextColor(getColor(R.color.paper_muted)); setPadding(0, 0, 0, 10)
+        fontVariationSettings = "'wght' 470"
+    }
+
+    /**
+     * The single, optional protections page. Guidance is adapted to the
+     * detected phone family (Samsung, Xiaomi, Transsion, stock Android, …)
+     * via [AdaptiveRecoveryGuidanceFactory], but nothing here gates setup.
+     */
+    private fun addProtectionsPage() {
         val repository = ProtectionRepository(this)
         val profile = repository.deviceCapabilityProfileJson
             ?.let(DeviceCapabilityProfile::fromJson)
             ?: DeviceCapabilityScanner.scan(this).also { repository.saveDeviceCapabilityProfile(it.toJson()) }
         val guidance = AdaptiveRecoveryGuidanceFactory.create(this, profile)
-        adaptivePageIndex = pages.childCount
-        stepIds += "adaptive_recovery"
-        val page = guidedPage(guidance.label, guidance.title, guidance.explanation)
-        page.addView(TextView(this).apply {
-            text = "Detected: ${profile.manufacturer} ${profile.model} · Android API ${profile.androidApi}${if (profile.isLowRamDevice) " · Low-memory device" else ""}"
-            textSize = 13f; setTextColor(getColor(R.color.gold)); setPadding(0, 0, 0, 16)
-        })
-        guidance.actions.forEach { action ->
-            page.addView(Button(this).apply {
-                text = action.label; isAllCaps = false
-                setOnClickListener { openSafely(action.intent, "adaptive_${profile.family.name.lowercase()}") }
-            })
+        val page = guidedPage(
+            "RECOMMENDED PROTECTIONS",
+            "Finish these protections.",
+            "Finish these to be fully protected.",
+        )
+        protectionsBody = page.getChildAt(2) as? TextView
+        val kinds = listOf(
+            "Android access" to "Receive your text",
+            "Lock screen instantly" to "Locks the phone",
+            "Sound through Do Not Disturb" to "Alarm sounds on silent",
+            "Full-screen alert" to "Shows over lock screen",
+            "Run in battery saver" to "Won’t be put to sleep",
+        )
+        kinds.forEachIndexed { kind, (title, subtitle) ->
+            if (kind == 3 && Build.VERSION.SDK_INT < 34) return@forEachIndexed
+            page.addView(safeguardRow(kind, title, subtitle))
         }
-        adaptiveChecks = guidance.checklist.map { item ->
-            CheckBox(this).apply {
-                text = item
-                setTextColor(getColor(R.color.paper))
-                val batteryConfirmed = item == "Battery exemption is active" &&
-                    getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
-                isChecked = true
-                isEnabled = !batteryConfirmed
-                page.addView(this)
+        protectionsProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = safeguardRows.size
+            progress = 0
+            progressDrawable = getDrawable(R.drawable.bg_protection_progress)
+            layoutParams = LinearLayout.LayoutParams(-1, (6 * resources.displayMetrics.density).toInt()).apply {
+                bottomMargin = (12 * resources.displayMetrics.density).toInt()
             }
         }
-        page.addView(TextView(this).apply {
-            text = "These manual confirmations start selected. Untick any control you did not enable or could not find; device menus vary by software version."
-            textSize = 13f; setTextColor(getColor(R.color.paper_muted)); setPadding(0, 12, 0, 0)
+        page.addView(protectionsProgress)
+        // Detail on demand only: the per-phone guidance used to fill this page.
+        page.addView(Button(this).apply {
+            text = "Why these matter on this phone"; isAllCaps = false
+            setBackgroundResource(R.drawable.bg_secondary_button); setTextColor(getColor(R.color.paper))
+            fontVariationSettings = "'wght' 650"
+            setOnClickListener {
+                this@OnboardingActivity.showAppDialog(
+                    "For this ${profile.manufacturer.replaceFirstChar { it.titlecase() }} phone",
+                    guidance.explanation + "\n\nAlso check:\n• " + guidance.checklist.joinToString("\n• "),
+                    "Got it",
+                )
+            }
         })
+        refreshSafeguardRows()
+    }
+
+    private fun safeguardRow(kind: Int, title: String, subtitle: String): LinearLayout {
+        val status = TextView(this).apply {
+            textSize = 13f; fontVariationSettings = "'wght' 650"
+            gravity = android.view.Gravity.CENTER
+            setBackgroundResource(R.drawable.bg_status_pending)
+            layoutParams = LinearLayout.LayoutParams(-2, -2).apply { topMargin = (6 * resources.displayMetrics.density).toInt() }
+        }
+        val button = Button(this).apply {
+            text = "Open"; isAllCaps = false
+            setBackgroundResource(R.drawable.bg_secondary_button); setTextColor(getColor(R.color.paper))
+            fontVariationSettings = "'wght' 650"
+            setOnClickListener { openSafeguardKind(kind) }
+        }
+        safeguardRows += kind to (status to button)
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            addView(TextView(this@OnboardingActivity).apply {
+                text = title; textSize = 15f; setTextColor(getColor(R.color.paper))
+                fontVariationSettings = "'wght' 620"
+            })
+            addView(TextView(this@OnboardingActivity).apply {
+                text = subtitle; textSize = 13f; setTextColor(getColor(R.color.paper_muted))
+                fontVariationSettings = "'wght' 470"; setPadding(0, 4, 0, 0)
+            })
+            addView(status)
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            val vertical = (8 * resources.displayMetrics.density).toInt()
+            setPadding(0, vertical, 0, vertical)
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+            addView(texts)
+            addView(button)
+        }
+    }
+
+    private fun refreshSafeguardRows() {
+        var readyCount = 0
+        safeguardRows.forEach { (kind, views) ->
+            val ready = safeguardReady(kind)
+            if (ready) readyCount++
+            views.first.text = if (ready) "Ready ✓" else "Not yet"
+            // Unfinished steps carry the gold attention color; finished ones stay muted.
+            views.first.setTextColor(getColor(if (ready) R.color.safe else R.color.gold))
+            views.first.setBackgroundResource(if (ready) R.drawable.bg_status_ready else R.drawable.bg_status_pending)
+            views.second.text = if (ready) "Ready" else "Open"
+            views.second.isEnabled = !ready
+            views.second.setBackgroundResource(if (ready) R.drawable.bg_secondary_button else R.drawable.bg_undone_button)
+            views.second.setTextColor(getColor(if (ready) R.color.paper_muted else R.color.ink))
+        }
+        val total = safeguardRows.size
+        protectionsProgress?.apply { max = total; progress = readyCount }
+        protectionsBody?.text = when {
+            total == 0 -> "Finish these to be fully protected."
+            readyCount == total -> "All done — fully protected."
+            else -> "$readyCount of $total ready. Finish the rest to be fully protected."
+        }
+    }
+
+    private fun safeguardReady(kind: Int) = when (kind) {
+        0 -> listOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA).all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED } && (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+        1 -> getSystemService(DevicePolicyManager::class.java).isAdminActive(ComponentName(this, StolenGuardAdminReceiver::class.java))
+        2 -> getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
+        3 -> Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+        else -> getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+    }
+
+    private fun styleAppDialog(dialog: AlertDialog) {
+        dialog.window?.setBackgroundDrawableResource(R.drawable.bg_modal)
+    }
+
+    /** Custom modal (dialog_app layout) used instead of stock platform dialogs. */
+    private fun showAppDialog(
+        title: String,
+        message: String,
+        positiveText: String,
+        onPositive: (() -> Unit)? = null,
+        negativeText: String? = null,
+        onNegative: (() -> Unit)? = null,
+    ) {
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_app)
+        dialog.findViewById<TextView>(R.id.dialog_title).text = title
+        dialog.findViewById<TextView>(R.id.dialog_message).text = message
+        dialog.findViewById<Button>(R.id.dialog_positive).apply {
+            text = positiveText
+            setOnClickListener { dialog.dismiss(); onPositive?.invoke() }
+        }
+        val negative = dialog.findViewById<Button>(R.id.dialog_negative)
+        if (negativeText == null) {
+            negative.visibility = View.GONE
+        } else {
+            negative.visibility = View.VISIBLE
+            negative.text = negativeText
+            negative.setOnClickListener { dialog.dismiss(); onNegative?.invoke() }
+        }
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.window?.attributes = dialog.window?.attributes?.apply {
+            width = (resources.displayMetrics.widthPixels * 0.88).toInt()
+        }
+        dialog.show()
     }
 
     private fun guidedPage(label: String, title: String, body: String): LinearLayout {
@@ -274,6 +354,11 @@ class OnboardingActivity : Activity() {
         }
         fun line(textValue: String, size: Float, color: Int) = TextView(this).apply {
             text = textValue; textSize = size; setTextColor(getColor(color)); setPadding(0, 0, 0, (18 * resources.displayMetrics.density).toInt())
+            fontVariationSettings = when {
+                size >= 24f -> "'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                size <= 13f -> "'wght' 720"
+                else -> "'wght' 470"
+            }
         }
         content.addView(line(label, 12f, R.color.gold))
         content.addView(line(title, 28f, R.color.paper).apply { typeface = resources.getFont(R.font.fraunces) })
@@ -299,6 +384,7 @@ class OnboardingActivity : Activity() {
         setTextColor(getColor(R.color.paper))
         setLineSpacing(0f, 1.18f)
         setPadding(0, 8, 0, 16)
+        fontVariationSettings = "'wght' 500"
     }
 
     private fun codeField(hintText: String) = EditText(this).apply {
@@ -317,102 +403,60 @@ class OnboardingActivity : Activity() {
             }
             recoveryCodePageIndex -> {
                 val code = trigger.text.toString()
-                if (!code.matches(Regex("[0-9]{4}"))) { trigger.error = "Enter exactly four digits"; return }
-                if (code != confirmTrigger.text.toString()) { confirmTrigger.error = "Recovery Codes do not match"; return }
-                missingExample.text = "MISSING $code"
-                stolenExample.text = "STOLEN $code"
-                showPage(missingStoryPageIndex)
-            }
-            missingStoryPageIndex -> showPage(stolenStoryPageIndex)
-            stolenStoryPageIndex -> showPage(ownerPinPageIndex)
-            ownerPinPageIndex -> {
-                val code = trigger.text.toString()
                 val ownerPin = key.text.toString()
-                if (!code.matches(Regex("[0-9]{4}"))) { showPage(recoveryCodePageIndex); return }
+                if (!code.matches(Regex("[0-9]{4}"))) { trigger.error = "Enter exactly four digits"; return }
+                if (code != confirmTrigger.text.toString()) { confirmTrigger.error = "Recovery codes do not match"; return }
                 if (!ownerPin.matches(Regex("[0-9]{6}"))) { key.error = "Enter exactly six digits"; return }
                 if (ownerPin != confirmKey.text.toString()) { confirmKey.error = "Owner PINs do not match"; return }
+                savedCode = code
+                missingExample.text = "MISSING $code"
+                stolenExample.text = "STOLEN $code"
                 ProtectionRepository(this).saveConfiguration(code.toCharArray(), ownerPin.toCharArray())
                 trigger.text.clear(); confirmTrigger.text.clear(); key.text.clear(); confirmKey.text.clear()
-                showPage(safeguardStartIndex)
+                showPage(storiesPageIndex)
             }
-            in safeguardStartIndex..safeguardEndIndex -> advanceSafeguard()
-            rehearsalPageIndex -> startOnboardingDrill(RecoveryMode.MISSING)
-            adaptivePageIndex -> {
-                if (adaptiveChecks.none(CheckBox::isChecked)) {
-                    Toast.makeText(this, "Complete at least one available recovery safeguard before continuing.", Toast.LENGTH_LONG).show()
-                    return
-                }
+            storiesPageIndex -> showPage(safeguardStartIndex)
+            safeguardStartIndex -> {
                 ProtectionRepository(this).saveAdaptiveRecoveryReviewed(true)
-                if (pages.displayedChild == pages.childCount - 1) finishOnboarding() else showPage(pages.displayedChild + 1)
+                showPage(rehearsalPageIndex)
             }
-            manufacturerPageIndex -> {
-                if (manufacturerVerified?.isChecked != true) {
-                    Toast.makeText(this, "Complete the lock-screen test, or choose ‘This option is not on my phone’.", Toast.LENGTH_LONG).show()
-                    return
-                }
-                ProtectionRepository(this).saveManufacturerPowerStatus(ManufacturerPowerStatus.VERIFIED_BY_OWNER)
-                if (pages.displayedChild == pages.childCount - 1) finishOnboarding() else showPage(pages.displayedChild + 1)
-            }
-            xiaomiPageIndex -> {
-                if (xiaomiChecks.none(CheckBox::isChecked)) {
-                    Toast.makeText(this, "Confirm at least one available Xiaomi or Google recovery service.", Toast.LENGTH_LONG).show()
-                    return
-                }
-                ProtectionRepository(this).saveXiaomiRecovery(
-                    xiaomiChecks[0].isChecked,
-                    xiaomiChecks[1].isChecked,
-                    xiaomiChecks[2].isChecked,
-                )
-                if (pages.displayedChild == pages.childCount - 1) finishOnboarding() else showPage(pages.displayedChild + 1)
-            }
+            rehearsalPageIndex -> startOnboardingDrill(RecoveryMode.MISSING)
+            pages.childCount - 1 -> finishOnboarding()
             else -> showPage(pages.displayedChild + 1)
         }
     }
 
-    private fun advanceSafeguard() {
-        val page = pages.displayedChild
-        val ready = when (page) {
-            safeguardStartIndex -> listOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA).all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED } && (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-            safeguardStartIndex + 1 -> getSystemService(DevicePolicyManager::class.java).isAdminActive(ComponentName(this, StolenGuardAdminReceiver::class.java))
-            safeguardStartIndex + 2 -> getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
-            safeguardStartIndex + 3 -> Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
-            else -> getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
-        }
-        if (ready) {
-            showPage(page + 1)
+    private fun openSafeguardKind(kind: Int) {
+        if (safeguardReady(kind)) {
+            Toast.makeText(this, "This one is ready.", Toast.LENGTH_SHORT).show()
             return
         }
-        val directions = when (page) {
-            safeguardStartIndex -> "Android will ask for SMS, camera and notification access. Tap Allow for each one. If you see App info, open Permissions and allow them there."
-            safeguardStartIndex + 1 -> "On the next screen, tap Activate. This lets Stolen Guard lock your phone when a stolen-phone command arrives."
-            safeguardStartIndex + 2 -> "Find Stolen Guard in the list and allow Do Not Disturb access. Then return to this app."
-            safeguardStartIndex + 3 -> "Turn on permission for full-screen alerts, then return to Stolen Guard."
+        val directions = when (kind) {
+            0 -> "Android will ask for SMS, camera and notification access. Tap Allow for each one. If you see App info, open Permissions and allow them there."
+            1 -> "On the next screen, tap Activate. This lets Stolen Guard lock your phone when a stolen-phone command arrives."
+            2 -> "Find Stolen Guard in the list and allow Do Not Disturb access. Then return to this app."
+            3 -> "Turn on permission for full-screen alerts, then return to Stolen Guard."
             else -> "Choose Allow to let Stolen Guard work in the background, then return to this app."
         }
-        AlertDialog.Builder(this)
-            .setTitle("One quick step")
-            .setMessage(directions)
-            .setPositiveButton("I’m ready") { _, _ -> openSafeguard(page) }
-            .setNegativeButton("Not yet", null)
-            .show()
+        showAppDialog("One quick step", directions, "I’m ready", { doOpenSafeguard(kind) }, "Not yet")
     }
 
-    private fun openSafeguard(page: Int) {
+    private fun doOpenSafeguard(kind: Int) {
         val packageUri = Uri.parse("package:$packageName")
-        when (page) {
-            safeguardStartIndex -> {
+        when (kind) {
+            0 -> {
                 val permissions = mutableListOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA)
                 if (Build.VERSION.SDK_INT >= 33) permissions += Manifest.permission.POST_NOTIFICATIONS
                 val missing = permissions.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
                 if (guided) startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
                 else { guided = true; requestPermissions(missing.toTypedArray(), 100) }
             }
-            safeguardStartIndex + 1 -> startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(this, StolenGuardAdminReceiver::class.java)))
-            safeguardStartIndex + 2 -> startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-            safeguardStartIndex + 3 -> if (Build.VERSION.SDK_INT >= 34) startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, packageUri))
-            safeguardStartIndex + 4 -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri))
+            1 -> startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(this, StolenGuardAdminReceiver::class.java)))
+            2 -> startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            3 -> if (Build.VERSION.SDK_INT >= 34) startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, packageUri))
+            else -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri))
         }
-        Toast.makeText(this, "Return here after allowing access, then tap Continue.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Return here after allowing access — statuses update automatically.", Toast.LENGTH_LONG).show()
     }
 
     private fun startOnboardingDrill(mode: RecoveryMode) {
@@ -439,21 +483,28 @@ class OnboardingActivity : Activity() {
                 startForegroundService(RecoveryService.startIntent(this@OnboardingActivity))
             }
         }
+        styleAppDialog(dialog)
         dialog.setOnShowListener { timer.start() }
         dialog.setOnDismissListener { timer.cancel() }
         dialog.show()
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        refreshSafeguardRows()
+    }
+
     override fun onResume() {
         super.onResume()
         if (!::pages.isInitialized || ProtectionRepository(this).isRecoveryActive) return
+        refreshSafeguardRows()
         when (getPreferences(MODE_PRIVATE).getString(REHEARSAL_STATE, null)) {
             "missing_running" -> {
                 getPreferences(MODE_PRIVATE).edit().putString(REHEARSAL_STATE, "missing_done").apply()
                 AlertDialog.Builder(this)
-                    .setTitle("Missing practice complete")
-                    .setMessage("Your Owner PIN stopped the recovery response. Would you like to feel the stronger Stolen mode now?")
-                    .setPositiveButton("Try Stolen mode") { _, _ -> startOnboardingDrill(RecoveryMode.STOLEN) }
+                    .setTitle("Test finished")
+                    .setMessage("Your PIN stopped it. Want to try the louder Stolen test too?")
+                    .setPositiveButton("Try it") { _, _ -> startOnboardingDrill(RecoveryMode.STOLEN) }
                     .setNegativeButton("Not now") { _, _ -> showPage(rehearsalPageIndex + 1) }
                     .setCancelable(false)
                     .show()
@@ -461,8 +512,8 @@ class OnboardingActivity : Activity() {
             "stolen_running" -> {
                 getPreferences(MODE_PRIVATE).edit().remove(REHEARSAL_STATE).apply()
                 AlertDialog.Builder(this)
-                    .setTitle("Practice complete")
-                    .setMessage("You now know how to start and stop both recovery modes.")
+                    .setTitle("All tested")
+                    .setMessage("You know how to start it — and stop it.")
                     .setPositiveButton("Continue setup") { _, _ -> showPage(rehearsalPageIndex + 1) }
                     .setCancelable(false)
                     .show()

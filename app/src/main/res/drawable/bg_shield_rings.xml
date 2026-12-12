@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Concentric guard rings behind the shield mark (onboarding / splash).
+     Three brass rings at falling opacity; the shield sits in the middle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/gold"
+        android:strokeWidth="1.5"
+        android:strokeAlpha="0.28"
+        android:pathData="M120,8 a112,112 0 1,1 -0.1,0 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/gold"
+        android:strokeWidth="1.5"
+        android:strokeAlpha="0.45"
+        android:pathData="M120,34 a86,86 0 1,1 -0.1,0 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/gold"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.7"
+        android:pathData="M120,60 a60,60 0 1,1 -0.1,0 Z" />
+    <path
+        android:fillColor="@color/gold"
+        android:pathData="M120,4 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
+</vector>

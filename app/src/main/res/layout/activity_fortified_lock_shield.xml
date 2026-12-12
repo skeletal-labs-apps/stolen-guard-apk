@@ -1,12 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stolen Guard · fortified lock shield (UX pass)
+  No ids in the original, so nothing in code depends on child views.
+  Root stays a LinearLayout in case code inflates or casts it.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ink"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="32dp">
-    <TextView style="@style/Text.Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FORTIFIED LOCK SHIELD" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:fontFamily="@font/fraunces" android:gravity="center" android:text="Protected while locked." android:textColor="@color/paper" android:textSize="32sp" />
-    <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:text="Use the device's normal PIN, pattern, password, or biometric to continue." />
+    android:paddingStart="32dp"
+    android:paddingTop="48dp"
+    android:paddingEnd="32dp"
+    android:paddingBottom="48dp">
+
+    <ImageView
+        android:layout_width="56dp"
+        android:layout_height="66dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/shield_mark" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:accessibilityHeading="true"
+        android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.05"
+        android:text="Protected while locked."
+        android:textColor="@color/paper"
+        android:textSize="32sp" />
+
+    <TextView
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.15"
+        android:maxWidth="340dp"
+        android:text="Unlock your phone as usual to continue. Use your PIN, pattern, password, fingerprint or face."
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp"
+        android:background="@drawable/bg_status_ready"
+        android:importantForAccessibility="no"
+        android:letterSpacing="0.08"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="6dp"
+        android:text="●  STOLEN GUARD"
+        android:textColor="@color/safe"
+        android:textSize="11sp"
+        android:textStyle="bold" />
 </LinearLayout>

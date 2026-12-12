@@ -57,6 +57,7 @@ class ProtectionRepository(context: Context) {
     val adaptiveRecoveryReviewed get() = preferences.getBoolean(KEY_ADAPTIVE_RECOVERY_REVIEWED, false)
     val setupReminderAfter get() = preferences.getLong(KEY_SETUP_REMINDER_AFTER, 0L)
     val lightModeEnabled get() = preferences.getBoolean(KEY_LIGHT_MODE, false)
+    val contactsPromptSkipped get() = preferences.getBoolean(KEY_CONTACTS_PROMPT_SKIPPED, false)
     val codesChangedAt get() = preferences.getLong(KEY_CODES_CHANGED_AT, 0L)
     val trustedHelpers get() = preferences.getString(KEY_TRUSTED_HELPERS, "").orEmpty()
     val recoveryContacts get() = RecoveryContacts(
@@ -91,6 +92,7 @@ class ProtectionRepository(context: Context) {
     fun snoozeSetupReminder() = preferences.edit().putLong(KEY_SETUP_REMINDER_AFTER, System.currentTimeMillis() + 24 * 60 * 60 * 1000L).apply()
     fun clearSetupReminder() = preferences.edit().remove(KEY_SETUP_REMINDER_AFTER).apply()
     fun saveLightMode(enabled: Boolean) = preferences.edit().putBoolean(KEY_LIGHT_MODE, enabled).apply()
+    fun saveContactsPromptSkipped(skipped: Boolean) = preferences.edit().putBoolean(KEY_CONTACTS_PROMPT_SKIPPED, skipped).apply()
     fun saveTrustedHelpers(numbers: String) = preferences.edit().putString(KEY_TRUSTED_HELPERS, numbers.trim()).apply()
     fun saveRecoveryContacts(contacts: RecoveryContacts) {
         preferences.edit()
@@ -206,6 +208,7 @@ class ProtectionRepository(context: Context) {
         private const val KEY_ADAPTIVE_RECOVERY_REVIEWED = "adaptive_recovery_reviewed"
         private const val KEY_SETUP_REMINDER_AFTER = "setup_reminder_after"
         private const val KEY_LIGHT_MODE = "light_mode"
+    private const val KEY_CONTACTS_PROMPT_SKIPPED = "contacts_prompt_skipped"
         private const val KEY_CODES_CHANGED_AT = "codes_changed_at"
         private const val KEY_OWNER_NAME = "owner_name"
         private const val KEY_OWNER_PHONE = "owner_phone"

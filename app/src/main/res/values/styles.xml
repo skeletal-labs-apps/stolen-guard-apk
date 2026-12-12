@@ -1,5 +1,10 @@
 <resources>
-    <style name="Theme.StolenGuard" parent="android:style/Theme.Material.Light.NoActionBar">
+    <!-- Dark by design: parents are the dark Material variants so dialogs,
+         switches and menus match the dark palette in both system modes.
+         fontVariationSettings pins the variable fonts: fraunces.ttf defaults
+         to wght 900 + WONK 1 (chunky wonky letterforms) and manrope.ttf to
+         wght 200 ExtraLight, so every style must state its weight explicitly. -->
+    <style name="Theme.StolenGuard" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">@font/manrope</item>
         <item name="android:colorAccent">@color/gold</item>
         <item name="android:windowActionModeOverlay">true</item>
@@ -11,9 +16,11 @@
         <item name="android:alertDialogTheme">@style/Theme.StolenGuard.Modal</item>
     </style>
 
-    <style name="Theme.StolenGuard.Modal" parent="android:style/Theme.Material.Light.Dialog.Alert">
+    <style name="Theme.StolenGuard.Modal" parent="android:style/Theme.Material.Dialog.Alert">
         <item name="android:fontFamily">@font/manrope</item>
         <item name="android:windowBackground">@drawable/bg_modal</item>
+        <item name="android:background">@drawable/bg_modal</item>
+        <item name="android:colorBackground">@color/ink_raised</item>
         <item name="android:colorAccent">@color/gold</item>
         <item name="android:textColorPrimary">@color/paper</item>
         <item name="android:textColorSecondary">@color/paper_muted</item>
@@ -29,6 +36,7 @@
 
     <style name="TextAppearance.StolenGuard.ModalTitle" parent="android:style/TextAppearance.Material.Headline">
         <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:fontVariationSettings">\'opsz\' 72, \'wght\' 620, \'SOFT\' 0, \'WONK\' 0</item>
         <item name="android:textColor">@color/paper</item>
         <item name="android:textSize">22sp</item>
         <item name="android:textStyle">bold</item>
@@ -36,12 +44,14 @@
 
     <style name="TextAppearance.StolenGuard.ModalBody" parent="android:style/TextAppearance.Material.Body1">
         <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontVariationSettings">\'wght\' 470</item>
         <item name="android:textColor">@color/paper_muted</item>
         <item name="android:textSize">16sp</item>
     </style>
 
     <style name="TextAppearance.StolenGuard.ModalAction" parent="android:style/TextAppearance.Material.Button">
         <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontVariationSettings">\'wght\' 700</item>
         <item name="android:textColor">@color/gold</item>
         <item name="android:textStyle">bold</item>
     </style>
@@ -51,6 +61,8 @@
     </style>
 
     <style name="Text.Eyebrow" parent="">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontVariationSettings">\'wght\' 720</item>
         <item name="android:textColor">@color/gold</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">bold</item>
@@ -59,12 +71,15 @@
 
     <style name="Text.SectionTitle" parent="">
         <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:fontVariationSettings">\'opsz\' 72, \'wght\' 620, \'SOFT\' 0, \'WONK\' 0</item>
         <item name="android:textColor">@color/paper</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Text.Body" parent="">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontVariationSettings">\'wght\' 470</item>
         <item name="android:textColor">@color/paper_muted</item>
         <item name="android:textSize">14.5sp</item>
         <item name="android:lineSpacingExtra">4dp</item>
@@ -72,6 +87,7 @@
 
     <style name="Text.Metadata" parent="">
         <item name="android:fontFamily">@font/jetbrains_mono</item>
+        <item name="android:fontVariationSettings">\'wght\' 520</item>
         <item name="android:textColor">@color/paper_muted</item>
         <item name="android:textSize">11sp</item>
         <item name="android:letterSpacing">0.06</item>
@@ -79,6 +95,8 @@
 
     <style name="Button.Row" parent="android:style/Widget.Material.Button.Borderless">
         <item name="android:background">@drawable/bg_row_item</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontVariationSettings">\'wght\' 620</item>
         <item name="android:textColor">@color/paper</item>
         <item name="android:textSize">14sp</item>
         <item name="android:gravity">center_vertical|start</item>
@@ -90,6 +108,8 @@
 
     <style name="Button.Primary" parent="android:style/Widget.Material.Button">
         <item name="android:background">@drawable/bg_primary_button</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontVariationSettings">\'wght\' 720</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">14.5sp</item>
@@ -99,8 +119,9 @@
 
     <style name="Button.Secondary" parent="android:style/Widget.Material.Button">
         <item name="android:background">@drawable/bg_secondary_button</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontVariationSettings">\'wght\' 650</item>
         <item name="android:textColor">@color/paper</item>
-        <item name="android:textStyle">bold</item>
         <item name="android:textSize">14sp</item>
         <item name="android:minHeight">50dp</item>
         <item name="android:stateListAnimator">@null</item>

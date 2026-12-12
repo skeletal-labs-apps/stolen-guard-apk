@@ -1,17 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stolen Guard · active recovery screen (UX pass)
+  Two readers: a stranger holding the phone (primary) and the owner (secondary).
+  Contract kept: every @+id, view class and default visibility is unchanged.
+  recovery_owner_name / recovery_owner_phone still share one parent card, so
+  code that hides the owner card via getParent() keeps working.
+-->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/danger_dark"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingStart="24dp"
-        android:paddingTop="26dp"
+        android:paddingTop="28dp"
         android:paddingEnd="24dp"
         android:paddingBottom="36dp">
 
@@ -19,7 +28,9 @@
             android:id="@+id/recovery_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
             android:background="@drawable/bg_status_off"
+            android:letterSpacing="0.06"
             android:paddingStart="16dp"
             android:paddingTop="8dp"
             android:paddingEnd="16dp"
@@ -33,9 +44,11 @@
             android:id="@+id/recovery_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:fontFamily="@font/fraunces"
+            android:layout_marginTop="20dp"
+            android:accessibilityHeading="true"
+            android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
             android:gravity="center"
+            android:lineSpacingMultiplier="1.05"
             android:text="This phone is lost."
             android:textColor="@color/paper"
             android:textSize="34sp" />
@@ -47,50 +60,135 @@
             android:layout_marginTop="10dp"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
-            android:text="Please return it to its owner. The alarm will continue until the owner authenticates."
-            android:textColor="@color/paper_muted"
-            android:textSize="15sp" />
+            android:maxWidth="360dp"
+            android:text="Please help return it to its owner. The alarm stops only when the owner enters their PIN."
+            android:textColor="@color/paper"
+            android:textSize="16sp" />
 
+        <!-- ── For the finder: who to call. Stacked, so no one is hidden behind a swipe ── -->
         <LinearLayout
             android:id="@+id/recovery_contacts_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
+            android:animateLayoutChanges="true"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="20dp">
-            <TextView style="@style/Text.Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PLEASE CONTACT" />
-            <TextView style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Use another phone to call one of these numbers. Swipe to see everyone  →" />
-            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:clipToPadding="false" android:overScrollMode="never" android:scrollbars="none">
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingEnd="20dp">
-                    <LinearLayout android:layout_width="260dp" android:layout_height="wrap_content" android:background="@drawable/bg_hero_card" android:orientation="vertical" android:padding="16dp">
-                        <TextView style="@style/Text.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PHONE OWNER" />
-                        <TextView android:id="@+id/recovery_owner_name" style="@style/Text.SectionTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Phone owner" />
-                        <TextView android:id="@+id/recovery_owner_phone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="@font/jetbrains_mono" android:textColor="@color/gold" android:textSize="17sp" android:textStyle="bold" />
-                    </LinearLayout>
-                    <Space android:layout_width="10dp" android:layout_height="1dp" />
-                    <TextView android:id="@+id/recovery_contact_one" style="@style/Text.SectionTitle" android:layout_width="244dp" android:layout_height="126dp" android:background="@drawable/bg_secondary_button" android:gravity="center_vertical|start" android:padding="18dp" />
-                    <Space android:layout_width="10dp" android:layout_height="1dp" />
-                    <TextView android:id="@+id/recovery_contact_two" style="@style/Text.SectionTitle" android:layout_width="244dp" android:layout_height="126dp" android:background="@drawable/bg_secondary_button" android:gravity="center_vertical|start" android:padding="18dp" />
+            android:padding="18dp">
+
+            <TextView
+                style="@style/Text.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="Found this phone?" />
+
+            <TextView
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Call any number below from another phone." />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_hero_card"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        style="@style/Text.Eyebrow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="PHONE OWNER" />
+
+                    <TextView
+                        android:id="@+id/recovery_owner_name"
+                        style="@style/Text.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Phone owner" />
+
+                    <TextView
+                        android:id="@+id/recovery_owner_phone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:letterSpacing="0.04"
+                        android:textColor="@color/gold"
+                        android:textIsSelectable="true"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
-            </HorizontalScrollView>
-            <Button android:id="@+id/reveal_contacts_button" style="@style/Button.Primary" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="14dp" android:text="Show contact details" android:textAllCaps="false" android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/recovery_contact_one"
+                    style="@style/Text.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_secondary_button"
+                    android:gravity="center_vertical|start"
+                    android:lineSpacingExtra="4dp"
+                    android:minHeight="72dp"
+                    android:padding="16dp" />
+
+                <TextView
+                    android:id="@+id/recovery_contact_two"
+                    style="@style/Text.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_secondary_button"
+                    android:gravity="center_vertical|start"
+                    android:lineSpacingExtra="4dp"
+                    android:minHeight="72dp"
+                    android:padding="16dp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/reveal_contacts_button"
+                style="@style/Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="14dp"
+                android:text="Show contact details"
+                android:textAllCaps="false"
+                android:visibility="gone" />
         </LinearLayout>
+
+        <!-- ── For the owner: visually separated and quieter than the finder's path ── -->
+        <View
+            android:layout_width="48dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="28dp"
+            android:background="@color/stroke" />
 
         <Button
             android:id="@+id/owner_unlock_button"
             style="@style/Button.Secondary"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="14dp"
-            android:text="Owner? Unlock"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:text="I’m the owner"
             android:textAllCaps="false" />
 
         <LinearLayout
             android:id="@+id/recovery_auth_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
+            android:animateLayoutChanges="true"
             android:background="@drawable/bg_hero_card"
             android:orientation="vertical"
             android:padding="20dp">
@@ -100,21 +198,23 @@
                 style="@style/Text.SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Owner authentication" />
+                android:accessibilityHeading="true"
+                android:text="Stop the alarm" />
 
             <TextView
                 android:id="@+id/recovery_auth_message"
                 style="@style/Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Enter your Owner PIN. The Recovery Code cannot stop recovery." />
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite"
+                android:text="Enter your 6-digit Owner PIN. Your Recovery Code won’t stop it." />
 
             <Button
                 android:id="@+id/biometric_stop_button"
                 style="@style/Button.Secondary"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="54dp"
                 android:layout_marginTop="14dp"
                 android:text="Use fingerprint or face"
                 android:textAllCaps="false"
@@ -122,42 +222,49 @@
 
             <EditText
                 android:id="@+id/recovery_pin_input"
-            android:importantForAutofill="no"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
+                android:layout_height="58dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_input"
+                android:contentDescription="Owner PIN, 6 digits"
+                android:fontFamily="@font/jetbrains_mono"
                 android:gravity="center"
-                android:hint="6-digit Owner PIN"
-                android:maxLength="6"
+                android:hint="••••••"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
                 android:inputType="numberPassword"
+                android:letterSpacing="0.3"
+                android:maxLength="6"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
                 android:textColor="@color/paper"
                 android:textColorHint="@color/paper_muted"
-                android:textSize="20sp" />
+                android:textSize="22sp" />
 
             <Button
                 android:id="@+id/stop_recovery_button"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="56dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_danger_button"
                 android:stateListAnimator="@null"
                 android:text="Stop recovery"
                 android:textAllCaps="false"
                 android:textColor="@color/ink"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/recovery_connectivity_button"
-                style="@style/Button.Secondary"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:stateListAnimator="@null"
                 android:text="Internet controls (if needed)"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:textColor="@color/paper_muted"
+                android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

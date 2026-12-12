@@ -1,15 +1,16 @@
 <resources>
-    <color name="ink">#1C2129</color>
-    <color name="ink_raised">#262C36</color>
-    <color name="ink_soft">#20262F</color>
-    <color name="paper">#F6F0E4</color>
-    <color name="paper_muted">#8B93A1</color>
-    <color name="gold">#B8895F</color>
-    <color name="gold_dark">#946E3A</color>
-    <color name="safe">#9BAE7C</color>
-    <color name="safe_surface">#253027</color>
-    <color name="danger">#E8B4A0</color>
-    <color name="danger_dark">#2A1C1C</color>
-    <color name="warning_surface">#332C1E</color>
-    <color name="stroke">#3A404A</color>
+    <!-- Identical to values/colors.xml: dark in both system modes. -->
+    <color name="ink">#151A21</color>
+    <color name="ink_raised">#212936</color>
+    <color name="ink_soft">#1B222D</color>
+    <color name="paper">#F7F1E3</color>
+    <color name="paper_muted">#A9B4C6</color>
+    <color name="gold">#C99B64</color>
+    <color name="gold_dark">#B0824A</color>
+    <color name="safe">#ABC48C</color>
+    <color name="safe_surface">#243126</color>
+    <color name="danger">#EAB5A3</color>
+    <color name="danger_dark">#2B1D1D</color>
+    <color name="warning_surface">#352B1D</color>
+    <color name="stroke">#3D4657</color>
 </resources>

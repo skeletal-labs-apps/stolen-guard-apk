@@ -1,60 +1,144 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  Stolen Guard · privacy policy (UX pass)
+  Contract kept: privacy_back_button (Button), privacy_effective_text and
+  privacy_body_text (TextView) keep their ids, classes and default text.
+  Change: the root is now a LinearLayout so the Back bar stays pinned while
+  the long policy scrolls underneath.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ink"
-    android:fillViewport="true"
-    android:overScrollMode="never">
+    android:orientation="vertical">
 
+    <!-- Pinned top bar: Back is always one tap away on a long document -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:background="@color/ink"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
         android:paddingStart="@dimen/screen_gutter"
-        android:paddingTop="24dp"
+        android:paddingTop="8dp"
         android:paddingEnd="@dimen/screen_gutter"
-        android:paddingBottom="40dp">
+        android:paddingBottom="8dp">
 
         <Button
             android:id="@+id/privacy_back_button"
             style="@style/Button.Secondary"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="Back"
+            android:layout_height="44dp"
+            android:contentDescription="Back"
+            android:minWidth="88dp"
+            android:paddingHorizontal="16dp"
+            android:text="←  Back"
             android:textAllCaps="false" />
 
         <TextView
-            style="@style/Text.Eyebrow"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="PRIVACY POLICY" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:fontFamily="@font/fraunces"
-            android:text="Clear protection. Clear privacy."
-            android:textColor="@color/paper"
-            android:textSize="32sp" />
-
-        <TextView
-            android:id="@+id/privacy_effective_text"
-            style="@style/Text.Metadata"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Effective 2 December 2026" />
-
-        <TextView
-            android:id="@+id/privacy_body_text"
-            style="@style/Text.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:lineSpacingExtra="6dp"
-            android:text="@string/privacy_policy_body"
-            android:textColor="@color/paper_muted" />
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="Privacy policy"
+            android:textColor="@color/paper_muted"
+            android:textSize="14sp" />
     </LinearLayout>
-</ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/stroke" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbarStyle="outsideOverlay">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_gutter"
+            android:paddingTop="24dp"
+            android:paddingEnd="@dimen/screen_gutter"
+            android:paddingBottom="48dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                android:lineSpacingMultiplier="1.05"
+                android:text="Clear protection. Clear privacy."
+                android:textColor="@color/paper"
+                android:textSize="@dimen/hero_text" />
+
+            <TextView
+                android:id="@+id/privacy_effective_text"
+                style="@style/Text.Metadata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Effective 2 December 2026" />
+
+            <!-- At a glance: the answers most people open this page for -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_card"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/Text.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="At a glance" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="5dp"
+                    android:text="Your codes, contacts and messages stay on this phone.\nNo account. Recovery works offline.\nDiagnostics are optional and off unless you turn them on.\nDiagnostics never include messages, codes, contacts, GPS location or files."
+                    android:textColor="@color/paper" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:accessibilityHeading="true"
+                android:text="Full policy" />
+
+            <TextView
+                android:id="@+id/privacy_body_text"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:autoLink="web|email"
+                android:breakStrategy="high_quality"
+                android:hyphenationFrequency="normal"
+                android:lineSpacingExtra="7dp"
+                android:maxWidth="640dp"
+                android:text="@string/privacy_policy_body"
+                android:textColor="@color/paper"
+                android:textColorLink="@color/gold"
+                android:textSize="15.5sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
