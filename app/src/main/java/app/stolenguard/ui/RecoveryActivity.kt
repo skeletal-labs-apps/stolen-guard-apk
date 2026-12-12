@@ -212,7 +212,11 @@ class RecoveryActivity : Activity() {
                     Intent(Settings.ACTION_WIRELESS_SETTINGS)
                 }
                 suppressRelaunchUntilMs = SystemClock.uptimeMillis() + 30_000L
-                runCatching { startActivity(intent) }.onFailure { toast("Internet settings couldn’t open on this phone") }
+                // The internet panel does not exist on some phone brands (Tecno/HiOS included) —
+                // fall back to the wireless settings screen, then give up quietly. Never crash.
+                val opened = listOf(intent, Intent(Settings.ACTION_WIRELESS_SETTINGS))
+                    .firstOrNull { candidate -> runCatching { startActivity(candidate); true }.getOrDefault(false) }
+                if (opened == null) toast("Internet settings couldn’t open on this phone")
             }
         }
     }
@@ -230,11 +234,18 @@ class RecoveryActivity : Activity() {
         super.onResume()
         isInForeground = true
         // Pin this task while recovery is active so Home/recents cannot move
-        // past it (background activity starts to break out are BAL-blocked on
-        // modern Android). Requires "Pin windows"/app pinning in system
-        // settings; when unavailable startLockTask throws and the service
-        // watchdog remains the backstop. Released in stopRecovery() on PIN.
-        if (ProtectionRepository(this).isRecoveryActive) runCatching { startLockTask() }
+        // past it — but ONLY when screen pinning is already switched on in
+        // system settings. When it is off (the default), startLockTask()
+        // pops a system "pin this app?" choice that a thief can simply
+        // refuse, and the dialog pausing this screen made the service's
+        // re-lock loop blink the screen on/off. In that case the one-time
+        // STOLEN lock plus the service watchdog (cool-down re-lock on
+        // escape) are the backstop, with no dialog ever shown.
+        // Released in stopRecovery() on PIN entry.
+        val pinningAlreadyOn = runCatching {
+            Settings.Global.getInt(contentResolver, "lock_to_app_enabled", 0) == 1
+        }.getOrDefault(false)
+        if (pinningAlreadyOn && ProtectionRepository(this).isRecoveryActive) runCatching { startLockTask() }
     }
 
     override fun onPause() {

@@ -85,7 +85,7 @@
                     <app.stolenguard.ui.GuardRingView
                         android:id="@+id/guard_ring"
                         android:layout_width="match_parent"
-                        android:layout_height="118dp"
+                        android:layout_height="@dimen/guard_ring_size"
                         android:layout_marginTop="14dp"
                         android:importantForAccessibility="no" />
 

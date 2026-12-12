@@ -38,11 +38,11 @@
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="false" />
-        <activity android:name=".ui.OnboardingActivity" android:exported="false" />
+        <activity android:name=".ui.OnboardingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.PrivacyPolicyActivity" android:exported="false" />
         <activity android:name=".admin.FortifiedLockShieldActivity" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTask" />
-        <activity android:name=".ui.RecoveryActivity" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTask" android:showWhenLocked="true" android:turnScreenOn="true" />
-        <activity android:name=".ui.MainActivity" android:exported="false" />
+        <activity android:name=".ui.RecoveryActivity" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTask" android:showWhenLocked="true" android:turnScreenOn="true" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.SplashActivity" android:exported="true" android:theme="@style/Theme.StolenGuard.Launch">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

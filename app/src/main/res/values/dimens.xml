@@ -1,7 +1,14 @@
 <resources>
-    <dimen name="screen_gutter">22dp</dimen>
-    <dimen name="screen_top">34dp</dimen>
-    <dimen name="card_padding">22dp</dimen>
-    <dimen name="hero_text">34sp</dimen>
-    <dimen name="onboarding_art_size">142dp</dimen>
+    <!-- Compact tier: short screens (height < 600dp). Taller phones pick up
+         values-h600dp / values-h720dp overrides, like CSS breakpoints. -->
+    <dimen name="screen_gutter">16dp</dimen>
+    <dimen name="screen_top">20dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="hero_text">28sp</dimen>
+    <dimen name="onboarding_art_size">108dp</dimen>
+    <dimen name="onboarding_frame_size">152dp</dimen>
+    <dimen name="onboarding_hero_top_margin">18dp</dimen>
+    <dimen name="guard_ring_size">96dp</dimen>
+    <dimen name="recovery_title_text">28sp</dimen>
+    <dimen name="recovery_top_padding">20dp</dimen>
 </resources>

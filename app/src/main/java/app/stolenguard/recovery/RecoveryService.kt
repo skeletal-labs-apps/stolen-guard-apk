@@ -27,6 +27,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -56,6 +57,7 @@ class RecoveryService : Service() {
     private var volumeGuardThread: Thread? = null
     private val recoveryLaunchHandler = Handler(Looper.getMainLooper())
     @Volatile private var running = false
+    @Volatile private var lastRelockMs = 0L
     private lateinit var wakeLock: PowerManager.WakeLock
 
     // While the alarm is active the recovery screen must stay triggered to the
@@ -74,11 +76,23 @@ class RecoveryService : Service() {
     private val frontGuard = object : Runnable {
         override fun run() {
             if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
-                // STOLEN: if the screen was escaped to another app, re-lock
-                // the device — this showWhenLocked recovery screen is what
-                // displays over the keyguard, and a credential lock means
-                // nobody reaches the launcher without the owner.
-                if (repository.recoveryMode == RecoveryMode.STOLEN) runCatching(::lockScreenIfAuthorized)
+                // STOLEN escape recovery: this branch only runs while the
+                // recovery screen is NOT in the foreground. Re-lock the
+                // device so the showWhenLocked recovery screen is what
+                // displays over the keyguard — but at most once per cool-down
+                // and only while the screen is on. Locking every 2 seconds
+                // blinked the screen on/off and stranded the owner (the
+                // screen kept re-locking before the PIN pad could settle);
+                // the one-time lock at trigger time plus this cool-down
+                // re-lock keeps a thief out without fighting the owner.
+                if (repository.recoveryMode == RecoveryMode.STOLEN) {
+                    val now = SystemClock.uptimeMillis()
+                    val screenOn = getSystemService(PowerManager::class.java).isInteractive
+                    if (screenOn && now - lastRelockMs >= RELOCK_COOLDOWN_MS) {
+                        lastRelockMs = now
+                        runCatching(::lockScreenIfAuthorized)
+                    }
+                }
                 runCatching(::bringRecoveryToFront)
             }
             if (running) recoveryLaunchHandler.postDelayed(this, FRONT_GUARD_INTERVAL_MS)
@@ -413,6 +427,7 @@ class RecoveryService : Service() {
         private const val ACTION_START = "app.stolenguard.action.START_RECOVERY"
         private const val ACTION_STOP = "app.stolenguard.action.STOP_RECOVERY"
         private const val FRONT_GUARD_INTERVAL_MS = 2_000L
+        private const val RELOCK_COOLDOWN_MS = 8_000L
         fun startIntent(context: Context) = Intent(context, RecoveryService::class.java).setAction(ACTION_START)
         fun stopIntent(context: Context) = Intent(context, RecoveryService::class.java).setAction(ACTION_STOP)
     }

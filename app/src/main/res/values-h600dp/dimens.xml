@@ -1,0 +1,13 @@
+<resources>
+    <!-- Medium tier: height >= 600dp -->
+    <dimen name="screen_gutter">19dp</dimen>
+    <dimen name="screen_top">26dp</dimen>
+    <dimen name="card_padding">19dp</dimen>
+    <dimen name="hero_text">31sp</dimen>
+    <dimen name="onboarding_art_size">126dp</dimen>
+    <dimen name="onboarding_frame_size">172dp</dimen>
+    <dimen name="onboarding_hero_top_margin">24dp</dimen>
+    <dimen name="guard_ring_size">106dp</dimen>
+    <dimen name="recovery_title_text">31sp</dimen>
+    <dimen name="recovery_top_padding">24dp</dimen>
+</resources>

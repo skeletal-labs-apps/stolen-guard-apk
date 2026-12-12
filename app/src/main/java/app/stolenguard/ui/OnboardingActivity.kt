@@ -348,12 +348,15 @@ class OnboardingActivity : Activity() {
 
     private fun guidedPage(label: String, title: String, body: String): LinearLayout {
         val scroll = android.widget.ScrollView(this).apply { isFillViewport = true }
+        // Short phones (height < 720dp, e.g. smaller Tecno screens) get tighter
+        // spacing so titles and input boxes stay balanced above the keyboard.
+        val compact = resources.displayMetrics.heightPixels / resources.displayMetrics.density < 720f
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, (36 * resources.displayMetrics.density).toInt(), 0, 20)
+            setPadding(0, ((if (compact) 18 else 36) * resources.displayMetrics.density).toInt(), 0, 20)
         }
         fun line(textValue: String, size: Float, color: Int) = TextView(this).apply {
-            text = textValue; textSize = size; setTextColor(getColor(color)); setPadding(0, 0, 0, (18 * resources.displayMetrics.density).toInt())
+            text = textValue; textSize = size; setTextColor(getColor(color)); setPadding(0, 0, 0, ((if (compact) 12 else 18) * resources.displayMetrics.density).toInt())
             fontVariationSettings = when {
                 size >= 24f -> "'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
                 size <= 13f -> "'wght' 720"
@@ -361,7 +364,7 @@ class OnboardingActivity : Activity() {
             }
         }
         content.addView(line(label, 12f, R.color.gold))
-        content.addView(line(title, 28f, R.color.paper).apply { typeface = resources.getFont(R.font.fraunces) })
+        content.addView(line(title, if (compact) 24f else 28f, R.color.paper).apply { typeface = resources.getFont(R.font.fraunces) })
         content.addView(line(body, 16f, R.color.paper_muted))
         scroll.addView(content); pages.addView(scroll)
         return content
@@ -391,7 +394,8 @@ class OnboardingActivity : Activity() {
         hint = hintText; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
         setBackgroundResource(R.drawable.bg_input); setTextColor(getColor(R.color.paper)); setHintTextColor(getColor(R.color.paper_muted))
         val pad = (16 * resources.displayMetrics.density).toInt(); setPadding(pad, 0, pad, 0)
-        layoutParams = LinearLayout.LayoutParams(-1, (56 * resources.displayMetrics.density).toInt()).apply { bottomMargin = pad / 2 }
+        val fieldHeightDp = if (resources.displayMetrics.heightPixels / resources.displayMetrics.density < 720f) 50 else 56
+        layoutParams = LinearLayout.LayoutParams(-1, (fieldHeightDp * resources.displayMetrics.density).toInt()).apply { bottomMargin = pad / 2 }
     }
 
     private fun advance() {
@@ -448,13 +452,13 @@ class OnboardingActivity : Activity() {
                 val permissions = mutableListOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.CAMERA)
                 if (Build.VERSION.SDK_INT >= 33) permissions += Manifest.permission.POST_NOTIFICATIONS
                 val missing = permissions.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-                if (guided) startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
+                if (guided) openSafely(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri), "sms_permissions")
                 else { guided = true; requestPermissions(missing.toTypedArray(), 100) }
             }
-            1 -> startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(this, StolenGuardAdminReceiver::class.java)))
-            2 -> startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-            3 -> if (Build.VERSION.SDK_INT >= 34) startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, packageUri))
-            else -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri))
+            1 -> openSafely(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(this, StolenGuardAdminReceiver::class.java)), "device_admin")
+            2 -> openSafely(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), "dnd_access")
+            3 -> if (Build.VERSION.SDK_INT >= 34) openSafely(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, packageUri), "full_screen_access")
+            else -> openSafely(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri), "battery_exemption")
         }
         Toast.makeText(this, "Come back here after you allow it — you’ll see the tick appear.", Toast.LENGTH_LONG).show()
     }

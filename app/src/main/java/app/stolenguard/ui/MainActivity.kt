@@ -267,8 +267,8 @@ class MainActivity : Activity() {
                 AlertDialog.Builder(this)
                     .setTitle("Xiaomi: finding your phone offline")
                     .setMessage("Xiaomi phones like this one do not offer that power-button setting. Instead, look at Xiaomi Find Device, Google’s offline phone lock, and Find Hub offline finding. Stolen Guard can note that you checked, but it cannot read those protected settings.")
-                    .setPositiveButton("Open Xiaomi settings") { _, _ -> startActivity(xiaomi.xiaomiSettingsIntent) }
-                    .setNeutralButton("Open theft protection settings") { _, _ -> startActivity(xiaomi.androidSecurityIntent) }
+                    .setPositiveButton("Open Xiaomi settings") { _, _ -> openSafely(xiaomi.xiaomiSettingsIntent, "xiaomi_settings") }
+                    .setNeutralButton("Open theft protection settings") { _, _ -> openSafely(xiaomi.androidSecurityIntent, "theft_settings") }
                     .setNegativeButton("Close", null)
                     .show().also(::styleDialog)
                 return
@@ -280,7 +280,7 @@ class MainActivity : Activity() {
                     else "This phone gives Stolen Guard the normal permission to lock the screen, not full control of the phone. The extra power-button lock only works when a phone is set up specially for it: on a brand-new, just-reset phone, or set up by computer before any accounts are added.",
                 )
             if (capability != null) {
-                builder.setPositiveButton("Open settings") { _, _ -> startActivity(capability.settingsIntent) }
+                builder.setPositiveButton("Open settings") { _, _ -> openSafely(capability.settingsIntent, "manufacturer_power") }
                     .setNeutralButton("Yes, I checked it") { _, _ ->
                         repository.saveManufacturerPowerStatus(ManufacturerPowerStatus.VERIFIED_BY_OWNER)
                         refreshScreen()
@@ -1171,28 +1171,28 @@ class MainActivity : Activity() {
         val manager = getSystemService(DevicePolicyManager::class.java)
         val admin = ComponentName(this, StolenGuardAdminReceiver::class.java)
         if (manager.isAdminActive(admin)) return toast("Locking right away is ready")
-        startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+        openSafely(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
             putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Only used to lock the screen when a STOLEN text arrives.")
-        })
+        }, "device_admin")
     }
 
     private fun requestDoNotDisturbAccess() {
         if (getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted) toast("Sounding through silent mode is ready")
-        else startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        else openSafely(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), "dnd_access")
     }
 
     private fun requestFullScreenAccess() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
         val manager = getSystemService(NotificationManager::class.java)
         if (manager.canUseFullScreenIntent()) toast("Showing over the lock screen is ready")
-        else startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
+        else openSafely(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")), "full_screen_access")
     }
 
     private fun requestBatteryExemption() {
         val power = getSystemService(PowerManager::class.java)
         if (power.isIgnoringBatteryOptimizations(packageName)) toast("Working in the background is ready")
-        else startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+        else openSafely(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")), "battery_exemption")
     }
 
     private fun startRecoveryDrill(mode: RecoveryMode = RecoveryMode.STOLEN) {

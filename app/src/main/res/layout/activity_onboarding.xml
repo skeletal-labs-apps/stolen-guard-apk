@@ -80,8 +80,8 @@
                 android:paddingBottom="24dp">
 
                 <FrameLayout
-                    android:layout_width="196dp"
-                    android:layout_height="196dp"
+                    android:layout_width="@dimen/onboarding_frame_size"
+                    android:layout_height="@dimen/onboarding_frame_size"
                     android:layout_gravity="center_horizontal">
 
                     <ImageView
@@ -103,7 +103,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
+                    android:layout_marginTop="@dimen/onboarding_hero_top_margin"
                     android:accessibilityHeading="true"
                     android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
                     android:gravity="center"
@@ -212,7 +212,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
+                    android:layout_marginTop="@dimen/onboarding_hero_top_margin"
                     android:accessibilityHeading="true"
                     android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
                     android:gravity="center"
