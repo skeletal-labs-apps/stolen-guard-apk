@@ -636,7 +636,7 @@ class MainActivity : Activity() {
         val entry = Button(this).apply {
             text = "Settings  →"; isAllCaps = false
             setBackgroundResource(R.drawable.bg_secondary_button); setTextColor(getColor(R.color.paper))
-            setOnClickListener { pages.forEach { it.visibility = View.GONE }; findViewById<View>(R.id.about_page).visibility = View.GONE; settingsPage.visibility = View.VISIBLE; currentPage = PAGE_SETTINGS; settingsPage.animateSmoothReveal(260L) }
+            setOnClickListener { pages.forEach { it.visibility = View.GONE }; findViewById<View>(R.id.about_page)?.visibility = View.GONE; settingsPage.visibility = View.VISIBLE; currentPage = PAGE_SETTINGS; settingsPage.animateSmoothReveal(260L) }
         }
         more.addView(entry, 3)
         val disclosure = findViewById<RadioGroup>(R.id.contact_disclosure_group)
@@ -1242,12 +1242,16 @@ class MainActivity : Activity() {
     }
 
     private fun chooseMissingRingtone() {
-        startActivityForResult(Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
-            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-            repository.missingRingtoneUri?.let { putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(it)) }
-        }, REQUEST_RINGTONE)
+        // Some phone brands (HiOS included) have no ringtone picker activity —
+        // launching it raw crashes the app with ActivityNotFoundException.
+        runCatching {
+            startActivityForResult(Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                repository.missingRingtoneUri?.let { putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(it)) }
+            }, REQUEST_RINGTONE)
+        }.onFailure { toast("Your phone’s ringtone list is not available here") }
     }
 
     @Deprecated("Pick a ringtone from your phone’s list")
