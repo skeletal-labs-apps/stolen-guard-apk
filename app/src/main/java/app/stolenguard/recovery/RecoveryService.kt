@@ -74,6 +74,11 @@ class RecoveryService : Service() {
     private val frontGuard = object : Runnable {
         override fun run() {
             if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
+                // STOLEN: if the screen was escaped to another app, re-lock
+                // the device — this showWhenLocked recovery screen is what
+                // displays over the keyguard, and a credential lock means
+                // nobody reaches the launcher without the owner.
+                if (repository.recoveryMode == RecoveryMode.STOLEN) runCatching(::lockScreenIfAuthorized)
                 runCatching(::bringRecoveryToFront)
             }
             if (running) recoveryLaunchHandler.postDelayed(this, FRONT_GUARD_INTERVAL_MS)

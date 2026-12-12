@@ -130,22 +130,22 @@ class OnboardingActivity : Activity() {
         // 6-digit Owner PIN that stops it. Fewer pages, one decision at a time.
         recoveryCodePageIndex = pages.childCount
         stepIds += "recovery_code"
-        val codes = guidedPage("YOUR TWO CODES", "Choose your codes.", "One starts emergency mode. One stops it.")
-        codes.addView(subHeading("4-digit code · triggers emergency mode"))
-        codes.addView(hintText("Text this after STOLEN or MISSING to trigger emergency mode."))
-        trigger = codeField("4-digit Recovery Code")
-        confirmTrigger = codeField("Repeat Recovery Code")
+        val codes = guidedPage("YOUR TWO CODES", "Choose your codes.", "One starts the alarm. One stops it.")
+        codes.addView(subHeading("4-digit code · starts the alarm"))
+        codes.addView(hintText("Send this with STOLEN or MISSING to start the alarm."))
+        trigger = codeField("4-digit code that starts the alarm")
+        confirmTrigger = codeField("Repeat the 4-digit code")
         codes.addView(trigger); codes.addView(confirmTrigger)
-        codes.addView(subHeading("6-digit PIN · stops emergency mode"))
+        codes.addView(subHeading("6-digit PIN · stops the alarm"))
         codes.addView(hintText("Type this on the recovery screen to turn it all off. Only you know it."))
-        key = codeField("6-digit Owner PIN")
-        confirmKey = codeField("Repeat Owner PIN")
+        key = codeField("6-digit PIN that stops the alarm")
+        confirmKey = codeField("Repeat the 6-digit PIN")
         codes.addView(key); codes.addView(confirmKey)
 
         // Both commands on one page, with the caller's place in each story.
         storiesPageIndex = pages.childCount
         stepIds += "missing_story"
-        val stories = guidedPage("WHAT A FRIEND SENDS", "Two texts, two responses.", "Anyone can text these. No internet needed.")
+        val stories = guidedPage("WHAT A FRIEND SENDS", "Two different texts, two different helps.", "Anyone can text these. No internet needed.")
         missingExample = commandExample("MISSING 1234")
         stories.addView(missingExample)
         stories.addView(storyNote("Phone nearby? It rings and pulses the torch."))
@@ -174,8 +174,8 @@ class OnboardingActivity : Activity() {
         // recovery and the adaptive per-device checklist all live in the
         // Protection tab after setup — they no longer block first run.
         stepIds += "armed"
-        val done = guidedPage("YOU'RE ARMED", "Stolen Guard is watching quietly.", "Text MISSING or STOLEN plus your code, from any phone.")
-        done.addView(storyNote("Extras live in Protection whenever you’re ready. You’re armed now."))
+        val done = guidedPage("YOU'RE ARMED", "Stolen Guard is quietly ready.", "Text MISSING or STOLEN plus your code, from any phone.")
+        done.addView(storyNote("Extra safety steps are in Protection whenever you’re ready. You’re all set now."))
     }
 
     private fun subHeading(value: String) = TextView(this).apply {
@@ -200,17 +200,17 @@ class OnboardingActivity : Activity() {
             ?: DeviceCapabilityScanner.scan(this).also { repository.saveDeviceCapabilityProfile(it.toJson()) }
         val guidance = AdaptiveRecoveryGuidanceFactory.create(this, profile)
         val page = guidedPage(
-            "RECOMMENDED PROTECTIONS",
-            "Finish these protections.",
-            "Finish these to be fully protected.",
+            "RECOMMENDED SAFETY STEPS",
+            "Finish these safety steps.",
+            "Finish these to be fully safe.",
         )
         protectionsBody = page.getChildAt(2) as? TextView
         val kinds = listOf(
             "Android access" to "Receive your text",
-            "Lock screen instantly" to "Locks the phone",
-            "Sound through Do Not Disturb" to "Alarm sounds on silent",
-            "Full-screen alert" to "Shows over lock screen",
-            "Run in battery saver" to "Won’t be put to sleep",
+            "Lock the screen right away" to "Locks the phone",
+            "Loud even on silent" to "Rings loudly even if the phone is silent",
+            "Show over the lock screen" to "Appears even on the locked screen",
+            "Keep working in battery saver" to "Your phone won’t close it to save battery",
         )
         kinds.forEachIndexed { kind, (title, subtitle) ->
             if (kind == 3 && Build.VERSION.SDK_INT < 34) return@forEachIndexed
@@ -296,7 +296,7 @@ class OnboardingActivity : Activity() {
         val total = safeguardRows.size
         protectionsProgress?.apply { max = total; progress = readyCount }
         protectionsBody?.text = when {
-            total == 0 -> "Finish these to be fully protected."
+            total == 0 -> "Finish these to be fully safe."
             readyCount == total -> "All done — fully protected."
             else -> "$readyCount of $total ready. Finish the rest to be fully protected."
         }
@@ -405,9 +405,9 @@ class OnboardingActivity : Activity() {
                 val code = trigger.text.toString()
                 val ownerPin = key.text.toString()
                 if (!code.matches(Regex("[0-9]{4}"))) { trigger.error = "Enter exactly four digits"; return }
-                if (code != confirmTrigger.text.toString()) { confirmTrigger.error = "Recovery codes do not match"; return }
+                if (code != confirmTrigger.text.toString()) { confirmTrigger.error = "Your two codes don’t match — type them again"; return }
                 if (!ownerPin.matches(Regex("[0-9]{6}"))) { key.error = "Enter exactly six digits"; return }
-                if (ownerPin != confirmKey.text.toString()) { confirmKey.error = "Owner PINs do not match"; return }
+                if (ownerPin != confirmKey.text.toString()) { confirmKey.error = "Your two PINs don’t match — type them again"; return }
                 savedCode = code
                 missingExample.text = "MISSING $code"
                 stolenExample.text = "STOLEN $code"
@@ -432,11 +432,11 @@ class OnboardingActivity : Activity() {
             return
         }
         val directions = when (kind) {
-            0 -> "Android will ask for SMS, camera and notification access. Tap Allow for each one. If you see App info, open Permissions and allow them there."
-            1 -> "On the next screen, tap Activate. This lets Stolen Guard lock your phone when a stolen-phone command arrives."
-            2 -> "Find Stolen Guard in the list and allow Do Not Disturb access. Then return to this app."
-            3 -> "Turn on permission for full-screen alerts, then return to Stolen Guard."
-            else -> "Choose Allow to let Stolen Guard work in the background, then return to this app."
+            0 -> "Your phone will ask for permission to receive texts, use the torch, and show alerts. Tap Allow for each one. If you land on App info, tap Permissions and allow them there."
+            1 -> "On the next screen, tap Activate. This lets Stolen Guard lock your phone right away when a STOLEN text arrives."
+            2 -> "Find Stolen Guard in the list and allow it to ring even on silent. Then come back to this app."
+            3 -> "Turn on the permission that lets Stolen Guard show over the lock screen, then come back to this app."
+            else -> "Tap Allow so Stolen Guard can keep working in the background, then come back to this app."
         }
         showAppDialog("One quick step", directions, "I’m ready", { doOpenSafeguard(kind) }, "Not yet")
     }
@@ -456,7 +456,7 @@ class OnboardingActivity : Activity() {
             3 -> if (Build.VERSION.SDK_INT >= 34) startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, packageUri))
             else -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri))
         }
-        Toast.makeText(this, "Return here after allowing access — statuses update automatically.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Come back here after you allow it — you’ll see the tick appear.", Toast.LENGTH_LONG).show()
     }
 
     private fun startOnboardingDrill(mode: RecoveryMode) {
@@ -466,20 +466,20 @@ class OnboardingActivity : Activity() {
             text = "Starting in 5…"
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle(if (mode == RecoveryMode.MISSING) "Missing practice" else "Optional Stolen practice")
+            .setTitle(if (mode == RecoveryMode.MISSING) "Practice test: phone nearby" else "Optional practice test: phone stolen")
             .setView(message)
             .setNegativeButton("Cancel", null)
             .create()
         val timer = object : CountDownTimer(5_000, 1_000) {
             override fun onTick(remaining: Long) {
-                message.text = "Starting in ${(remaining + 999) / 1_000}…\nRemember your six-digit Owner PIN."
+                message.text = "Starting in ${(remaining + 999) / 1_000}…\nRemember your 6-digit PIN."
             }
             override fun onFinish() {
                 if (!dialog.isShowing) return
                 dialog.dismiss()
                 getPreferences(MODE_PRIVATE).edit().putString(REHEARSAL_STATE, if (mode == RecoveryMode.MISSING) "missing_running" else "stolen_running").apply()
                 ProtectionRepository(this@OnboardingActivity).setRecoveryActive(true, mode, drill = true)
-                RecoveryEventStore(this@OnboardingActivity).record(RecoveryEvent(EventClass.DRILL, "${mode.name} drill started", "Started during first setup"))
+                RecoveryEventStore(this@OnboardingActivity).record(RecoveryEvent(EventClass.DRILL, "Practice test started", "Started during first setup"))
                 startForegroundService(RecoveryService.startIntent(this@OnboardingActivity))
             }
         }

@@ -120,7 +120,7 @@
                     android:gravity="center"
                     android:lineSpacingMultiplier="1.15"
                     android:maxWidth="340dp"
-                    android:text="Quiet until needed. One private text wakes it." />
+                    android:text="Silent until you need it. One text message wakes it up." />
             </LinearLayout>
         </ScrollView>
 
@@ -217,7 +217,7 @@
                     android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
                     android:gravity="center"
                     android:lineSpacingMultiplier="1.05"
-                    android:text="One text starts recovery."
+                    android:text="One text message starts the alarm."
                     android:textColor="@color/paper"
                     android:textSize="@dimen/hero_text" />
 
@@ -308,7 +308,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="A Recovery Code to start it, an Owner PIN to stop it." />
+                                android:text="A code that starts the alarm, a PIN that stops it." />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -338,14 +338,14 @@
                                 style="@style/Text.SectionTitle"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Add optional protections" />
+                                android:text="Add extra safety steps (optional)" />
 
                             <TextView
                                 style="@style/Text.Body"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Optional extras. Finish anytime." />
+                                android:text="Optional. You can finish these later." />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -375,7 +375,7 @@
                                 style="@style/Text.SectionTitle"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Run a practice drill" />
+                                android:text="Run a Practice test" />
 
                             <TextView
                                 style="@style/Text.Body"
@@ -410,7 +410,7 @@
                     android:accessibilityHeading="true"
                     android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
                     android:lineSpacingMultiplier="1.05"
-                    android:text="Help us make it more reliable?"
+                    android:text="Help us fix problems?"
                     android:textColor="@color/paper"
                     android:textSize="28sp" />
 
@@ -420,7 +420,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:lineSpacingMultiplier="1.15"
-                    android:text="Optional. Recovery and updates work the same either way." />
+                    android:text="Optional — the alarm works exactly the same without it." />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -444,7 +444,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:lineSpacingExtra="4dp"
-                        android:text="Crash reports and app errors\nDevice model and Android version\nBasic usage and approximate country"
+                        android:text="When the app crashes or breaks\nDevice model and Android version\nBasic usage and approximate country"
                         android:textColor="@color/paper" />
 
                     <View
@@ -475,7 +475,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="Used only to fix crashes and reliability problems."
+                        android:text="Only used to fix crashes and make the alarm more reliable."
                         android:textSize="12.5sp" />
                 </LinearLayout>
 
@@ -492,7 +492,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="52dp"
-                        android:text="Share diagnostics"
+                        android:text="Send helpful reports"
                         android:textColor="@color/paper"
                         android:textSize="15.5sp" />
                 </LinearLayout>

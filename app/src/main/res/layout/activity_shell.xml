@@ -63,7 +63,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Your recovery commands are ready." />
+                    android:text="Anyone can text your phone to make it ring." />
 
                 <!-- Readiness: ring, summary, single next action -->
                 <LinearLayout
@@ -80,7 +80,7 @@
                         style="@style/Text.Eyebrow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="SECURITY POSTURE" />
+                        android:text="HOW SAFE IS YOUR PHONE?" />
 
                     <app.stolenguard.ui.GuardRingView
                         android:id="@+id/guard_ring"
@@ -97,7 +97,7 @@
                         android:layout_marginTop="8dp"
                         android:accessibilityLiveRegion="polite"
                         android:gravity="center"
-                        android:text="Checking safeguards" />
+                        android:text="Checking safety steps" />
 
                     <!-- Primary action sits above the detail list: act first, inspect second -->
                     <LinearLayout
@@ -122,7 +122,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="Finish one safeguard" />
+                            android:text="Finish one safety step" />
 
                         <Button
                             android:id="@+id/open_protection_button"
@@ -150,14 +150,14 @@
                         style="@style/Text.Eyebrow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="REMOTE SMS COMMANDS" />
+                        android:text="RING IT BY TEXT MESSAGE" />
 
                     <TextView
                         style="@style/Text.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="From any phone, text one word followed by your Recovery Code." />
+                        android:text="From any phone, send a text: the word, then your secret 4-digit code." />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -262,7 +262,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="14dp"
-                    android:text="Practice drill"
+                    android:text="Practice test"
                     android:textAllCaps="false" />
 
                 <Button
@@ -304,7 +304,7 @@
                     android:layout_marginTop="10dp"
                     android:accessibilityHeading="true"
                     android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
-                    android:text="Your recovery shield."
+                    android:text="Keep your phone safe."
                     android:textColor="@color/paper"
                     android:textSize="@dimen/hero_text" />
 
@@ -342,7 +342,7 @@
                         android:background="?android:attr/selectableItemBackground"
                         android:gravity="center_vertical"
                         android:minHeight="48dp"
-                        android:text="Ring it. Then only you unlock it.  ⌄" />
+                        android:text="Ring it. Then only you stop it.  ⌄" />
 
                     <TextView
                         style="@style/Text.Body"
@@ -517,7 +517,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="MISSING RINGTONE" />
+                        android:text="SOFT RINGTONE · PHONE NEARBY" />
 
                     <TextView
                         android:id="@+id/ringtone_name"
@@ -541,14 +541,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
-                        android:text="STOLEN SOUND" />
+                        android:text="LOUD ALARM · PHONE STOLEN" />
 
                     <TextView
                         style="@style/Text.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Siren on the built-in speaker, with a repeated spoken lost-phone message." />
+                        android:text="A loud siren, and a voice keeps saying this phone is lost." />
 
                     <RadioGroup
                         android:id="@+id/stolen_sound_group"
@@ -566,7 +566,7 @@
                             android:button="@null"
                             android:gravity="center_vertical|start"
                             android:paddingHorizontal="16dp"
-                            android:text="Aggressive alarm sound"
+                            android:text="Very loud alarm"
                             android:textColor="@color/paper"
                             android:textSize="14.5sp" />
 
@@ -579,7 +579,7 @@
                             android:button="@null"
                             android:gravity="center_vertical|start"
                             android:paddingHorizontal="16dp"
-                            android:text="Repeated spoken finder message"
+                            android:text="Spoken message, again and again"
                             android:textColor="@color/paper"
                             android:textSize="14.5sp" />
                     </RadioGroup>
@@ -600,7 +600,7 @@
                         style="@style/Text.Eyebrow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="STEP 2 · RECOVERY CONTACTS" />
+                        android:text="STEP 2 · PEOPLE TO CALL" />
 
                     <TextView
                         android:id="@+id/contacts_section_header"
@@ -619,7 +619,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="A finder only sees these on the active recovery screen." />
+                        android:text="Someone who finds your phone only sees these while the alarm is ringing." />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -823,7 +823,7 @@
                             android:gravity="center_vertical|start"
                             android:paddingHorizontal="16dp"
                             android:paddingVertical="10dp"
-                            android:text="Hidden until the finder taps Contact owner"
+                            android:text="Hidden until they tap the contact button"
                             android:textColor="@color/paper"
                             android:textSize="14sp" />
                     </RadioGroup>
@@ -847,7 +847,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
-                        android:text="Guardians (up to 5)"
+                        android:text="People you trust (up to 5)"
                         android:textColor="@color/paper"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -857,7 +857,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="People you trust to text the command for you. They use the same Recovery Code." />
+                        android:text="People you trust who can send the text for you. They use your same 4-digit code." />
 
                     <LinearLayout
                         android:id="@+id/guardians_container"
@@ -873,7 +873,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:layout_marginTop="10dp"
-                        android:text="+  Add Guardian"
+                        android:text="+  Add a person you trust"
                         android:textAllCaps="false" />
                 </LinearLayout>
 
@@ -892,7 +892,7 @@
                         style="@style/Text.Eyebrow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="STEP 3 · ANDROID SAFEGUARDS" />
+                        android:text="STEP 3 · PHONE SETTINGS" />
 
                     <TextView
                         android:id="@+id/safeguards_section_header"
@@ -904,14 +904,14 @@
                         android:background="?android:attr/selectableItemBackground"
                         android:gravity="center_vertical"
                         android:minHeight="48dp"
-                        android:text="Finish device access  ⌄" />
+                        android:text="Finish these phone settings  ⌄" />
 
                     <TextView
                         style="@style/Text.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Tap any item marked Set up. Android opens the right setting, then bring you back here." />
+                        android:text="Tap any row that says Set up. Your phone opens the right setting, then brings you back here." />
 
                     <Button
                         android:id="@+id/permissions_button"
@@ -920,7 +920,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
                         android:minHeight="56dp"
-                        android:text="Set up · SMS, torch and notifications  →"
+                        android:text="Set up · texts, torch and alerts  →"
                         android:textAllCaps="false" />
 
                     <LinearLayout
@@ -961,7 +961,7 @@
                             android:gravity="center_vertical|start"
                             android:paddingHorizontal="12dp"
                             android:stateListAnimator="@null"
-                            android:text="Do Not Disturb override"
+                            android:text="Sound even on silent"
                             android:textAllCaps="false"
                             android:textColor="@color/paper"
                             android:textSize="15sp" />
@@ -981,7 +981,7 @@
                             android:gravity="center_vertical|start"
                             android:paddingHorizontal="12dp"
                             android:stateListAnimator="@null"
-                            android:text="Full-screen alert"
+                            android:text="Show over the lock screen"
                             android:textAllCaps="false"
                             android:textColor="@color/paper"
                             android:textSize="15sp" />
@@ -1001,7 +1001,7 @@
                             android:gravity="center_vertical|start"
                             android:paddingHorizontal="12dp"
                             android:stateListAnimator="@null"
-                            android:text="Background reliability"
+                            android:text="Keep working to save battery"
                             android:textAllCaps="false"
                             android:textColor="@color/paper"
                             android:textSize="15sp" />
@@ -1022,7 +1022,7 @@
                             android:paddingHorizontal="12dp"
                             android:paddingVertical="8dp"
                             android:stateListAnimator="@null"
-                            android:text="Fortified shutdown resistance  ·  Check setup  →"
+                            android:text="Extra power-button lock  ·  Check setup  →"
                             android:textAllCaps="false"
                             android:textColor="@color/paper"
                             android:textSize="15sp" />
@@ -1071,7 +1071,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Security events stay on this device." />
+                    android:text="This history stays on your phone." />
 
                 <RadioGroup
                     android:id="@+id/activity_filter_group"
@@ -1114,7 +1114,7 @@
                         android:background="@drawable/bg_segmented_tab"
                         android:button="@null"
                         android:gravity="center"
-                        android:text="Drills"
+                        android:text="Practice tests"
                         android:textColor="@color/paper"
                         android:textSize="13sp" />
 
@@ -1175,7 +1175,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:gravity="center"
-                        android:text="No recovery event has been recorded. Run a practice drill to see how events appear here." />
+                        android:text="Nothing has happened yet. Run a practice test to see how it looks here." />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
@@ -1265,7 +1265,7 @@
                         android:gravity="center_vertical|start"
                         android:paddingHorizontal="12dp"
                         android:stateListAnimator="@null"
-                        android:text="Guard health"
+                        android:text="Phone safety checks"
                         android:textAllCaps="false"
                         android:textColor="@color/paper"
                         android:textSize="15sp" />
@@ -1315,7 +1315,7 @@
                         android:gravity="center_vertical|start"
                         android:paddingHorizontal="12dp"
                         android:stateListAnimator="@null"
-                        android:text="Update centre"
+                        android:text="Check for a new version"
                         android:textAllCaps="false"
                         android:textColor="@color/paper"
                         android:textSize="15sp" />
@@ -1352,7 +1352,7 @@
                         android:layout_marginTop="6dp"
                         android:minHeight="48dp"
                         android:paddingHorizontal="12dp"
-                        android:text="Share diagnostics"
+                        android:text="Send help reports"
                         android:textColor="@color/paper"
                         android:textSize="15sp" />
 
@@ -1362,7 +1362,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:paddingHorizontal="12dp"
-                        android:text="Sends device model, app errors, basic usage and approximate country. Never messages, codes, contacts, GPS location or files."
+                        android:text="Sends your phone model, when the app breaks, a little about how you use it, and roughly which country. Never your messages, codes, contacts, or where you are."
                         android:textSize="12.5sp" />
 
                     <Button
@@ -1406,7 +1406,7 @@
                         android:gravity="center_vertical|start"
                         android:paddingHorizontal="12dp"
                         android:stateListAnimator="@null"
-                        android:text="What Android allows"
+                        android:text="What your phone allows"
                         android:textAllCaps="false"
                         android:textColor="@color/paper"
                         android:textSize="15sp" />
@@ -1497,7 +1497,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="Protection stays on after the app closes."
+                        android:text="Your phone stays protected even after you close the app."
                         android:textSize="12.5sp" />
                 </LinearLayout>
 
@@ -1556,7 +1556,7 @@
                     android:accessibilityHeading="true"
                     android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
                     android:lineSpacingMultiplier="1.05"
-                    android:text="Recovery should begin before panic takes over."
+                    android:text="Help should start in the first few minutes."
                     android:textColor="@color/paper"
                     android:textSize="@dimen/hero_text" />
 
@@ -1566,7 +1566,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:lineSpacingMultiplier="1.15"
-                    android:text="Stolen Guard is built by Skeletal Labs Limited to help you get a lost or stolen Android phone back, especially in the first few minutes, when there may be no internet and you need a response that works offline." />
+                    android:text="Stolen Guard is made by Skeletal Labs Limited to help you get a lost or stolen Android phone back — especially in the first few minutes, when there may be no internet. It works by text message, with no internet needed." />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1581,7 +1581,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:accessibilityHeading="true"
-                        android:text="Designed around real recovery" />
+                        android:text="Made to work when it matters most" />
 
                     <TextView
                         style="@style/Text.Body"
@@ -1589,7 +1589,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:lineSpacingMultiplier="1.15"
-                        android:text="An SMS command starts either a calm nearby search or a full stolen-phone response. Finder contact details stay visible, and only your private Owner PIN can stop an active response." />
+                        android:text="One text message can start soft ringing to find a nearby phone, or a loud alarm if the phone was stolen. The phone shows who to call, and only your private 6-digit PIN can stop it." />
 
                     <TextView
                         style="@style/Text.Body"
@@ -1597,7 +1597,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:lineSpacingMultiplier="1.15"
-                        android:text="Recovery runs on the device. Your codes are salted and hashed locally, and nothing depends on an account or a data connection. Android and some manufacturers can still limit individual features, so we tell you exactly where those limits are." />
+                        android:text="Everything stays on this phone. Your codes are saved in a scrambled form nobody can read, and you do not need an account or internet. Sometimes Android or the phone maker limits a feature — when that happens, we tell you plainly." />
                 </LinearLayout>
 
                 <TextView
@@ -1614,7 +1614,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:lineSpacingMultiplier="1.15"
-                    android:text="Privacy, clear consent, accessible controls and careful testing across the Android phones people actually use. Diagnostics are optional and never include SMS contents, security codes, saved contacts or location." />
+                    android:text="Being honest about privacy, asking before we do anything, letting you control everything, and testing carefully on real phones people actually use. Help reports are optional, and they never include your text messages, secret codes, contacts, or where you are." />
 
                 <TextView
                     android:id="@+id/version_text"

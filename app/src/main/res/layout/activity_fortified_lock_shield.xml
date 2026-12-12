@@ -30,7 +30,7 @@
         android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
         android:gravity="center"
         android:lineSpacingMultiplier="1.05"
-        android:text="Protected while locked."
+        android:text="This phone is locked and protected."
         android:textColor="@color/paper"
         android:textSize="32sp" />
 

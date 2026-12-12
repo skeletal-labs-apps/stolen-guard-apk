@@ -87,7 +87,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:text="Recovery readiness" />
+                android:text="How safe is your phone?" />
 
             <TextView
                 android:id="@+id/readiness_summary"
@@ -96,7 +96,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:accessibilityLiveRegion="polite"
-                android:text="Checking safeguards…" />
+                android:text="Checking safety steps…" />
 
             <TextView
                 android:id="@+id/readiness_list"
@@ -125,7 +125,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:text="Recovery command" />
+                android:text="Text commands" />
 
             <TextView
                 style="@style/Text.Body"
@@ -139,7 +139,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_input"
-                android:contentDescription="STOLEN, then your four-digit Recovery Code"
+                android:contentDescription="STOLEN, then your 4-digit secret code"
                 android:fontFamily="@font/jetbrains_mono"
                 android:gravity="center"
                 android:letterSpacing="0.08"
@@ -170,7 +170,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="4 digits. This is what you text to start recovery."
+                    android:text="4 digits. Text this to start the alarm."
                     android:textSize="12.5sp" />
 
                 <EditText
@@ -232,7 +232,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="18dp"
-                    android:text="Save and arm protection"
+                    android:text="Save my codes"
                     android:textAllCaps="false" />
             </LinearLayout>
 
@@ -260,7 +260,7 @@
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/gold"
                     android:minHeight="48dp"
-                    android:text="Protection armed"
+                    android:text="You are protected"
                     android:textColor="@color/paper"
                     android:textSize="16sp" />
             </LinearLayout>
@@ -280,14 +280,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:text="Android access" />
+                android:text="Phone settings" />
 
             <TextView
                 style="@style/Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Each one opens an Android setting. Stolen Guard only uses them during recovery." />
+                android:text="Each one opens a phone setting. Stolen Guard only uses them when the alarm is ringing." />
 
             <Button
                 android:id="@+id/device_admin_button"
@@ -298,7 +298,7 @@
                 android:gravity="center_vertical|start"
                 android:minHeight="52dp"
                 android:paddingHorizontal="16dp"
-                android:text="Lock the screen instantly"
+                android:text="Lock the screen right away"
                 android:textAllCaps="false" />
 
             <Button
@@ -310,7 +310,7 @@
                 android:gravity="center_vertical|start"
                 android:minHeight="52dp"
                 android:paddingHorizontal="16dp"
-                android:text="Sound through Do Not Disturb"
+                android:text="Ring even on silent"
                 android:textAllCaps="false" />
 
             <Button
@@ -322,7 +322,7 @@
                 android:gravity="center_vertical|start"
                 android:minHeight="52dp"
                 android:paddingHorizontal="16dp"
-                android:text="Show full-screen alerts"
+                android:text="Show over the lock screen"
                 android:textAllCaps="false" />
 
             <Button
@@ -334,7 +334,7 @@
                 android:gravity="center_vertical|start"
                 android:minHeight="52dp"
                 android:paddingHorizontal="16dp"
-                android:text="Stay reliable on battery saver"
+                android:text="Keep working in battery saver"
                 android:textAllCaps="false" />
         </LinearLayout>
 
@@ -352,7 +352,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:text="Run a recovery drill" />
+                android:text="Try a practice test" />
 
             <TextView
                 style="@style/Text.Body"
@@ -368,7 +368,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_brass_notice"
                 android:padding="12dp"
-                android:text="It will be loud. The siren plays at full volume, the torch flashes and the screen locks. Have your Owner PIN ready to stop it." />
+                android:text="It will be loud. The siren plays at full volume, the torch flashes and the screen locks. Have your 6-digit PIN ready to stop it." />
 
             <Button
                 android:id="@+id/test_alarm_button"
@@ -376,7 +376,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:layout_marginTop="14dp"
-                android:text="Start drill"
+                android:text="Start the test"
                 android:textAllCaps="false" />
         </LinearLayout>
     </LinearLayout>

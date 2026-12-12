@@ -197,7 +197,7 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) permissions += Manifest.permission.POST_NOTIFICATIONS
             val missing = permissions.filterNot(::granted)
             if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), REQUEST_PERMISSIONS)
-            else toast("SMS, torch and notifications are ready")
+            else toast("Texts, torch and alerts are ready")
         }
         findViewById<Button>(R.id.dnd_button).setOnClickListener { requestDoNotDisturbAccess() }
         findViewById<Button>(R.id.full_screen_button).apply {
@@ -252,8 +252,8 @@ class MainActivity : Activity() {
 
     private fun showAndroidLimits() {
         AlertDialog.Builder(this)
-            .setTitle("What Android allows")
-            .setMessage("Stolen Guard can react to an authorised SMS while the phone is powered on and Android permits background work. Android does not allow ordinary apps to switch mobile data on, prevent power-off, or guarantee recovery after a factory reset. Wi-Fi control also varies by Android version and manufacturer.")
+            .setTitle("What your phone allows")
+            .setMessage("Stolen Guard can hear a text message while the phone is on, even in the background. Your phone does not let normal apps turn mobile data on by themselves, stop the phone from turning off, or bring back a phone that was reset to factory settings. Wi-Fi controls also change between phone brands.")
             .setPositiveButton("Understood", null)
             .show().also(::styleDialog)
     }
@@ -265,23 +265,23 @@ class MainActivity : Activity() {
             val xiaomi = XiaomiRecoveryCapability.detect(this)
             if (xiaomi != null) {
                 AlertDialog.Builder(this)
-                    .setTitle("Xiaomi offline recovery")
-                    .setMessage("Xiaomi does not provide standard password-before-power-off control on this device. Review Xiaomi Find Device, Google Offline Device Lock, and Find Hub offline finding instead. Stolen Guard records your review but cannot read these protected switches.")
+                    .setTitle("Xiaomi: finding your phone offline")
+                    .setMessage("Xiaomi phones like this one do not offer that power-button setting. Instead, look at Xiaomi Find Device, Google’s offline phone lock, and Find Hub offline finding. Stolen Guard can note that you checked, but it cannot read those protected settings.")
                     .setPositiveButton("Open Xiaomi settings") { _, _ -> startActivity(xiaomi.xiaomiSettingsIntent) }
-                    .setNeutralButton("Open theft protection") { _, _ -> startActivity(xiaomi.androidSecurityIntent) }
+                    .setNeutralButton("Open theft protection settings") { _, _ -> startActivity(xiaomi.androidSecurityIntent) }
                     .setNegativeButton("Close", null)
                     .show().also(::styleDialog)
                 return
             }
             val builder = AlertDialog.Builder(this)
-                .setTitle(if (capability != null) "${capability.manufacturer} power-off protection" else "Fortified setup required")
+                .setTitle(if (capability != null) "${capability.manufacturer} power-button protection" else "Extra lock needs special setup")
                 .setMessage(
-                    if (capability != null) "${capability.directions}\n\nStolen Guard cannot read this protected value. After testing, return here and record the result."
-                    else "This installation has standard Device Admin access, not Android Device Owner authority. Fortified Lock Shield requires provisioning Stolen Guard as Device Owner on a freshly reset device, or by ADB during controlled setup before accounts are added.",
+                    if (capability != null) "${capability.directions}\n\nStolen Guard can’t read this protected setting. After you check it, come back and tell us what you found."
+                    else "This phone gives Stolen Guard the normal permission to lock the screen, not full control of the phone. The extra power-button lock only works when a phone is set up specially for it: on a brand-new, just-reset phone, or set up by computer before any accounts are added.",
                 )
             if (capability != null) {
                 builder.setPositiveButton("Open settings") { _, _ -> startActivity(capability.settingsIntent) }
-                    .setNeutralButton("I verified it") { _, _ ->
+                    .setNeutralButton("Yes, I checked it") { _, _ ->
                         repository.saveManufacturerPowerStatus(ManufacturerPowerStatus.VERIFIED_BY_OWNER)
                         refreshScreen()
                     }
@@ -297,16 +297,16 @@ class MainActivity : Activity() {
         }
         val active = repository.fortifiedLockShieldEnabled
         AlertDialog.Builder(this)
-            .setTitle(if (active) "Fortified Lock Shield is active" else "Enable Fortified Lock Shield?")
-            .setMessage("When enabled, Stolen Guard monitors device locking and restricts the normal power menu before any recovery SMS arrives. Android authentication releases the shield. This is experimental and a manufacturer's hardwired forced restart cannot be disabled.")
-            .setPositiveButton(if (active) "Keep enabled" else "Enable shield") { _, _ ->
+            .setTitle(if (active) "Extra power-button lock is on" else "Turn on the extra power-button lock?")
+            .setMessage("When this is on, Stolen Guard watches your phone locking and makes the normal power-off menu harder to use — even before a STOLEN text arrives. Unlocking your phone normally turns it off. This is still experimental, and holding the power button for a long time (a forced restart by the phone maker) can’t be stopped.")
+            .setPositiveButton(if (active) "Keep it on" else "Turn it on") { _, _ ->
                 if (!active) {
                     repository.saveFortifiedLockShield(true)
                     startForegroundService(Intent(this, FortifiedLockShieldService::class.java))
                     refreshScreen()
                 }
             }
-            .setNegativeButton(if (active) "Disable shield" else "Not now") { _, _ ->
+            .setNegativeButton(if (active) "Turn it off" else "Not now") { _, _ ->
                 if (active) {
                     repository.saveFortifiedLockShield(false)
                     stopService(Intent(this, FortifiedLockShieldService::class.java))
@@ -476,8 +476,8 @@ class MainActivity : Activity() {
 
     private fun showPracticeChooser() {
         AlertDialog.Builder(this)
-            .setTitle("Choose a practice run")
-            .setItems(arrayOf("MISSING · calm nearby search", "STOLEN · full response")) { _, which ->
+            .setTitle("Choose a practice test")
+            .setItems(arrayOf("Phone nearby · soft ringing", "Phone stolen · loud alarm")) { _, which ->
                 startRecoveryDrill(if (which == 0) RecoveryMode.MISSING else RecoveryMode.STOLEN)
             }
             .setNegativeButton("Cancel", null)
@@ -517,7 +517,7 @@ class MainActivity : Activity() {
     }
 
     private fun showGuardianEditor(index: Int? = null, existing: Guardian? = null) {
-        if (index == null && repository.guardians.size >= 5) return toast("You can keep up to five Guardians")
+        if (index == null && repository.guardians.size >= 5) return toast("You can add up to five people you trust")
         val name = guardianField("Name", existing?.name)
         val phone = guardianField("Phone number", existing?.phone, android.text.InputType.TYPE_CLASS_PHONE)
         val relationship = guardianField("Relationship", existing?.relationship)
@@ -528,7 +528,7 @@ class MainActivity : Activity() {
             addView(name); addView(phone); addView(relationship)
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle(if (existing == null) "Add Guardian" else "Edit Guardian")
+            .setTitle(if (existing == null) "Add a person you trust" else "Edit person")
             .setView(form)
             .setPositiveButton("Save", null)
             .setNegativeButton("Cancel", null)
@@ -585,7 +585,7 @@ class MainActivity : Activity() {
         val headers = listOf(
             findViewById<TextView>(R.id.codes_section_header) to "Codes and alarm settings  →",
             findViewById<TextView>(R.id.contacts_section_header) to "Recovery contacts and Guardians  →",
-            findViewById<TextView>(R.id.safeguards_section_header) to "Android safeguards  →",
+            findViewById<TextView>(R.id.safeguards_section_header) to "Phone safety steps  →",
         )
         headers.forEachIndexed { index, (header, label) ->
             header.text = label
@@ -619,12 +619,12 @@ class MainActivity : Activity() {
             text = value; textSize = 12f; setTextColor(getColor(R.color.gold)); letterSpacing = 0.08f
             setPadding(0, 24, 0, 8)
         }
-        column.addView(heading("ALARM & RECOVERY SOUND"))
+        column.addView(heading("ALARM SOUND"))
         settingsRingtoneName = TextView(this).apply {
             textSize = 17f; setTextColor(getColor(R.color.paper)); setPadding(0, 6, 0, 8)
         }.also(column::addView)
         column.addView(TextView(this).apply {
-            text = "The chosen ringtone is used for MISSING. STOLEN keeps the built-in siren and spoken finder message."
+            text = "The ringtone you pick is used when a phone is nearby-lost (MISSING). When the phone is stolen (STOLEN), the loud siren and spoken message play instead."
             textSize = 14f; setTextColor(getColor(R.color.paper_muted)); setPadding(0, 0, 0, 12)
         })
         column.addView(Button(this).apply {
@@ -632,9 +632,9 @@ class MainActivity : Activity() {
             setBackgroundResource(R.drawable.bg_secondary_button); setTextColor(getColor(R.color.paper))
             setOnClickListener { chooseMissingRingtone() }
         })
-        column.addView(heading("POWER BUTTON LIMIT"))
+        column.addView(heading("ABOUT THE POWER BUTTON"))
         column.addView(TextView(this).apply {
-            text = "Android reserves shutdown controls for the operating system and device maker. Stolen Guard can lock the screen and keep recovery visible, but a normal app cannot truthfully guarantee that power-off is blocked."
+            text = "Android gives control of the power button to the phone maker. Stolen Guard can lock the screen and keep the alarm screen showing, but a normal app can’t honestly promise to stop the phone from turning off."
             textSize = 14f; setTextColor(getColor(R.color.paper_muted)); setPadding(0, 6, 0, 18)
         })
         scroll.addView(column); container.addView(scroll)
@@ -768,8 +768,8 @@ class MainActivity : Activity() {
         val values = contactInputs.map { it.text.toString().trim() }
         val numbers = listOf(values[2], values[4])
         when {
-            values.any(String::isEmpty) -> toast("Add your name and both alternative contacts")
-            numbers.any { !it.matches(Regex("[+0-9() -]{5,24}")) } -> toast("Check each phone number format")
+            values.any(String::isEmpty) -> toast("Type your name and both people’s phone numbers")
+            numbers.any { !it.matches(Regex("[+0-9() -]{5,24}")) } -> toast("Check each phone number looks right")
             else -> {
                 repository.saveRecoveryContacts(RecoveryContacts(values[0], "", values[1], values[2], values[3], values[4]))
                 toast("Recovery contacts saved")
@@ -832,7 +832,7 @@ class MainActivity : Activity() {
             }
         }
         val note = TextView(this).apply {
-            text = "This submission is sent to Skeletal Labs through Firebase. Do not include your security codes, SMS contents or sensitive contact details."
+            text = "This message goes to Skeletal Labs through Firebase. Please don’t include your secret codes, text messages, or anyone’s private phone numbers."
             setTextColor(getColor(R.color.paper_muted))
             textSize = 13f
             setPadding(4, 8, 4, 12)
@@ -909,8 +909,8 @@ class MainActivity : Activity() {
                 control.isChecked = false
                 refreshingStatisticsSwitch = false
                 AlertDialog.Builder(this)
-                    .setTitle("Share diagnostics and usage statistics?")
-                    .setMessage("Stolen Guard will report app opens, app version, general device model and crash diagnostics when internet is available. It never uploads SMS content, security codes, contacts or location. You can turn this off at any time.")
+                    .setTitle("Send small help reports?")
+                    .setMessage("If you say yes, Stolen Guard sends things like when the app is opened, which phone you have, and reports when it crashes — only when the internet is on. It never sends your text messages, secret codes, contacts, or where you are. You can turn this off anytime.")
                     .setPositiveButton("Allow") { _, _ -> setAnonymousStatistics(control, true) }
                     .setNegativeButton("Not now", null)
                     .show().also(::styleDialog)
@@ -924,7 +924,7 @@ class MainActivity : Activity() {
         refreshingStatisticsSwitch = true
         control.isChecked = enabled
         refreshingStatisticsSwitch = false
-        toast(if (enabled) "Diagnostics and statistics enabled" else "Diagnostics and statistics disabled")
+        toast(if (enabled) "Help reports are now on" else "Help reports are now off")
     }
 
     private fun showUpdateCentre() {
@@ -946,8 +946,8 @@ class MainActivity : Activity() {
                 .setTitle(if (updateAvailable) "Update available" else "You are up to date")
                 .setMessage(
                     "Installed: $installedName\n\n" + when {
-                        publishedUpdateReady -> "$message\n\nPublished SHA-256:\n$sha256"
-                        updateAvailable -> "An update was announced, but its official URL and SHA-256 are not both published. Try again later."
+                        publishedUpdateReady -> "$message\n\nSafety fingerprint (SHA-256) — this proves it’s the real update:\n$sha256"
+                        updateAvailable -> "An update was announced, but we haven’t posted both the download link and its safety fingerprint yet. Try again later."
                         else -> "This device has the latest published version."
                     },
                 )
@@ -962,7 +962,7 @@ class MainActivity : Activity() {
 
     private fun shareApp() {
         val url = approvedDownloadUrl(FirebaseRemoteConfig.getInstance().getString("update_download_url"))
-            ?: return toast("The official download link has not been published yet")
+            ?: return toast("We haven’t posted the official download link yet")
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, "Stolen Guard by Skeletal Labs Limited")
@@ -987,14 +987,14 @@ class MainActivity : Activity() {
         val stopPin = stopPinInput.text.toString()
         val currentPinInput = findViewById<EditText>(R.id.current_pin_input)
         when {
-            !trigger.matches(Regex("[0-9]{4}")) -> toast("Use exactly four digits for the trigger code")
+            !trigger.matches(Regex("[0-9]{4}")) -> toast("Type exactly 4 numbers for your secret code")
             !stopPin.matches(Regex("[0-9]{6}")) -> toast("Use exactly six digits for the Owner PIN")
             editingCodes && !repository.stopPinMatches(currentPinInput.text.toString().toCharArray()) -> currentPinInput.error = "Enter your current Owner PIN"
             else -> {
                 AlertDialog.Builder(this)
-                    .setTitle(if (editingCodes) "Replace both recovery codes?" else "Save recovery codes?")
-                    .setMessage("Your commands will use $trigger from now on. Keep your Owner PIN private; it is the only code that stops an active response.")
-                    .setPositiveButton("Confirm and arm") { _, _ ->
+                    .setTitle(if (editingCodes) "Change both codes?" else "Save your codes?")
+                    .setMessage("From now on, the text must end with $trigger. Keep your 6-digit PIN secret — it is the only thing that stops the alarm.")
+                    .setPositiveButton("Yes, save them") { _, _ ->
                         if (editingCodes && codeChangeWaitMillis() > 0) {
                             toast("Codes can be changed once every 3 days")
                             return@setPositiveButton
@@ -1005,7 +1005,7 @@ class MainActivity : Activity() {
                         currentPinInput.text.clear()
                         editingCodes = false
                         setupForm.visibility = View.GONE
-                        toast("Recovery codes updated and protection armed")
+                        toast("Codes saved — your phone is protected")
                         refreshScreen()
                     }
                     .setNegativeButton("Review", null)
@@ -1024,8 +1024,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.current_pin_input).visibility = View.VISIBLE
         findViewById<TextView>(R.id.code_change_note).apply {
             visibility = View.VISIBLE
-            text = if (repository.codesChangedAt == 0L) "Confirm the new Recovery Code carefully."
-            else "Last changed ${SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(repository.codesChangedAt))}. Changing it replaces the commands you previously shared."
+            text = if (repository.codesChangedAt == 0L) "Please double-check your new 4-digit code."
+            else "Last changed ${SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(repository.codesChangedAt))}. Changing it means the old code your friends know will stop working."
         }
         changeCodesButton.visibility = View.GONE
         setupForm.visibility = View.VISIBLE
@@ -1048,9 +1048,9 @@ class MainActivity : Activity() {
 
     private fun confirmClose() {
         AlertDialog.Builder(this)
-            .setTitle("Close Stolen Guard?")
-            .setMessage("Protection continues in the background after the screen closes.")
-            .setPositiveButton("Close app") { _, _ -> finishAffinity() }
+            .setTitle("Close the app?")
+            .setMessage("Your phone stays protected in the background, even after you close this screen.")
+            .setPositiveButton("Yes, close it") { _, _ -> finishAffinity() }
             .setNegativeButton("Return", null)
             .show().also(::styleDialog)
     }
@@ -1069,16 +1069,16 @@ class MainActivity : Activity() {
     private fun refreshScreen() {
         refreshing = true
         when {
-            repository.isRecoveryActive -> setStatus("Recovery is active.")
+            repository.isRecoveryActive -> setStatus("The alarm is ringing.")
             repository.isArmed -> setStatus("Your guard is on.")
-            repository.isConfigured -> setStatus("Your guard is paused.")
+            repository.isConfigured -> setStatus("Stolen Guard is off right now.")
             else -> setStatus("Let’s get you ready.")
         }
         findViewById<TextView>(R.id.hero_subtitle).text = when {
-            repository.isRecoveryActive -> "Recovery is running."
-            repository.isArmed -> "Your recovery commands are ready."
-            repository.isConfigured -> "Turn protection on when you’re ready."
-            else -> "Finish setup in Protection."
+            repository.isRecoveryActive -> "The alarm is on."
+            repository.isArmed -> "Anyone can text your phone to make it ring."
+            repository.isConfigured -> "Tap below to turn protection on."
+            else -> "Finish setting up — open Protection below."
         }
         armedSwitch.isEnabled = repository.isConfigured
         armedSwitch.isChecked = repository.isArmed
@@ -1104,22 +1104,22 @@ class MainActivity : Activity() {
         val admin = ComponentName(this, StolenGuardAdminReceiver::class.java)
         val power = getSystemService(PowerManager::class.java)
         val checks = listOf(
-            "SMS reception" to granted(Manifest.permission.RECEIVE_SMS),
-            "Torch access" to granted(Manifest.permission.CAMERA),
+            "Can hear your text messages" to granted(Manifest.permission.RECEIVE_SMS),
+            "Torch light" to granted(Manifest.permission.CAMERA),
             "Notifications" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || granted(Manifest.permission.POST_NOTIFICATIONS)),
-            "Immediate screen lock" to devicePolicy.isAdminActive(admin),
-            "Full-screen alert" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()),
-            "Do Not Disturb override" to notifications.isNotificationPolicyAccessGranted,
-            "Background recovery" to power.isIgnoringBatteryOptimizations(packageName),
+            "Lock the screen right away" to devicePolicy.isAdminActive(admin),
+            "Show over the lock screen" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()),
+            "Sound even on silent" to notifications.isNotificationPolicyAccessGranted,
+            "Works in the background" to power.isIgnoringBatteryOptimizations(packageName),
         )
         val readyCount = checks.count { it.second }
         val permissionReady = checks.take(3).all { it.second }
         listOf(
-            Triple(R.id.permissions_button, "SMS, torch and notifications", permissionReady),
-            Triple(R.id.device_admin_button, "Screen locking", checks[3].second),
-            Triple(R.id.dnd_button, "Do Not Disturb override", checks[5].second),
-            Triple(R.id.full_screen_button, "Full-screen alert", checks[4].second),
-            Triple(R.id.battery_button, "Background reliability", checks[6].second),
+            Triple(R.id.permissions_button, "Texts, torch and alerts", permissionReady),
+            Triple(R.id.device_admin_button, "Lock the screen", checks[3].second),
+            Triple(R.id.dnd_button, "Sound even on silent", checks[5].second),
+            Triple(R.id.full_screen_button, "Show over the lock screen", checks[4].second),
+            Triple(R.id.battery_button, "Keep working to save battery", checks[6].second),
         ).forEach { (id, label, ready) ->
             findViewById<Button>(id).apply {
                 text = "${if (ready) "✓ Ready" else "Set up →"}  ·  $label"
@@ -1132,13 +1132,13 @@ class MainActivity : Activity() {
             val available = FortifiedRecovery.isAvailable(this@MainActivity)
             val active = available && repository.fortifiedLockShieldEnabled
             text = when {
-                active -> "✓ Active  ·  Fortified Lock Shield"
-                available -> "Ready to enable  →  ·  Fortified Lock Shield"
-                repository.manufacturerPowerStatus == ManufacturerPowerStatus.VERIFIED_BY_OWNER -> "✓ Owner verified  ·  Power-off authentication"
-                ManufacturerPowerProtection.detect(this@MainActivity) != null -> "Set up  →  ·  Manufacturer power-off protection"
-                XiaomiRecoveryCapability.detect(this@MainActivity) != null && repository.xiaomiRecoveryReviewed -> "✓ Reviewed  ·  Xiaomi offline recovery"
-                XiaomiRecoveryCapability.detect(this@MainActivity) != null -> "Set up  →  ·  Xiaomi offline recovery"
-                else -> "Advanced setup  →  ·  Fortified Lock Shield"
+                active -> "✓ On  ·  Extra power-button lock"
+                available -> "Ready to turn on  →  ·  Extra power-button lock"
+                repository.manufacturerPowerStatus == ManufacturerPowerStatus.VERIFIED_BY_OWNER -> "✓ You checked this  ·  Power-button setting"
+                ManufacturerPowerProtection.detect(this@MainActivity) != null -> "Set up  →  ·  Power-button protection"
+                XiaomiRecoveryCapability.detect(this@MainActivity) != null && repository.xiaomiRecoveryReviewed -> "✓ Reviewed  ·  Xiaomi: finding your phone offline"
+                XiaomiRecoveryCapability.detect(this@MainActivity) != null -> "Set up  →  ·  Xiaomi: finding your phone offline"
+                else -> "Needs special phone setup  →  ·  Extra power-button lock"
             }
             val verified = active || repository.manufacturerPowerStatus == ManufacturerPowerStatus.VERIFIED_BY_OWNER ||
                 (XiaomiRecoveryCapability.detect(this@MainActivity) != null && repository.xiaomiRecoveryReviewed)
@@ -1147,7 +1147,7 @@ class MainActivity : Activity() {
         }
         val signature = checks.joinToString("") { if (it.second) "1" else "0" }
         if (repository.guardHealthSignature.isNotEmpty() && repository.guardHealthSignature != signature) {
-            RecoveryEventStore(this).record(RecoveryEvent(EventClass.SAFEGUARD, "Guard Health changed", "$readyCount of ${checks.size} safeguards ready"))
+            RecoveryEventStore(this).record(RecoveryEvent(EventClass.SAFEGUARD, "Phone safety updated", "$readyCount of ${checks.size} safety steps ready"))
         }
         repository.saveGuardHealthSignature(signature)
         findViewById<GuardRingView>(R.id.guard_ring).readyCount = readyCount
@@ -1170,37 +1170,37 @@ class MainActivity : Activity() {
     private fun requestDeviceAdmin() {
         val manager = getSystemService(DevicePolicyManager::class.java)
         val admin = ComponentName(this, StolenGuardAdminReceiver::class.java)
-        if (manager.isAdminActive(admin)) return toast("Immediate screen locking is ready")
+        if (manager.isAdminActive(admin)) return toast("Locking right away is ready")
         startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
-            putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Used only to lock the screen after an authorized recovery SMS.")
+            putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Only used to lock the screen when a STOLEN text arrives.")
         })
     }
 
     private fun requestDoNotDisturbAccess() {
-        if (getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted) toast("Do Not Disturb override is ready")
+        if (getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted) toast("Sounding through silent mode is ready")
         else startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
     }
 
     private fun requestFullScreenAccess() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
         val manager = getSystemService(NotificationManager::class.java)
-        if (manager.canUseFullScreenIntent()) toast("Full-screen recovery alerts are ready")
+        if (manager.canUseFullScreenIntent()) toast("Showing over the lock screen is ready")
         else startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
     }
 
     private fun requestBatteryExemption() {
         val power = getSystemService(PowerManager::class.java)
-        if (power.isIgnoringBatteryOptimizations(packageName)) toast("Background recovery is ready")
+        if (power.isIgnoringBatteryOptimizations(packageName)) toast("Working in the background is ready")
         else startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
     }
 
     private fun startRecoveryDrill(mode: RecoveryMode = RecoveryMode.STOLEN) {
-        if (!repository.isConfigured) return toast("Save your recovery codes first")
+        if (!repository.isConfigured) return toast("Save your secret codes first")
         val message = TextView(this).apply {
             setPadding(56, 12, 56, 8)
             textSize = 17f
-            text = "Starting in 5 seconds. Remember your Owner PIN."
+            text = "Starting in 5 seconds. Remember your 6-digit PIN."
         }
         val dialog = AlertDialog.Builder(this)
             .setTitle("Practice ${mode.name}")
@@ -1209,13 +1209,13 @@ class MainActivity : Activity() {
             .create()
         val timer = object : CountDownTimer(5_000, 1_000) {
             override fun onTick(remaining: Long) {
-                message.text = "Starting in ${(remaining + 999) / 1_000} seconds. Remember your Owner PIN."
+                message.text = "Starting in ${(remaining + 999) / 1_000} seconds. Remember your 6-digit PIN."
             }
             override fun onFinish() {
                 if (!dialog.isShowing) return
                 dialog.dismiss()
                 repository.setRecoveryActive(true, mode, drill = true)
-                RecoveryEventStore(this@MainActivity).record(RecoveryEvent(EventClass.DRILL, "${mode.name} drill started", "Started from this device"))
+                RecoveryEventStore(this@MainActivity).record(RecoveryEvent(EventClass.DRILL, "Practice test started", "Started from this phone"))
                 startForegroundService(RecoveryService.startIntent(this@MainActivity))
             }
         }
@@ -1234,7 +1234,7 @@ class MainActivity : Activity() {
         }, REQUEST_RINGTONE)
     }
 
-    @Deprecated("Uses the platform ringtone picker for Android 8 compatibility")
+    @Deprecated("Pick a ringtone from your phone’s list")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK) return

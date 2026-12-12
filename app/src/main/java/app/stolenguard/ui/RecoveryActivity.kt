@@ -86,17 +86,17 @@ class RecoveryActivity : Activity() {
             pinInput.text.clear()
             if (repository.stopPinMatches(candidate)) {
                 limiter.clear()
-                stopRecovery(repository, "Owner PIN accepted")
+                stopRecovery(repository, "PIN accepted — alarm stopped")
             } else {
                 limiter.recordFailure()
                 RecoveryEventStore(this).record(
                     RecoveryEvent(
                         if (repository.isRecoveryDrill) EventClass.DRILL else EventClass.REAL,
-                        "Incorrect Owner PIN attempt",
-                        "Stop request was rejected",
+                        "Wrong PIN typed",
+                        "The alarm keeps ringing",
                     ),
                 )
-                toast("Incorrect stop PIN")
+                toast("Wrong PIN — try again")
             }
         }
     }
@@ -108,13 +108,13 @@ class RecoveryActivity : Activity() {
             setOnClickListener {
                 suppressRelaunchUntilMs = SystemClock.uptimeMillis() + 60_000L
                 BiometricPrompt.Builder(this@RecoveryActivity)
-                    .setTitle("Stop MISSING search")
+                    .setTitle("Stop the nearby ringing")
                     .setSubtitle("Confirm that you found your phone")
-                    .setNegativeButton("Use Owner PIN", mainExecutor) { _, _ -> }
+                    .setNegativeButton("Use my PIN instead", mainExecutor) { _, _ -> }
                     .build()
                     .authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
                         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
-                            stopRecovery(repository, "Device biometric accepted")
+                            stopRecovery(repository, "Fingerprint or face accepted")
                         }
                     })
             }
@@ -126,11 +126,12 @@ class RecoveryActivity : Activity() {
         RecoveryEventStore(this).record(
             RecoveryEvent(
                 if (repository.isRecoveryDrill) EventClass.DRILL else EventClass.REAL,
-                "${repository.recoveryMode.name} response stopped",
+                "Alarm stopped",
                 detail,
             ),
         )
         FortifiedRecovery.exit(this)
+        runCatching { stopLockTask() }
         repository.setRecoveryActive(false)
         startService(RecoveryService.stopIntent(this))
         if (wasDrill) finish() else finishAndRemoveTask()
@@ -141,12 +142,12 @@ class RecoveryActivity : Activity() {
         findViewById<TextView>(R.id.recovery_status).text = if (missing) "MISSING SEARCH ACTIVE" else "RECOVERY ACTIVE"
         findViewById<TextView>(R.id.recovery_title).text = if (missing) "Your phone is ringing." else "This phone is lost."
         findViewById<TextView>(R.id.recovery_message).text = if (missing) {
-            "Follow the ringtone and calm torch pulses. Enter your Owner PIN when you find it."
+            "Listen for the ringing and watch for the flashing light. When you find the phone, type your 6-digit PIN."
         } else {
-            "Thank you for helping it get home. Please contact its owner. The alarm continues until they unlock it."
+            "Thank you for helping this phone get home. Please call the owner. The alarm won’t stop until the owner types their PIN."
         }
         findViewById<TextView>(R.id.recovery_auth_title).text = if (missing) "Found it?" else "Owner? Unlock"
-        findViewById<TextView>(R.id.recovery_auth_message).text = "Enter your Owner PIN. The Recovery Code cannot stop this response."
+        findViewById<TextView>(R.id.recovery_auth_message).text = "Type your 6-digit PIN to stop it. Your 4-digit code can’t stop it — it only starts it."
     }
 
     private fun bindRecoveryContacts(repository: ProtectionRepository) {
@@ -211,7 +212,7 @@ class RecoveryActivity : Activity() {
                     Intent(Settings.ACTION_WIRELESS_SETTINGS)
                 }
                 suppressRelaunchUntilMs = SystemClock.uptimeMillis() + 30_000L
-                runCatching { startActivity(intent) }.onFailure { toast("Internet controls are unavailable on this device") }
+                runCatching { startActivity(intent) }.onFailure { toast("Internet settings couldn’t open on this phone") }
             }
         }
     }
@@ -228,6 +229,12 @@ class RecoveryActivity : Activity() {
     override fun onResume() {
         super.onResume()
         isInForeground = true
+        // Pin this task while recovery is active so Home/recents cannot move
+        // past it (background activity starts to break out are BAL-blocked on
+        // modern Android). Requires "Pin windows"/app pinning in system
+        // settings; when unavailable startLockTask throws and the service
+        // watchdog remains the backstop. Released in stopRecovery() on PIN.
+        if (ProtectionRepository(this).isRecoveryActive) runCatching { startLockTask() }
     }
 
     override fun onPause() {

@@ -61,7 +61,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:maxWidth="360dp"
-            android:text="Please help return it to its owner. The alarm stops only when the owner enters their PIN."
+            android:text="Thank you for helping this phone get home. Please call the owner. Only their PIN can stop the alarm."
             android:textColor="@color/paper"
             android:textSize="16sp" />
 
@@ -248,7 +248,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_danger_button"
                 android:stateListAnimator="@null"
-                android:text="Stop recovery"
+                android:text="Stop the alarm"
                 android:textAllCaps="false"
                 android:textColor="@color/ink"
                 android:textSize="16sp"
@@ -261,7 +261,7 @@
                 android:layout_marginTop="8dp"
                 android:background="?android:attr/selectableItemBackground"
                 android:stateListAnimator="@null"
-                android:text="Internet controls (if needed)"
+                android:text="Internet settings (if you need them)"
                 android:textAllCaps="false"
                 android:textColor="@color/paper_muted"
                 android:textSize="14sp" />

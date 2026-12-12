@@ -31,14 +31,14 @@ object SetupTaskEvaluator {
         val power = context.getSystemService(PowerManager::class.java)
         return when {
             !repository.isConfigured -> PendingSetupTask("codes", "Set your recovery codes", "Your phone cannot respond until you create the two private codes.", SetupTaskPriority.REQUIRED, SetupTaskAction.RECOVERY_CODES)
-            !granted(Manifest.permission.RECEIVE_SMS) -> PendingSetupTask("sms", "Allow recovery messages", "Needed to receive your command.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
+            !granted(Manifest.permission.RECEIVE_SMS) -> PendingSetupTask("sms", "Let a friend’s text reach your phone", "So a friend’s text can reach your phone.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
             !devicePolicy.isAdminActive(admin) -> PendingSetupTask("lock", "Allow screen locking", "Locks the phone after a STOLEN text.", SetupTaskPriority.IMPORTANT, SetupTaskAction.SCREEN_LOCK)
-            !granted(Manifest.permission.CAMERA) -> PendingSetupTask("torch", "Allow the recovery light", "Camera access is needed only to flash the torch during recovery.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
-            Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS) -> PendingSetupTask("notifications", "Allow recovery alerts", "Keeps recovery alerts visible.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
-            !notifications.isNotificationPolicyAccessGranted -> PendingSetupTask("dnd", "Let the alarm pass silent mode", "Allow Stolen Guard to sound during Do Not Disturb.", SetupTaskPriority.IMPORTANT, SetupTaskAction.DND)
-            Build.VERSION.SDK_INT >= 34 && !notifications.canUseFullScreenIntent() -> PendingSetupTask("full_screen", "Show the recovery screen", "Allow the recovery screen to appear over the lock screen.", SetupTaskPriority.IMPORTANT, SetupTaskAction.FULL_SCREEN)
-            !power.isIgnoringBatteryOptimizations(context.packageName) -> PendingSetupTask("battery", "Keep recovery ready", "Remove battery limits so Android is less likely to stop Stolen Guard.", SetupTaskPriority.IMPORTANT, SetupTaskAction.BATTERY)
-            !repository.adaptiveRecoveryReviewed -> PendingSetupTask("device", "Finish this phone's checks", "Review the safeguards available on this phone model.", SetupTaskPriority.IMPORTANT, SetupTaskAction.DEVICE_GUIDANCE)
+            !granted(Manifest.permission.CAMERA) -> PendingSetupTask("torch", "Allow the recovery light", "Only used to flash the torch light when the alarm rings.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
+            Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS) -> PendingSetupTask("notifications", "Allow recovery alerts", "So you can see alarm alerts.", SetupTaskPriority.IMPORTANT, SetupTaskAction.PERMISSIONS)
+            !notifications.isNotificationPolicyAccessGranted -> PendingSetupTask("dnd", "Let the alarm pass silent mode", "Let the alarm ring even when your phone is on silent.", SetupTaskPriority.IMPORTANT, SetupTaskAction.DND)
+            Build.VERSION.SDK_INT >= 34 && !notifications.canUseFullScreenIntent() -> PendingSetupTask("full_screen", "Show the recovery screen", "Let the alarm screen show even on the locked screen.", SetupTaskPriority.IMPORTANT, SetupTaskAction.FULL_SCREEN)
+            !power.isIgnoringBatteryOptimizations(context.packageName) -> PendingSetupTask("battery", "Keep recovery ready", "Stop the phone from closing Stolen Guard just to save battery.", SetupTaskPriority.IMPORTANT, SetupTaskAction.BATTERY)
+            !repository.adaptiveRecoveryReviewed -> PendingSetupTask("device", "Finish this phone's checks", "Check the extra safety steps for this phone.", SetupTaskPriority.IMPORTANT, SetupTaskAction.DEVICE_GUIDANCE)
             else -> null
         }
     }
