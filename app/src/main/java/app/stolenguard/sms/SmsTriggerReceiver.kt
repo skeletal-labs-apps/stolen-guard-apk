@@ -7,6 +7,7 @@ import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.os.Build
 import android.provider.Telephony
+import android.util.Log
 import androidx.core.content.ContextCompat
 import app.stolenguard.data.ProtectionRepository
 import app.stolenguard.data.RecoveryMode
@@ -23,7 +24,12 @@ class SmsTriggerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
         val repository = ProtectionRepository(context)
-        if (!repository.isArmed || repository.isRecoveryActive) return
+        // Diagnostics: decision path only — never the sender number or message body.
+        Log.i(TAG, "SMS received armed=${repository.isArmed} recoveryActive=${repository.isRecoveryActive}")
+        if (!repository.isArmed || repository.isRecoveryActive) {
+            Log.i(TAG, "SMS ignored before parsing (not armed or already recovering)")
+            return
+        }
 
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         if (messages.isEmpty()) return
@@ -39,6 +45,16 @@ class SmsTriggerReceiver : BroadcastReceiver() {
         }.evaluate(sender, body)
 
         if (decision == TriggerDecision.Ignore) {
+            Log.i(TAG, "SMS ignored codedShape=$codedShape rateLimited=${!limiter.mayTry(normalizedSender)}")
+            if (codedShape) {
+                // Visible in the Activity tab so an owner can see texts are
+                // arriving but not matching — sender/body are never stored.
+                val detail = if (limiter.mayTry(normalizedSender))
+                    "A text in the right format arrived, but its code did not match."
+                else
+                    "A text in the right format arrived, but too many wrong tries blocked it for a while."
+                RecoveryEventStore(context).record(RecoveryEvent(EventClass.REAL, "Text message ignored", detail))
+            }
             if (codedShape && limiter.mayTry(normalizedSender)) limiter.recordFailure(normalizedSender)
             return
         }
@@ -66,6 +82,11 @@ class SmsTriggerReceiver : BroadcastReceiver() {
                 ).send(context, 0, null, null, null, null, options.toBundle())
             }
         }
+        Log.i(TAG, "SMS trigger accepted mode=$mode")
         ContextCompat.startForegroundService(context, RecoveryService.startIntent(context))
+    }
+
+    private companion object {
+        const val TAG = "SmsTrigger"
     }
 }
