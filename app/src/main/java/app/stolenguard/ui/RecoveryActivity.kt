@@ -1,15 +1,12 @@
 package app.stolenguard.ui
 
 import android.app.Activity
-import android.app.ActivityManager
 import android.app.AlertDialog
 import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.Build
 import android.os.CancellationSignal
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.hardware.biometrics.BiometricPrompt
@@ -237,10 +234,9 @@ class RecoveryActivity : Activity() {
         // past it — but ONLY when screen pinning is already switched on in
         // system settings. When it is off (the default), startLockTask()
         // pops a system "pin this app?" choice that a thief can simply
-        // refuse, and the dialog pausing this screen made the service's
-        // re-lock loop blink the screen on/off. In that case the one-time
-        // STOLEN lock plus the service watchdog (cool-down re-lock on
-        // escape) are the backstop, with no dialog ever shown.
+        // refuse, and the dialog pausing this screen fought every other
+        // mechanism. In that case the one-time STOLEN lock at trigger time
+        // is the backstop, with no dialog ever shown.
         // Released in stopRecovery() on PIN entry.
         val pinningAlreadyOn = runCatching {
             Settings.Global.getInt(contentResolver, "lock_to_app_enabled", 0) == 1
@@ -251,31 +247,10 @@ class RecoveryActivity : Activity() {
     override fun onPause() {
         isInForeground = false
         super.onPause()
-        pullTaskToFront()
-        schedulePullRetries()
-    }
-
-    // While recovery is active this screen must stay in front. Pulling the
-    // task forward synchronously from onUserLeaveHint/onPause (still the
-    // foreground task at that moment) is the reliable kiosk behaviour; the
-    // Handler retries cover the case where the launcher wins the first race.
-    // RecoveryService's front-guard loop + screen-on receiver are the
-    // backstop if this activity/task is gone entirely. The suppression
-    // window (Internet settings / biometric prompt) is always honoured, and
-    // everything stops once the repository flag clears (Owner PIN stop).
-    private fun pullTaskToFront(force: Boolean = false) {
-        if (isFinishing || !ProtectionRepository(this).isRecoveryActive) return
-        if (SystemClock.uptimeMillis() < suppressRelaunchUntilMs) return
-        if (!force && !shouldRelaunchToFront()) return
-        runCatching {
-            getSystemService(ActivityManager::class.java)
-                ?.moveTaskToFront(taskId, ActivityManager.MOVE_TASK_WITH_HOME)
-        }
-    }
-
-    private fun schedulePullRetries() {
-        val handler = Handler(Looper.getMainLooper())
-        listOf(400L, 1_000L, 2_000L).forEach { delay -> handler.postDelayed({ pullTaskToFront() }, delay) }
+        // Deliberately no fight to stay in front: leaving is allowed, and
+        // the screen is presented again at the next wake/unlock (service
+        // receiver) or via the persistent notification. Fighting with
+        // timers stranded owners on real phones.
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -295,8 +270,6 @@ class RecoveryActivity : Activity() {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
-        pullTaskToFront(force = true)
-        schedulePullRetries()
     }
 
     override fun onAttachedToWindow() {

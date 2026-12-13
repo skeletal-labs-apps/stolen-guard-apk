@@ -65,12 +65,14 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".boot.RecoveryBootReceiver" android:enabled="true" android:exported="true">
+        <receiver android:name=".boot.RecoveryBootReceiver" android:directBootAware="true" android:enabled="true" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
-        <service android:name=".recovery.RecoveryService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".recovery.RecoveryService" android:directBootAware="true" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".admin.FortifiedLockShieldService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Device-owner anti-theft lock monitoring" />
         </service>

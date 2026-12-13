@@ -11,7 +11,17 @@ import app.stolenguard.admin.FortifiedRecovery
 
 class RecoveryBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        // LOCKED_BOOT_COMPLETED fires before first unlock, so a stolen phone
+        // that is powered off and on again resumes the alarm over the
+        // keyguard instead of waiting silently for an unlock. The
+        // active/mode values it needs live in device-protected storage
+        // (see ProtectionRepository's direct-boot mirror).
+        val recognized = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_LOCKED_BOOT_COMPLETED,
+            "android.intent.action.QUICKBOOT_POWERON",
+        )
+        if (intent.action !in recognized) return
         val repository = ProtectionRepository(context)
         if (repository.fortifiedLockShieldEnabled && FortifiedRecovery.isAvailable(context)) {
             runCatching { ContextCompat.startForegroundService(context, Intent(context, FortifiedLockShieldService::class.java)) }

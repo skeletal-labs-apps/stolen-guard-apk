@@ -26,12 +26,32 @@ enum class ContactDisclosure { FULL, ALTERNATIVES_ONLY, TAP_TO_REVEAL }
 enum class ManufacturerPowerStatus { UNKNOWN, VERIFIED_BY_OWNER, UNAVAILABLE_ON_DEVICE }
 
 class ProtectionRepository(context: Context) {
-    private val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val preferences = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    // Device-protected mirror of just the recovery-active flag and mode.
+    // Credential-protected storage is unavailable between reboot and first
+    // unlock, so without this mirror the boot receiver cannot know an alarm
+    // was active and the siren would wait silently until someone unlocks.
+    // Mirrored on every setRecoveryActive() write, so the two never diverge
+    // once storage is unlocked.
+    private val dpPreferences by lazy {
+        runCatching {
+            appContext.createDeviceProtectedStorageContext()
+                .getSharedPreferences(DP_PREFS, Context.MODE_PRIVATE)
+        }.getOrNull()
+    }
     val isConfigured get() = preferences.contains(KEY_TRIGGER_HASH) && preferences.contains(KEY_STOP_HASH)
     val isArmed get() = isConfigured && preferences.getBoolean(KEY_ARMED, false)
-    val isRecoveryActive get() = preferences.getBoolean(KEY_RECOVERY_ACTIVE, false)
+    val isRecoveryActive get() =
+        preferences.getBoolean(KEY_RECOVERY_ACTIVE, false) ||
+            (dpPreferences?.getBoolean(KEY_RECOVERY_ACTIVE, false) ?: false)
     val recoveryMode get() = runCatching {
-        RecoveryMode.valueOf(preferences.getString(KEY_RECOVERY_MODE, RecoveryMode.STOLEN.name).orEmpty())
+        val raw = if (preferences.contains(KEY_RECOVERY_MODE)) {
+            preferences.getString(KEY_RECOVERY_MODE, null)
+        } else {
+            dpPreferences?.getString(KEY_RECOVERY_MODE, null)
+        }
+        RecoveryMode.valueOf(raw ?: RecoveryMode.STOLEN.name)
     }.getOrDefault(RecoveryMode.STOLEN)
     val isRecoveryDrill get() = preferences.getBoolean(KEY_RECOVERY_DRILL, false)
     val missingRingtoneUri get() = preferences.getString(KEY_MISSING_RINGTONE, null)
@@ -152,11 +172,19 @@ class ProtectionRepository(context: Context) {
 
     fun triggerCodeMatches(candidate: String) = verify(candidate.toCharArray(), KEY_TRIGGER_SALT, KEY_TRIGGER_HASH)
     fun stopPinMatches(candidate: CharArray) = verify(candidate, KEY_STOP_SALT, KEY_STOP_HASH)
-    fun setRecoveryActive(active: Boolean, mode: RecoveryMode = recoveryMode, drill: Boolean = false) = preferences.edit()
-        .putBoolean(KEY_RECOVERY_ACTIVE, active)
-        .putString(KEY_RECOVERY_MODE, mode.name)
-        .putBoolean(KEY_RECOVERY_DRILL, if (active) drill else false)
-        .apply()
+    fun setRecoveryActive(active: Boolean, mode: RecoveryMode = recoveryMode, drill: Boolean = false) {
+        preferences.edit()
+            .putBoolean(KEY_RECOVERY_ACTIVE, active)
+            .putString(KEY_RECOVERY_MODE, mode.name)
+            .putBoolean(KEY_RECOVERY_DRILL, if (active) drill else false)
+            .apply()
+        // Mirror for direct boot: readable between power-off and first unlock.
+        dpPreferences?.edit()
+            ?.putBoolean(KEY_RECOVERY_ACTIVE, active)
+            ?.putString(KEY_RECOVERY_MODE, mode.name)
+            ?.putBoolean(KEY_RECOVERY_DRILL, if (active) drill else false)
+            ?.apply()
+    }
 
     private fun verify(candidate: CharArray, saltKey: String, hashKey: String): Boolean {
         return try {
@@ -181,6 +209,7 @@ class ProtectionRepository(context: Context) {
     companion object {
         fun normalizeSender(sender: String) = sender.filter(Char::isDigit)
         private const val PREFS = "protection"
+        private const val DP_PREFS = "protection_direct_boot"
         private const val KEY_TRUSTED_SENDERS = "trusted_senders"
         private const val KEY_TRIGGER_SALT = "trigger_salt"
         private const val KEY_TRIGGER_HASH = "trigger_hash"

@@ -1,7 +1,6 @@
 package app.stolenguard.recovery
 
 import android.app.ActivityManager
-import android.app.KeyguardManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -28,7 +27,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
-import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -58,62 +56,26 @@ class RecoveryService : Service() {
     private var volumeGuardThread: Thread? = null
     private val recoveryLaunchHandler = Handler(Looper.getMainLooper())
     @Volatile private var running = false
-    @Volatile private var lastRelockMs = 0L
-    // True once the device was unlocked with a real credential (PIN/password/
-    // pattern/biometric) during this recovery. A successful credential
-    // unlock proves the owner — re-locking after it only strands them (they
-    // unlock, we instantly lock again, and they can never reach the PIN pad
-    // or the notification). After that point the guard still fights to bring
-    // the recovery screen forward, but never locks the screen again. On
-    // swipe-only (insecure) devices this stays false: anyone can "unlock",
-    // so the re-lock stays armed against a thief.
-    @Volatile private var ownerUnlocked = false
     private lateinit var wakeLock: PowerManager.WakeLock
 
-    // While the alarm is active the recovery screen must stay triggered to the
-    // front: any screen-on / unlock brings it up immediately (covers deep
-    // battery-saver states where the screen was off), and the guard loop
-    // relaunches it within seconds if the user navigates away. Both stop the
-    // moment the Owner PIN deactivates recovery (running/repository flag).
+    // Presentation policy (learned the hard way on real phones): NEVER fight
+    // for the screen. The recovery screen is presented at trigger time and
+    // again at natural moments — screen-on and unlock — so whoever holds the
+    // phone meets it there: a finder sees who to call, and the owner, after
+    // unlocking with their own credential, finds the PIN pad already waiting
+    // and stops the alarm. Between those moments nobody is fought: the
+    // phone can be unlocked and used freely, and what cannot be done is
+    // silencing the alarm (volume guard + DND override) — the siren, spoken
+    // contact numbers and torch keep sounding whatever screen is up. The
+    // persistent notification is the manual way back to the PIN pad at any
+    // time. (Earlier timer-based re-lock/bring-to-front loops blinked the
+    // screen and stranded owners who had just unlocked their own phone.)
     private val screenOnReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != Intent.ACTION_SCREEN_ON && intent?.action != Intent.ACTION_USER_PRESENT) return
-            if (intent.action == Intent.ACTION_USER_PRESENT) {
-                val secure = runCatching {
-                    getSystemService(KeyguardManager::class.java).isDeviceSecure
-                }.getOrDefault(false)
-                if (secure) ownerUnlocked = true
-            }
             if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
                 runCatching(::bringRecoveryToFront)
             }
-        }
-    }
-    private val frontGuard = object : Runnable {
-        override fun run() {
-            if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
-                // STOLEN escape recovery: this branch only runs while the
-                // recovery screen is NOT in the foreground. Re-lock the
-                // device so the showWhenLocked recovery screen is what
-                // displays over the keyguard — but at most once per cool-down,
-                // only while the screen is on, and never after the owner has
-                // unlocked with their credential (see ownerUnlocked). Locking
-                // every 2 seconds blinked the screen on/off and stranded the
-                // owner; locking right after their own unlock strands them
-                // just as completely. The one-time lock at trigger time plus
-                // this cool-down re-lock keeps a thief out without fighting
-                // the owner.
-                if (repository.recoveryMode == RecoveryMode.STOLEN && !ownerUnlocked) {
-                    val now = SystemClock.uptimeMillis()
-                    val screenOn = getSystemService(PowerManager::class.java).isInteractive
-                    if (screenOn && now - lastRelockMs >= RELOCK_COOLDOWN_MS) {
-                        lastRelockMs = now
-                        runCatching(::lockScreenIfAuthorized)
-                    }
-                }
-                runCatching(::bringRecoveryToFront)
-            }
-            if (running) recoveryLaunchHandler.postDelayed(this, FRONT_GUARD_INTERVAL_MS)
         }
     }
 
@@ -162,8 +124,6 @@ class RecoveryService : Service() {
 
     private fun startRecovery() {
         running = true
-        ownerUnlocked = false
-        lastRelockMs = 0L
         runCatching { wakeLock.acquire() }
         startForeground(NOTIFICATION_ID, buildNotification())
         runCatching {
@@ -183,8 +143,6 @@ class RecoveryService : Service() {
         runCatching(::startTorchFlashing)
         runCatching { RecoveryConnectivity(this).attempt() }
         scheduleRecoveryScreenLaunches()
-        recoveryLaunchHandler.removeCallbacks(frontGuard)
-        recoveryLaunchHandler.postDelayed(frontGuard, FRONT_GUARD_INTERVAL_MS)
         if (repository.recoveryMode == RecoveryMode.STOLEN) {
             Handler(Looper.getMainLooper()).postDelayed({ runCatching(::lockScreenIfAuthorized) }, 1_200)
         }
@@ -282,6 +240,28 @@ class RecoveryService : Service() {
     }
 
     private fun startSpokenRecovery() {
+        // If the deactivation screen never appears on some phone, the voice
+        // is the finder’s only route home — so speak the numbers aloud,
+        // digit by digit, twice. Only when the owner chose full contact
+        // display; tap-to-reveal stays silent.
+        val contacts = repository.recoveryContacts
+        fun spokenNumber(raw: String) = raw.filter(Char::isDigit).toList().joinToString(" ")
+        val showNumbers = repository.contactDisclosure == app.stolenguard.data.ContactDisclosure.FULL
+        val first = if (showNumbers) spokenNumber(contacts.contactOnePhone) else ""
+        val second = if (showNumbers) spokenNumber(contacts.contactTwoPhone) else ""
+        val message = buildString {
+            append("This phone is lost. Please help it get home.")
+            if (first.isNotBlank()) {
+                append(" Call the owner's friend on $first. I repeat, $first.")
+            }
+            if (second.isNotBlank()) {
+                append(" If there is no answer, the second number is $second.")
+            }
+            if (first.isBlank() && second.isBlank()) {
+                append(" Please contact the owner shown on screen.")
+            }
+        }
+        val repeatDelayMs = if (first.isNotBlank() || second.isNotBlank()) 18_000L else 7_000L
         textToSpeech = TextToSpeech(this) { status ->
             if (status != TextToSpeech.SUCCESS || !running) return@TextToSpeech
             textToSpeech?.language = Locale.getDefault()
@@ -294,12 +274,12 @@ class RecoveryService : Service() {
             speechThread = thread(name = "recovery-spoken-message") {
                 while (running && !Thread.currentThread().isInterrupted) {
                     textToSpeech?.speak(
-                        "This phone is lost. Please contact the owner shown on screen.",
+                        message,
                         TextToSpeech.QUEUE_FLUSH,
                         null,
                         "stolen-guard-recovery",
                     )
-                    try { Thread.sleep(7_000) } catch (_: InterruptedException) { break }
+                    try { Thread.sleep(repeatDelayMs) } catch (_: InterruptedException) { break }
                 }
             }
         }
@@ -455,8 +435,6 @@ class RecoveryService : Service() {
         private const val NOTIFICATION_ID = 7341
         private const val ACTION_START = "app.stolenguard.action.START_RECOVERY"
         private const val ACTION_STOP = "app.stolenguard.action.STOP_RECOVERY"
-        private const val FRONT_GUARD_INTERVAL_MS = 2_000L
-        private const val RELOCK_COOLDOWN_MS = 8_000L
         fun startIntent(context: Context) = Intent(context, RecoveryService::class.java).setAction(ACTION_START)
         fun stopIntent(context: Context) = Intent(context, RecoveryService::class.java).setAction(ACTION_STOP)
     }
