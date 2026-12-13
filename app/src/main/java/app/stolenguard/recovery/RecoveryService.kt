@@ -1,6 +1,7 @@
 package app.stolenguard.recovery
 
 import android.app.ActivityManager
+import android.app.KeyguardManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -58,6 +59,15 @@ class RecoveryService : Service() {
     private val recoveryLaunchHandler = Handler(Looper.getMainLooper())
     @Volatile private var running = false
     @Volatile private var lastRelockMs = 0L
+    // True once the device was unlocked with a real credential (PIN/password/
+    // pattern/biometric) during this recovery. A successful credential
+    // unlock proves the owner — re-locking after it only strands them (they
+    // unlock, we instantly lock again, and they can never reach the PIN pad
+    // or the notification). After that point the guard still fights to bring
+    // the recovery screen forward, but never locks the screen again. On
+    // swipe-only (insecure) devices this stays false: anyone can "unlock",
+    // so the re-lock stays armed against a thief.
+    @Volatile private var ownerUnlocked = false
     private lateinit var wakeLock: PowerManager.WakeLock
 
     // While the alarm is active the recovery screen must stay triggered to the
@@ -68,6 +78,12 @@ class RecoveryService : Service() {
     private val screenOnReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != Intent.ACTION_SCREEN_ON && intent?.action != Intent.ACTION_USER_PRESENT) return
+            if (intent.action == Intent.ACTION_USER_PRESENT) {
+                val secure = runCatching {
+                    getSystemService(KeyguardManager::class.java).isDeviceSecure
+                }.getOrDefault(false)
+                if (secure) ownerUnlocked = true
+            }
             if (running && repository.isRecoveryActive && RecoveryActivity.shouldRelaunchToFront()) {
                 runCatching(::bringRecoveryToFront)
             }
@@ -79,13 +95,15 @@ class RecoveryService : Service() {
                 // STOLEN escape recovery: this branch only runs while the
                 // recovery screen is NOT in the foreground. Re-lock the
                 // device so the showWhenLocked recovery screen is what
-                // displays over the keyguard — but at most once per cool-down
-                // and only while the screen is on. Locking every 2 seconds
-                // blinked the screen on/off and stranded the owner (the
-                // screen kept re-locking before the PIN pad could settle);
-                // the one-time lock at trigger time plus this cool-down
-                // re-lock keeps a thief out without fighting the owner.
-                if (repository.recoveryMode == RecoveryMode.STOLEN) {
+                // displays over the keyguard — but at most once per cool-down,
+                // only while the screen is on, and never after the owner has
+                // unlocked with their credential (see ownerUnlocked). Locking
+                // every 2 seconds blinked the screen on/off and stranded the
+                // owner; locking right after their own unlock strands them
+                // just as completely. The one-time lock at trigger time plus
+                // this cool-down re-lock keeps a thief out without fighting
+                // the owner.
+                if (repository.recoveryMode == RecoveryMode.STOLEN && !ownerUnlocked) {
                     val now = SystemClock.uptimeMillis()
                     val screenOn = getSystemService(PowerManager::class.java).isInteractive
                     if (screenOn && now - lastRelockMs >= RELOCK_COOLDOWN_MS) {
@@ -144,6 +162,8 @@ class RecoveryService : Service() {
 
     private fun startRecovery() {
         running = true
+        ownerUnlocked = false
+        lastRelockMs = 0L
         runCatching { wakeLock.acquire() }
         startForeground(NOTIFICATION_ID, buildNotification())
         runCatching {
@@ -305,12 +325,21 @@ class RecoveryService : Service() {
     }
 
     private fun bringRecoveryToFront() {
-        // Move the existing task forward first (no new activity start, so no
-        // background-activity-start restriction applies); then the wake +
+        // Move the existing recovery task forward first (no new activity
+        // start, so no background-activity-start restriction applies). The
+        // app owns several tasks (main shell, recovery); moving the wrong
+        // one forward leaves the launcher/main screen up and the owner
+        // stranded after repeated Home presses — so pick the task whose
+        // base activity actually is RecoveryActivity. Then the wake +
         // full-screen-intent path covers a missing/finished task and a
         // locked or dark screen.
         runCatching {
-            getSystemService(ActivityManager::class.java)?.appTasks?.firstOrNull()?.moveToFront()
+            val tasks = getSystemService(ActivityManager::class.java)?.appTasks.orEmpty()
+            val recoveryTask = tasks.firstOrNull { task ->
+                runCatching { task.taskInfo.baseActivity?.className?.endsWith(".RecoveryActivity") == true }
+                    .getOrDefault(false)
+            } ?: tasks.firstOrNull()
+            recoveryTask?.moveToFront()
         }
         wakeAndShowRecovery()
     }

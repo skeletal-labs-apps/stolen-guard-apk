@@ -49,7 +49,16 @@ class SplashActivity : Activity() {
     }
 
     private fun continueToApp() {
-        val destination = if (ProtectionRepository(this).hasCompletedOnboarding) MainActivity::class.java else OnboardingActivity::class.java
+        // If recovery is still marked active (e.g. the phone was powered off
+        // or the app force-stopped mid-alarm), go straight back to the PIN
+        // pad. Without this the persisted active flag silently blocks future
+        // triggers and the owner has no way back to the stop screen.
+        val repository = ProtectionRepository(this)
+        val destination = when {
+            repository.isConfigured && repository.isRecoveryActive -> RecoveryActivity::class.java
+            repository.hasCompletedOnboarding -> MainActivity::class.java
+            else -> OnboardingActivity::class.java
+        }
         startActivity(Intent(this, destination))
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         finish()
