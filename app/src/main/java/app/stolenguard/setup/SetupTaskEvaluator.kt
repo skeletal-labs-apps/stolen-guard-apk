@@ -12,7 +12,7 @@ import app.stolenguard.admin.StolenGuardAdminReceiver
 import app.stolenguard.data.ProtectionRepository
 
 enum class SetupTaskPriority { REQUIRED, IMPORTANT }
-enum class SetupTaskAction { RECOVERY_CODES, PERMISSIONS, SCREEN_LOCK, DND, FULL_SCREEN, BATTERY, DEVICE_GUIDANCE }
+enum class SetupTaskAction { RECOVERY_CODES, CONTACTS, PERMISSIONS, SCREEN_LOCK, DND, FULL_SCREEN, BATTERY, DEVICE_GUIDANCE }
 
 data class PendingSetupTask(
     val id: String,
@@ -31,6 +31,9 @@ object SetupTaskEvaluator {
         val power = context.getSystemService(PowerManager::class.java)
         return when {
             !repository.isConfigured -> PendingSetupTask("codes", "Set your recovery codes", "Your phone cannot respond until you create the two private codes.", SetupTaskPriority.REQUIRED, SetupTaskAction.RECOVERY_CODES)
+            // Both recovery contacts are REQUIRED: the finder screen, the
+            // spoken numbers and the rescue-text stop all depend on them.
+            listOf(repository.recoveryContacts.ownerName, repository.recoveryContacts.contactOneName, repository.recoveryContacts.contactOnePhone, repository.recoveryContacts.contactTwoName, repository.recoveryContacts.contactTwoPhone).any(String::isBlank) -> PendingSetupTask("contacts", "Add two people who can be called", "A finder needs two trusted numbers to call — and only those numbers can rescue-stop the alarm by text.", SetupTaskPriority.REQUIRED, SetupTaskAction.CONTACTS)
             // Core runtime permissions are REQUIRED, not snoozable: without the
             // text permission no alarm can start, without notifications the
             // alarm notification (the owner's way back to the PIN pad after an

@@ -54,6 +54,17 @@ class ProtectionRepository(context: Context) {
         RecoveryMode.valueOf(raw ?: RecoveryMode.STOLEN.name)
     }.getOrDefault(RecoveryMode.STOLEN)
     val isRecoveryDrill get() = preferences.getBoolean(KEY_RECOVERY_DRILL, false)
+    // Reboot persistence (alarm resumes after power-off) is OFF by default
+    // until the owner confirms on their own phone that unlock + PIN stop
+    // work peacefully. Mirrored to device-protected storage like the
+    // recovery-active flag so locked-boot reads can honour it.
+    val bootPersistenceEnabled get() =
+        preferences.getBoolean(KEY_BOOT_PERSISTENCE, false) ||
+            (dpPreferences?.getBoolean(KEY_BOOT_PERSISTENCE, false) ?: false)
+    fun saveBootPersistenceEnabled(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_BOOT_PERSISTENCE, enabled).apply()
+        dpPreferences?.edit()?.putBoolean(KEY_BOOT_PERSISTENCE, enabled)?.apply()
+    }
     val missingRingtoneUri get() = preferences.getString(KEY_MISSING_RINGTONE, null)
     val stolenSoundStyle get() = runCatching { StolenSoundStyle.valueOf(preferences.getString(KEY_STOLEN_SOUND, StolenSoundStyle.ALARM.name).orEmpty()) }.getOrDefault(StolenSoundStyle.ALARM)
     val contactDisclosure get() = ContactDisclosure.FULL
@@ -219,6 +230,7 @@ class ProtectionRepository(context: Context) {
         private const val KEY_RECOVERY_ACTIVE = "recovery_active"
         private const val KEY_RECOVERY_MODE = "recovery_mode"
         private const val KEY_RECOVERY_DRILL = "recovery_drill"
+        private const val KEY_BOOT_PERSISTENCE = "boot_persistence"
         private const val KEY_MISSING_RINGTONE = "missing_ringtone"
         private const val KEY_STOLEN_SOUND = "stolen_sound"
         private const val KEY_CONTACT_DISCLOSURE = "contact_disclosure"

@@ -23,6 +23,9 @@ class RecoveryBootReceiver : BroadcastReceiver() {
         )
         if (intent.action !in recognized) return
         val repository = ProtectionRepository(context)
+        // OFF until the owner confirms the unlock + stop path on their own
+        // phone (see ProtectionRepository.bootPersistenceEnabled).
+        if (!repository.bootPersistenceEnabled) return
         if (repository.fortifiedLockShieldEnabled && FortifiedRecovery.isAvailable(context)) {
             runCatching { ContextCompat.startForegroundService(context, Intent(context, FortifiedLockShieldService::class.java)) }
         }

@@ -261,8 +261,18 @@ class MainActivity : Activity() {
                 AlertDialog.Builder(this)
                     .setTitle("Xiaomi: finding your phone offline")
                     .setMessage("Xiaomi phones like this one do not offer that power-button setting. Instead, look at Xiaomi Find Device, Google’s offline phone lock, and Find Hub offline finding. Stolen Guard can note that you checked, but it cannot read those protected settings.")
-                    .setPositiveButton("Open Xiaomi settings") { _, _ -> openSafely(xiaomi.xiaomiSettingsIntent, "xiaomi_settings") }
-                    .setNeutralButton("Open theft protection settings") { _, _ -> openSafely(xiaomi.androidSecurityIntent, "theft_settings") }
+                    .setPositiveButton("Open auto-start settings") { _, _ -> openSafely(autostartIntent(), "autostart_settings") }
+                    .setNeutralButton("Open Xiaomi settings") { _, _ -> openSafely(xiaomi.xiaomiSettingsIntent, "xiaomi_settings") }
+                    .setNegativeButton("Close", null)
+                    .show().also(::styleDialog)
+                return
+            }
+            if (Build.MANUFACTURER.lowercase() in setOf("tecno", "infinix", "itel")) {
+                AlertDialog.Builder(this)
+                    .setTitle("Keep Stolen Guard awake")
+                    .setMessage("HiOS phones can close background apps to save battery. In the auto-start list, find Stolen Guard and turn it on, then also allow it in battery settings. When a friend’s text arrives, Stolen Guard can then wake up right away.")
+                    .setPositiveButton("Open auto-start settings") { _, _ -> openSafely(autostartIntent(), "autostart_settings") }
+                    .setNeutralButton("Battery settings") { _, _ -> requestBatteryExemption() }
                     .setNegativeButton("Close", null)
                     .show().also(::styleDialog)
                 return
@@ -323,6 +333,7 @@ class MainActivity : Activity() {
                 promptedForSetup = false
                 when (task.action) {
                     SetupTaskAction.RECOVERY_CODES -> { showPage(PAGE_PROTECTION); selectProtectionStep(0) }
+                    SetupTaskAction.CONTACTS -> showPostOnboardingContactsIfNeeded()
                     SetupTaskAction.PERMISSIONS -> requestCorePermissions()
                     SetupTaskAction.SCREEN_LOCK -> requestDeviceAdmin()
                     SetupTaskAction.DND -> requestDoNotDisturbAccess()
@@ -337,11 +348,13 @@ class MainActivity : Activity() {
     }
 
     private fun showPostOnboardingContactsIfNeeded(): Boolean {
-        if (contactsPromptSkipped) return false
         if (isFinishing || repository.isRecoveryActive || recoveryContactsFlowOpen) return recoveryContactsFlowOpen
         val saved = repository.recoveryContacts
         if (listOf(saved.ownerName, saved.contactOneName, saved.contactOnePhone, saved.contactTwoName, saved.contactTwoPhone).none(String::isBlank)) return false
         recoveryContactsFlowOpen = true
+        // Mandatory: the finder screen, the spoken numbers and the rescue-text
+        // stop all depend on these two contacts. No "Later" — the wizard
+        // steps themselves are non-cancelable until both contacts are in.
         showAppDialog(
             title = "Help your phone get home",
             message = "Add two trusted contacts a finder can call. Your number stays hidden.",
@@ -350,10 +363,9 @@ class MainActivity : Activity() {
                 recoveryContactsFlowOpen = false
                 showOwnerNameStep(saved)
             },
-            negativeText = "Later",
+            negativeText = null,
+            cancelable = false,
         ) {
-            contactsPromptSkipped = true
-            repository.saveContactsPromptSkipped(true)
             recoveryContactsFlowOpen = false
         }
         return true
@@ -1181,6 +1193,22 @@ class MainActivity : Activity() {
             prefs.edit().putBoolean("core_permissions_asked", true).apply()
             requestPermissions(missing.toTypedArray(), REQUEST_PERMISSIONS)
         }
+    }
+
+    // Direct entry to the maker's auto-start manager (Xiaomi/HyperOS,
+    // Transsion/HiOS). Component names change between versions, so try the
+    // known ones and common variants; resolve-check protects every guess,
+    // and the fallback lands on this app's settings page.
+    private fun autostartIntent(): Intent {
+        val candidates = listOf(
+            Intent().setComponent(android.content.ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")),
+            Intent().setComponent(android.content.ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartActivity")),
+            Intent().setComponent(android.content.ComponentName("com.transsion.phonemanager", "com.transsion.phonemanager.autostart.AutoStartActivity")),
+            Intent().setComponent(android.content.ComponentName("com.transsion.phonemanager", "com.transsion.autostart.AutoStartActivity")),
+            Intent().setComponent(android.content.ComponentName("com.transsion.hilauncher", "com.transsion.hilauncher.autostart.AutoStartActivity")),
+        )
+        return candidates.firstOrNull { it.resolveActivity(packageManager) != null }
+            ?: Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
     }
 
     private fun requestDeviceAdmin() {
