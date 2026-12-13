@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <defaultsMap>
-    <entry><key>latest_version_code</key><value>2</value></entry>
+    <entry><key>latest_version_code</key><value>5</value></entry>
     <entry><key>minimum_supported_version_code</key><value>1</value></entry>
-    <entry><key>update_download_url</key><value>https://github.com/skeletal-labs-limited/stolen-guard/releases/download/v1.0.1/stolen-guard-1.0.1.apk</value></entry>
-    <entry><key>update_sha256</key><value>402475D13B70AAF9C2A8FAB288E7DC647598F380A9C5595D421EB81C1BCC20CB</value></entry>
-    <entry><key>update_message</key><value>A newer version of Stolen Guard is available.</value></entry>
+    <entry><key>update_download_url</key><value>https://github.com/skeletal-labs-limited/stolen-guard/releases/download/v1.0.4/stolen-guard-1.0.4.apk</value></entry>
+    <entry><key>update_sha256</key><value>E2574A7E553554300645026EEE9F0AE5E0B38EB0FB28A92A36B7F1D0D2DDC165</value></entry>
+    <entry><key>update_message</key><value>Stolen Guard v1.0.4 is available: simpler setup, spoken contact numbers during recovery, and a rescue-stop text if the screen ever fails.</value></entry>
 </defaultsMap>
