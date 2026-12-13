@@ -247,7 +247,7 @@ class MainActivity : Activity() {
     private fun showAndroidLimits() {
         AlertDialog.Builder(this)
             .setTitle("What your phone allows")
-            .setMessage("Stolen Guard can hear a text message while the phone is on, even in the background. Your phone does not let normal apps turn mobile data on by themselves, stop the phone from turning off, or bring back a phone that was reset to factory settings. Wi-Fi controls also change between phone brands.")
+            .setMessage("Stolen Guard can hear a text message while the phone is on, even in the background. Your phone does not let normal apps turn mobile data on by themselves, stop the phone from turning off, or bring back a phone that was reset to factory settings. Wi-Fi controls also change between phone brands.\n\nIf the alarm screen ever fails to appear or traps you, there is a last-resort exit: a guardian or recovery contact can text STOP followed by your 6-digit PIN (for example: STOP 123456) from their phone, and the alarm stops — no screen needed. Unlocking your phone is never blocked; only silencing the alarm is.")
             .setPositiveButton("Understood", null)
             .show().also(::styleDialog)
     }

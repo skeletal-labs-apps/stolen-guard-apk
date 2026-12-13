@@ -26,16 +26,24 @@ class SmsTriggerReceiver : BroadcastReceiver() {
         val repository = ProtectionRepository(context)
         // Diagnostics: decision path only — never the sender number or message body.
         Log.i(TAG, "SMS received armed=${repository.isArmed} recoveryActive=${repository.isRecoveryActive}")
-        if (!repository.isArmed || repository.isRecoveryActive) {
-            Log.i(TAG, "SMS ignored before parsing (not armed or already recovering)")
-            return
-        }
 
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         if (messages.isEmpty()) return
         val sender = messages.first().originatingAddress ?: return
         val body = messages.filter { it.originatingAddress == sender }
             .joinToString(separator = "") { it.messageBody.orEmpty() }
+
+        // Last-hope rescue: if anything goes wrong with the deactivation
+        // screen (bug, OEM quirk, wedged service), a guardian/backup number
+        // can stop everything by text — "STOP <Owner PIN>" — with no screen
+        // needed. Sender must be a known guardian/contact and the PIN must
+        // match; wrong tries are rate-limited like trigger attempts.
+        if (repository.isRecoveryActive && handleRescueStop(context, repository, sender, body)) return
+
+        if (!repository.isArmed || repository.isRecoveryActive) {
+            Log.i(TAG, "SMS ignored before parsing (not armed or already recovering)")
+            return
+        }
 
         val normalizedSender = ProtectionRepository.normalizeSender(sender)
         val limiter = TriggerRateLimiter(context)
@@ -86,7 +94,46 @@ class SmsTriggerReceiver : BroadcastReceiver() {
         ContextCompat.startForegroundService(context, RecoveryService.startIntent(context))
     }
 
+    // Returns true when the text had rescue shape (STOP/RESET + 6 digits),
+    // whether or not it was authorized — such texts are never triggers.
+    private fun handleRescueStop(
+        context: android.content.Context,
+        repository: ProtectionRepository,
+        sender: String,
+        body: String,
+    ): Boolean {
+        val match = RESCUE_CODE.matchEntire(body.trim()) ?: return false
+        val guardian = repository.guardianNameForSender(sender)
+        if (guardian == null) {
+            Log.i(TAG, "rescue-shaped text from unrecognized sender ignored")
+            return true
+        }
+        val limiter = TriggerRateLimiter(context)
+        val key = "rescue:${ProtectionRepository.normalizeSender(sender)}"
+        if (!limiter.mayTry(key)) {
+            Log.i(TAG, "rescue stop rate-limited")
+            return true
+        }
+        if (repository.stopPinMatches(match.groupValues[2].toCharArray())) {
+            limiter.clear(key)
+            repository.setRecoveryActive(false)
+            runCatching { context.stopService(Intent(context, RecoveryService::class.java)) }
+            RecoveryEventStore(context).record(
+                RecoveryEvent(EventClass.REAL, "Rescue stop by text", "Stopped by $guardian")
+            )
+            Log.i(TAG, "rescue stop accepted")
+        } else {
+            limiter.recordFailure(key)
+            RecoveryEventStore(context).record(
+                RecoveryEvent(EventClass.REAL, "Rescue stop failed", "Wrong PIN in a rescue text from $guardian")
+            )
+            Log.i(TAG, "rescue stop wrong PIN")
+        }
+        return true
+    }
+
     private companion object {
         const val TAG = "SmsTrigger"
+        val RESCUE_CODE = Regex("^(STOP|RESET)\\s+([0-9]{6})$", RegexOption.IGNORE_CASE)
     }
 }
