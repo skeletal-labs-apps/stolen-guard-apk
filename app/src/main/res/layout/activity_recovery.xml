@@ -61,7 +61,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:maxWidth="360dp"
-            android:text="Thank you for helping this phone get home. Please call the owner. Only their PIN can stop the alarm."
+            android:text="Thank you for helping this phone get home. Please call the owner. Only their deactivation code can stop the alarm."
             android:textColor="@color/paper"
             android:textSize="16sp" />
 
@@ -208,7 +208,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:accessibilityLiveRegion="polite"
-                android:text="Enter your 6-digit Owner PIN. Your Recovery Code won’t stop it." />
+                android:text="Enter your 6-digit deactivation code. Your trigger code won’t stop it." />
 
             <Button
                 android:id="@+id/biometric_stop_button"
@@ -226,7 +226,7 @@
                 android:layout_height="58dp"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_input"
-                android:contentDescription="Owner PIN, 6 digits"
+                android:contentDescription="deactivation code, 6 digits"
                 android:fontFamily="@font/jetbrains_mono"
                 android:gravity="center"
                 android:hint="••••••"

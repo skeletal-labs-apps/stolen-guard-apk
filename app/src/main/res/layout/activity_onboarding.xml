@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Stolen Guard · onboarding (UX pass)
-  Contract kept: every @+id, view class and default visibility is unchanged,
-  and onboarding_pages still has exactly 4 children in the same order,
-  so displayedChild / showNext() / showPrevious() logic is unaffected.
+  Stolen Guard · onboarding · matches redesign screenshots (Parts 2-4)
+  Flow: Owner Name → Trusted Contact 1 → Backup Contact → Trigger Code → Two Modes
+        → deactivation code → Deactivation → Safety Permissions → Practice Test → Ready & Armed
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -11,9 +10,9 @@
     android:background="@color/ink"
     android:orientation="vertical"
     android:paddingStart="@dimen/screen_gutter"
-    android:paddingTop="20dp"
+    android:paddingTop="16dp"
     android:paddingEnd="@dimen/screen_gutter"
-    android:paddingBottom="20dp">
+    android:paddingBottom="16dp">
 
     <!-- Top bar -->
     <LinearLayout
@@ -53,8 +52,21 @@
             android:text="Skip"
             android:textAllCaps="false"
             android:textColor="@color/paper_muted"
-            android:textSize="14sp" />
+            android:textSize="14sp"
+            android:visibility="gone" />
     </LinearLayout>
+
+    <EditText
+        android:id="@+id/hidden_input"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:alpha="0"
+        android:background="@android:color/transparent"
+        android:cursorVisible="false"
+        android:importantForAccessibility="no"
+        android:inputType="number"
+        android:maxLength="1"
+        android:textColor="@android:color/transparent" />
 
     <ViewFlipper
         android:id="@+id/onboarding_pages"
@@ -63,7 +75,7 @@
         android:layout_weight="1"
         android:accessibilityLiveRegion="polite">
 
-        <!-- ── Page 1 · What it is ── -->
+        <!-- ==================== PAGE 1 · Owner Name (Step 1 of 3) ==================== -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -74,345 +86,26 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingTop="24dp"
-                android:paddingBottom="24dp">
-
-                <FrameLayout
-                    android:layout_width="@dimen/onboarding_frame_size"
-                    android:layout_height="@dimen/onboarding_frame_size"
-                    android:layout_gravity="center_horizontal">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/bg_shield_rings" />
-
-                    <ImageView
-                        android:layout_width="@dimen/onboarding_art_size"
-                        android:layout_height="@dimen/onboarding_art_size"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/shield_mark" />
-                </FrameLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/onboarding_hero_top_margin"
-                    android:accessibilityHeading="true"
-                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
-                    android:gravity="center"
-                    android:lineSpacingMultiplier="1.05"
-                    android:text="Protection that waits quietly."
-                    android:textColor="@color/paper"
-                    android:textSize="@dimen/hero_text" />
-
-                <TextView
-                    style="@style/Text.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:lineSpacingMultiplier="1.15"
-                    android:maxWidth="340dp"
-                    android:text="Silent until you need it. One text message wakes it up." />
-            </LinearLayout>
-        </ScrollView>
-
-        <!-- ── Page 2 · How it triggers: show the actual message ── -->
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:overScrollMode="never"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingTop="24dp"
-                android:paddingBottom="24dp">
-
-                <!-- Mock SMS thread: the two commands a user will actually send -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card"
-                    android:contentDescription="Example texts: STOLEN followed by your code, or MISSING followed by your code."
-                    android:focusable="true"
-                    android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <TextView
-                        style="@style/Text.Body"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:importantForAccessibility="no"
-                        android:text="Text from any phone"
-                        android:textSize="12.5sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_input"
-                        android:fontFamily="@font/jetbrains_mono"
-                        android:importantForAccessibility="no"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="10dp"
-                        android:text="STOLEN  ••••"
-                        android:textColor="@color/gold"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        style="@style/Text.Body"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginTop="4dp"
-                        android:importantForAccessibility="no"
-                        android:text="Siren, torch and lock"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_input"
-                        android:fontFamily="@font/jetbrains_mono"
-                        android:importantForAccessibility="no"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="10dp"
-                        android:text="MISSING  ••••"
-                        android:textColor="@color/safe"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        style="@style/Text.Body"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginTop="4dp"
-                        android:importantForAccessibility="no"
-                        android:text="Calm chime to find it nearby"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/onboarding_hero_top_margin"
-                    android:accessibilityHeading="true"
-                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
-                    android:gravity="center"
-                    android:lineSpacingMultiplier="1.05"
-                    android:text="One text message starts the alarm."
-                    android:textColor="@color/paper"
-                    android:textSize="@dimen/hero_text" />
-
-                <TextView
-                    style="@style/Text.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:lineSpacingMultiplier="1.15"
-                    android:maxWidth="340dp"
-                    android:text="Then add your 4-digit code. No internet needed." />
-            </LinearLayout>
-        </ScrollView>
-
-        <!-- ── Page 3 · What setup involves: real steps, not a big "3" ── -->
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:overScrollMode="never"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingTop="24dp"
-                android:paddingBottom="24dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:accessibilityHeading="true"
-                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
-                    android:gravity="center"
-                    android:lineSpacingMultiplier="1.05"
-                    android:text="Set up in three steps."
-                    android:textColor="@color/paper"
-                    android:textSize="@dimen/hero_text" />
-
-                <TextView
-                    style="@style/Text.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center"
-                    android:text="About two minutes, start to finish." />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:background="@drawable/bg_card"
-                    android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_status_ready"
-                            android:importantForAccessibility="no"
-                            android:padding="8dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_step_code" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                style="@style/Text.SectionTitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Choose your codes" />
-
-                            <TextView
-                                style="@style/Text.Body"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="A code that starts the alarm, a PIN that stops it." />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_status_ready"
-                            android:importantForAccessibility="no"
-                            android:padding="8dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_step_access" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                style="@style/Text.SectionTitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Add extra safety steps (optional)" />
-
-                            <TextView
-                                style="@style/Text.Body"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="Optional. You can finish these later." />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_status_ready"
-                            android:importantForAccessibility="no"
-                            android:padding="8dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_step_drill" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                style="@style/Text.SectionTitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Run a Practice test" />
-
-                            <TextView
-                                style="@style/Text.Body"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="Hear it once. Know it works." />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-        </ScrollView>
-
-        <!-- ── Page 4 · Diagnostics consent: honest, optional, specific ── -->
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:overScrollMode="never"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingTop="20dp"
                 android:paddingBottom="20dp">
 
                 <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="STEP 1 OF 3" />
+
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:accessibilityHeading="true"
                     android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
                     android:lineSpacingMultiplier="1.05"
-                    android:text="Help us fix problems?"
+                    android:text="Who owns this phone?"
                     android:textColor="@color/paper"
-                    android:textSize="28sp" />
+                    android:textSize="@dimen/hero_text" />
 
                 <TextView
                     style="@style/Text.Body"
@@ -420,32 +113,561 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:lineSpacingMultiplier="1.15"
-                    android:text="Optional — the alarm works exactly the same without it." />
+                    android:maxWidth="340dp"
+                    android:text="This name will display on the recovery screen so a finder knows who to contact." />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="24dp"
                     android:background="@drawable/bg_card"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:padding="20dp">
 
                     <TextView
+                        style="@style/Text.Eyebrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="YOUR FULL NAME" />
+
+                    <EditText
+                        android:id="@+id/onboarding_owner_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_input"
+                        android:hint="Your Full Name"
+                        android:importantForAutofill="no"
+                        android:inputType="textPersonName|textCapWords"
+                        android:paddingHorizontal="16dp"
+                        android:textColor="@color/paper"
+                        android:textColorHint="@color/paper_muted" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:text="Step 1 of 3 · Owner Info"
+                    android:textColor="@color/paper_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 2 · Trusted Contact 1 (Step 2 of 3) ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="STEP 2 OF 3" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Who should a finder call?"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="The first person a finder can call. Your phone number stays hidden." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <Button
+                        android:id="@+id/onboarding_contact1_pick"
+                        style="@style/Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Choose from contacts"
+                        android:textAllCaps="false" />
+                    <TextView
+                        android:id="@+id/contact1_summary"
+                        style="@style/Text.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="What we receive"
+                        android:layout_marginTop="12dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+                    <Button
+                        android:id="@+id/contact1_manual"
+                        style="@style/Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Enter a number instead" />
+                    <LinearLayout
+                        android:id="@+id/contact1_fields"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+                        <TextView
+                            style="@style/Text.Eyebrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="CONTACT NAME" />
+
+                        <EditText
+                            android:id="@+id/onboarding_contact1_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_input"
+                            android:hint="Name"
+                            android:importantForAutofill="no"
+                            android:inputType="textPersonName|textCapWords"
+                            android:paddingHorizontal="16dp"
+                            android:textColor="@color/paper"
+                            android:textColorHint="@color/paper_muted" />
+
+                        <TextView
+                            style="@style/Text.Eyebrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="PHONE NUMBER" />
+
+                        <EditText
+                            android:id="@+id/onboarding_contact1_phone"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_input"
+                            android:hint="+1 (555) 000-0000"
+                            android:importantForAutofill="no"
+                            android:inputType="phone"
+                            android:paddingHorizontal="16dp"
+                            android:textColor="@color/paper"
+                            android:textColorHint="@color/paper_muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:text="Step 2 of 3 · Primary Contact"
+                    android:textColor="@color/paper_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 3 · Backup Contact (Step 3 of 3) ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="STEP 3 OF 3" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Who else can a finder call?"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="A second trusted person who can receive the trigger code if needed." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <Button
+                        android:id="@+id/onboarding_contact2_pick"
+                        style="@style/Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Choose from contacts"
+                        android:textAllCaps="false" />
+                    <TextView
+                        android:id="@+id/contact2_summary"
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+                    <Button
+                        android:id="@+id/contact2_manual"
+                        style="@style/Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Enter a number instead" />
+                    <LinearLayout
+                        android:id="@+id/contact2_fields"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+                        <TextView
+                            style="@style/Text.Eyebrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="CONTACT NAME" />
+
+                        <EditText
+                            android:id="@+id/onboarding_contact2_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_input"
+                            android:hint="Name"
+                            android:importantForAutofill="no"
+                            android:inputType="textPersonName|textCapWords"
+                            android:paddingHorizontal="16dp"
+                            android:textColor="@color/paper"
+                            android:textColorHint="@color/paper_muted" />
+
+                        <TextView
+                            style="@style/Text.Eyebrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="PHONE NUMBER" />
+
+                        <EditText
+                            android:id="@+id/onboarding_contact2_phone"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_input"
+                            android:hint="+1 (555) 000-0000"
+                            android:importantForAutofill="no"
+                            android:inputType="phone"
+                            android:paddingHorizontal="16dp"
+                            android:textColor="@color/paper"
+                            android:textColorHint="@color/paper_muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:text="Step 3 of 3 · Backup Contact"
+                    android:textColor="@color/paper_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 4 · Create 4-digit Trigger Code ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="YOUR TRIGGER CODE" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Create your trigger code"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="This code starts the alarm when texted with STOLEN or MISSING." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Text.Eyebrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="TRIGGER CODE (4 DIGITS)" />
+
+                        <TextView
+                            android:id="@+id/trigger_digits"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jetbrains_mono"
+                            android:importantForAccessibility="no"
+                            android:text="•  •  •  •"
+                            android:textColor="@color/paper"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:id="@+id/trigger_boxes"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+                            <TextView android:id="@+id/trigger_box_1" style="@style/Onboarding.CodeBox" android:text="_" />
+                            <TextView android:id="@+id/trigger_box_2" style="@style/Onboarding.CodeBox" android:text="_" />
+                            <TextView android:id="@+id/trigger_box_3" style="@style/Onboarding.CodeBox" android:text="_" />
+                            <TextView android:id="@+id/trigger_box_4" style="@style/Onboarding.CodeBox" android:text="_" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/Text.Eyebrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:text="ENTER IT AGAIN" />
+
+                    <LinearLayout
+                        android:id="@+id/trigger_repeat_boxes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+                        <TextView android:id="@+id/trigger_repeat_box_1" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/trigger_repeat_box_2" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/trigger_repeat_box_3" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/trigger_repeat_box_4" style="@style/Onboarding.CodeBox" android:text="_" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/trigger_error"
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Text.Eyebrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="A FRIEND TEXTS:" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_input"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/jetbrains_mono"
+                                android:importantForAccessibility="no"
+                                android:text="STOLEN 1234"
+                                android:textColor="@color/gold"
+                                android:textSize="17sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:fontFamily="@font/jetbrains_mono"
+                                android:importantForAccessibility="no"
+                                android:text="or MISSING 1234"
+                                android:textColor="@color/paper_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Keep this private. Anyone nearby can text it in an emergency."
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 5 · Two Modes (MISSING vs STOLEN) ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="TWO MODES" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="What should I text?"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="From another phone, send one of these texts to your number." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        style="@style/Text.Eyebrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Can’t find your phone nearby?" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_success_notice"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="10dp"
+                        android:id="@+id/trigger_missing_example"
+                        android:text="MISSING 1234"
                         android:textColor="@color/safe"
-                        android:textSize="13sp"
+                        android:textSize="19sp"
                         android:textStyle="bold" />
 
                     <TextView
                         style="@style/Text.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:lineSpacingExtra="4dp"
-                        android:text="When the app crashes or breaks\nDevice model and Android version\nBasic usage and approximate country"
-                        android:textColor="@color/paper" />
+                        android:layout_marginTop="10dp"
+                        android:text="Your phone rings and flashes its torch to help you find it."
+                        android:textSize="13sp" />
 
                     <View
                         android:layout_width="match_parent"
@@ -454,74 +676,709 @@
                         android:background="@color/stroke" />
 
                     <TextView
-                        android:layout_width="match_parent"
+                        style="@style/Text.Eyebrow"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="What we never receive"
-                        android:textColor="@color/danger"
-                        android:textSize="13sp"
+                        android:text="Think someone took it?" />
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_brass_notice"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="10dp"
+                        android:id="@+id/trigger_stolen_example"
+                        android:text="STOLEN 1234"
+                        android:textColor="@color/gold"
+                        android:textSize="19sp"
                         android:textStyle="bold" />
 
                     <TextView
                         style="@style/Text.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:lineSpacingExtra="4dp"
-                        android:text="Messages, codes or PINs\nContacts, GPS location or files"
-                        android:textColor="@color/paper" />
-
-                    <TextView
-                        style="@style/Text.Body"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="Only used to fix crashes and make the alarm more reliable."
-                        android:textSize="12.5sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_card"
-                    android:paddingHorizontal="18dp"
-                    android:paddingVertical="6dp">
-
-                    <Switch
-                        android:id="@+id/onboarding_statistics_switch"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="52dp"
-                        android:text="Send helpful reports"
-                        android:textColor="@color/paper"
-                        android:textSize="15.5sp" />
+                        android:layout_marginTop="10dp"
+                        android:text="Starts the stolen-phone alarm and recovery screen. With screen locking enabled, it also locks your phone."
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <TextView
                     style="@style/Text.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="16dp"
                     android:gravity="center"
-                    android:text="You can change this anytime in More."
-                    android:textSize="12.5sp" />
+                    android:lineSpacingMultiplier="1.15"
+                    android:text="The 4-digit trigger code starts the alarm. It never stops it — only your deactivation code does."
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 6 · Choose 6-digit Owner PIN ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="DEACTIVATION CODE" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Choose your deactivation code"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="Only this code stops the alarm. Keep it secret." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/shield_mark" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Text.Eyebrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="DEACTIVATION CODE (6 DIGITS)" />
+
+                        <TextView
+                            android:id="@+id/pin_digits"
+                            android:visibility="gone"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jetbrains_mono"
+                            android:importantForAccessibility="no"
+                            android:text="•  •  •  •  •  •"
+                            android:textColor="@color/paper"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:id="@+id/pin_boxes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+                        <TextView android:id="@+id/pin_box_1" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_box_2" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_box_3" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_box_4" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_box_5" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_box_6" style="@style/Onboarding.CodeBox" android:text="_" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/Text.Eyebrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ENTER IT AGAIN" />
+
+                    <LinearLayout
+                        android:id="@+id/pin_repeat_boxes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+                        <TextView android:id="@+id/pin_repeat_box_1" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_repeat_box_2" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_repeat_box_3" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_repeat_box_4" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_repeat_box_5" style="@style/Onboarding.CodeBox" android:text="_" />
+                        <TextView android:id="@+id/pin_repeat_box_6" style="@style/Onboarding.CodeBox" android:text="_" />
+                    </LinearLayout>
+
+                    <CheckBox
+                        android:id="@+id/show_deactivation_code"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:saveEnabled="false"
+                        android:text="Show deactivation code"
+                        android:textColor="@color/paper" />
+
+                    <TextView
+                        android:id="@+id/pin_error"
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@color/warning_surface"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="CRUCIAL"
+                            android:textColor="@color/gold"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="The 4-digit trigger code CANNOT stop the alarm. Only this 6-digit deactivation code stops it."
+                            android:textColor="@color/paper"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 7 · How to Stop the Alarm (Deactivation) ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="DEACTIVATION" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="How to stop the alarm"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="The 4-digit trigger code only starts it. To stop it:" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/shield_mark" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/manrope"
+                                    android:text="1. On your phone screen"
+                                    android:textColor="@color/paper"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Type your 6-digit deactivation code on the alarm screen to deactivate."
+                                    android:textColor="@color/paper_muted"
+                                    android:textSize="13sp" />
+                            </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="14dp"
+                        android:background="@color/stroke" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_contact_picker" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/manrope"
+                                    android:text="2. By text from trusted contact"
+                                    android:textColor="@color/paper"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="@font/jetbrains_mono"
+                                    android:text="From a trusted contact’s phone, text STOP, a space, then your 6-digit deactivation code."
+                                    android:textColor="@color/gold"
+                                    android:textSize="13sp" />
+                            </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Stops the siren instantly, even if the screen is locked."
+                        android:textColor="@color/paper_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.15"
+                    android:text="The 4-digit trigger code NEVER stops the alarm — it only starts it."
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 8 · Safety Permissions ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    android:id="@+id/safety_progress"
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp" />
+
+                <TextView
+                    android:id="@+id/safety_title"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="@font/fraunces"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    android:id="@+id/safety_warning"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" />
+
+                <TextView
+                    android:id="@+id/safety_directions"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:background="@drawable/bg_card"
+                    android:padding="20dp" />
+                </LinearLayout>
+            </ScrollView>
+
+        <!-- ==================== PAGE 9 · Practice Test ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="PRACTICE TEST" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Let's run a quick test"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="Hear what happens when a text arrives." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <ImageView
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/shield_mark" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:text="We will trigger a safe chime and flash the torch."
+                        android:textColor="@color/paper_muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Enter your 6-digit deactivation code anytime to stop it."
+                        android:textColor="@color/paper_muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:text="Testing takes 5 seconds. You can skip if needed."
+                        android:textColor="@color/paper_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
 
                 <Button
-                    android:id="@+id/onboarding_privacy_button"
+                    android:id="@+id/onboarding_practice_start"
+                    style="@style/Button.Primary"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="4dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:stateListAnimator="@null"
-                    android:text="Read the privacy policy"
-                    android:textAllCaps="false"
-                    android:textColor="@color/gold"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="20dp"
+                    android:text="Start practice test" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:id="@+id/onboarding_practice_skip"
+                    android:text="Skip test"
+                    android:textColor="@color/paper_muted"
                     android:textSize="14sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 10 · Ready & Armed Success ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="READY &amp; ARMED SUCCESS" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Stolen Guard is ready"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="Your phone is now armed and waiting quietly." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <ImageView
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/shield_mark" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_success_notice"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp"
+                        android:text="ARMED &amp; OFFLINE"
+                        android:textColor="@color/gold"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:text="Text STOLEN or MISSING + your code from any phone to activate."
+                        android:textColor="@color/paper_muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Silent until you need it."
+                        android:textColor="@color/paper_muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PAGE 11 · Home / Add Recovery Contacts ==================== -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp">
+
+                <TextView
+                    style="@style/Text.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="ADD RECOVERY CONTACTS" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces" android:fontVariationSettings="'opsz' 100, 'wght' 600, 'SOFT' 0, 'WONK' 0"
+                    android:lineSpacingMultiplier="1.05"
+                    android:text="Ready to finish setup"
+                    android:textColor="@color/paper"
+                    android:textSize="@dimen/hero_text" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="340dp"
+                    android:text="Save your codes and recovery contacts." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <ImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/shield_mark" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="2 recovery contacts ready"
+                        android:textColor="@color/paper"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="A finder can use the recovery screen to reach your contacts."
+                        android:textColor="@color/paper_muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/onboarding_add_contacts"
+                    style="@style/Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="20dp"
+                    android:text="Finish setup" />
+
             </LinearLayout>
         </ScrollView>
     </ViewFlipper>
 
-    <!-- Progress dots: decorative; page changes are announced via the flipper's live region -->
+    <!-- Progress dots -->
     <TextView
         android:id="@+id/onboarding_indicator"
         android:layout_width="match_parent"
@@ -530,7 +1387,7 @@
         android:gravity="center"
         android:importantForAccessibility="no"
         android:letterSpacing="0.3"
-        android:text="●  ○  ○  ○"
+        android:text="●  ○  ○  ○  ○  ○  ○  ○  ○  ○  ○"
         android:textColor="@color/gold"
         android:textSize="12sp" />
 

@@ -181,10 +181,6 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.save_helpers_button).setOnClickListener { saveHelpers() }
         changeCodesButton.setOnClickListener { revealSetupForm() }
         navItems.forEachIndexed { index, item -> item.setOnClickListener { showPage(index) } }
-        findViewById<Button>(R.id.open_protection_button).setOnClickListener {
-            showPage(PAGE_PROTECTION)
-            selectProtectionStep(2)
-        }
         armedSwitch.setOnCheckedChangeListener { _, checked ->
             if (!refreshing && repository.isConfigured && repository.isArmed != checked) {
                 repository.setArmed(checked)
@@ -210,6 +206,7 @@ class MainActivity : Activity() {
         buildSettingsPage()
         findViewById<Button>(R.id.about_app_button).setOnClickListener { showAboutPage() }
         findViewById<Button>(R.id.about_back_button).setOnClickListener { showPage(PAGE_MORE) }
+        findViewById<Button>(R.id.more_back_button).setOnClickListener { showPage(PAGE_HOME) }
         findViewById<Button>(R.id.update_centre_button).setOnClickListener { showUpdateCentre() }
         findViewById<Button>(R.id.share_app_button).setOnClickListener { shareApp() }
         bindAnonymousStatistics()
@@ -233,7 +230,9 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.device_details_text).text = "Android ${Build.VERSION.RELEASE}  ·  API ${Build.VERSION.SDK_INT}"
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName
         findViewById<TextView>(R.id.version_text).text = "Version $versionName" + if (BuildConfig.INTERNAL_TEST_BUILD) "  ·  Internal Test Only" else ""
-        findViewById<TextView>(R.id.release_channel_text).text = "Android 8.0+" + if (BuildConfig.INTERNAL_TEST_BUILD) "  ·  Internal Test Only" else "  ·  Direct release"
+        val country = java.util.Locale.getDefault().displayCountry.takeIf { it.isNotBlank() }
+        findViewById<TextView>(R.id.release_channel_text).text =
+            listOfNotNull("Android 8.0+", country, if (BuildConfig.INTERNAL_TEST_BUILD) "Internal Test Only" else null).joinToString("  ·  ")
         bindProtectionAccordion()
         bindActivityFilters()
         renderGuardians()
@@ -247,7 +246,7 @@ class MainActivity : Activity() {
     private fun showAndroidLimits() {
         AlertDialog.Builder(this)
             .setTitle("What your phone allows")
-            .setMessage("Stolen Guard can hear a text message while the phone is on, even in the background. Your phone does not let normal apps turn mobile data on by themselves, stop the phone from turning off, or bring back a phone that was reset to factory settings. Wi-Fi controls also change between phone brands.\n\nIf the alarm screen ever fails to appear or traps you, there is a last-resort exit: a guardian or recovery contact can text STOP followed by your 6-digit PIN (for example: STOP 123456) from their phone, and the alarm stops — no screen needed. Unlocking your phone is never blocked; only silencing the alarm is.")
+            .setMessage("Stolen Guard can hear a text message while the phone is on, even in the background. Your phone does not let normal apps turn mobile data on by themselves, stop the phone from turning off, or bring back a phone that was reset to factory settings. Wi-Fi controls also change between phone brands.\n\nIf the alarm screen ever fails to appear or traps you, there is a last-resort exit: a guardian or recovery contact can text STOP followed by your 6-digit deactivation code (for example: STOP 123456) from their phone, and the alarm stops — no screen needed. Unlocking your phone is never blocked; only silencing the alarm is.")
             .setPositiveButton("Understood", null)
             .show().also(::styleDialog)
     }
@@ -588,13 +587,9 @@ class MainActivity : Activity() {
             setOnClickListener { openProtectionStep = -1; applyProtectionAccordion() }
         }
         protectionColumn.addView(protectionBack, protectionColumn.indexOfChild(findViewById(R.id.codes_section)))
-        val headers = listOf(
-            findViewById<TextView>(R.id.codes_section_header) to "Codes and alarm settings  →",
-            findViewById<TextView>(R.id.contacts_section_header) to "Recovery contacts and Guardians  →",
-            findViewById<TextView>(R.id.safeguards_section_header) to "Phone safety steps  →",
-        )
-        headers.forEachIndexed { index, (header, label) ->
-            header.text = label
+        val headers = listOf(R.id.codes_section_header, R.id.contacts_section_header, R.id.safeguards_section_header)
+        headers.forEachIndexed { index, id ->
+            val header = findViewById<TextView>(id)
             header.setOnClickListener { selectProtectionStep(index) }
             (header.parent as View).setOnClickListener { if (openProtectionStep == -1) selectProtectionStep(index) }
         }
@@ -647,10 +642,14 @@ class MainActivity : Activity() {
         settingsPage = scroll
         val entry = Button(this).apply {
             text = "Settings  →"; isAllCaps = false
-            setBackgroundResource(R.drawable.bg_secondary_button); setTextColor(getColor(R.color.paper))
+            setCompoundDrawablesWithIntrinsicBounds(R.drawable.sg_icon_settings, 0, 0, 0)
+            compoundDrawablePadding = (16 * resources.displayMetrics.density).toInt()
+            setBackgroundResource(R.drawable.bg_showcase_card); setTextColor(getColor(R.color.paper))
+            minHeight = (64 * resources.displayMetrics.density).toInt()
             setOnClickListener { pages.forEach { it.visibility = View.GONE }; findViewById<View>(R.id.about_page)?.visibility = View.GONE; settingsPage.visibility = View.VISIBLE; currentPage = PAGE_SETTINGS; settingsPage.animateSmoothReveal(260L) }
         }
         more.addView(entry, 3)
+        findViewById<View>(R.id.more_settings_icon).setOnClickListener { entry.performClick() }
         val disclosure = findViewById<RadioGroup>(R.id.contact_disclosure_group)
         val parent = disclosure.parent as LinearLayout
         val label = parent.getChildAt(parent.indexOfChild(disclosure) - 1)
@@ -662,6 +661,7 @@ class MainActivity : Activity() {
     private fun selectProtectionStep(step: Int) {
         openProtectionStep = step
         applyProtectionAccordion(animate = true)
+        findViewById<android.widget.ScrollView>(R.id.protection_page).scrollTo(0, 0)
     }
 
     private fun applyProtectionAccordion(animate: Boolean = false) {
@@ -671,15 +671,40 @@ class MainActivity : Activity() {
             findViewById<LinearLayout>(R.id.contacts_section),
             findViewById<LinearLayout>(R.id.safeguards_section),
         )
+        val overview = openProtectionStep == -1
+        val column = sections.first().parent as LinearLayout
+        findViewById<TextView>(R.id.protection_status_text).text = when {
+            repository.isRecoveryActive -> "Alarm is active"
+            repository.isArmed -> "Protection active"
+            else -> "Protection is off"
+        }
+        for (i in 0 until column.indexOfChild(protectionBack)) {
+            column.getChildAt(i).visibility = if (overview) View.VISIBLE else View.GONE
+        }
+        val contacts = repository.recoveryContacts
+        val count = listOf(contacts.contactOnePhone, contacts.contactTwoPhone).count { it.isNotBlank() }
+        val summaries = listOf(
+            if (repository.isConfigured) "ALARM READY" else "SET UP YOUR CODES",
+            if (count == 1) "1 RECOVERY CONTACT" else "$count RECOVERY CONTACTS",
+            "PHONE SAFETY"
+        )
+        val titles = listOf("Codes and alarm sounds", "People a finder can call", "Phone safety settings")
         sections.forEachIndexed { index, section ->
             val expanded = index == openProtectionStep
+            val header = section.getChildAt(1) as TextView
+            header.text = titles[index] + if (overview) "   ›" else ""
+            header.isClickable = overview
+            header.isFocusable = overview
+            section.isClickable = overview
+            (section.getChildAt(0) as TextView).text = if (overview) summaries[index] else "PROTECTION"
+            section.minimumHeight = if (overview) (132 * resources.displayMetrics.density).toInt() else 0
             section.visibility = if (openProtectionStep == -1 || expanded) View.VISIBLE else View.GONE
             for (childIndex in 2 until section.childCount) {
                 val child = section.getChildAt(childIndex)
                 if (child.id == R.id.contact_disclosure_group || (index == 1 && childIndex == section.indexOfChild(findViewById(R.id.contact_disclosure_group)) - 1)) { child.visibility = View.GONE; continue }
                 if (index == 0 && (child.id == R.id.setup_form || child.id == R.id.change_codes_button)) {
                     child.visibility = if (!expanded) View.GONE else if (child.id == R.id.setup_form && repository.isConfigured && !editingCodes) View.GONE else if (child.id == R.id.change_codes_button && (!repository.isConfigured || editingCodes)) View.GONE else View.VISIBLE
-                } else child.visibility = if (expanded && (child.id != R.id.full_screen_button || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)) View.VISIBLE else View.GONE
+                } else child.visibility = if ((expanded || childIndex == 2) && (child.id != R.id.full_screen_button || Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)) View.VISIBLE else View.GONE
             }
             if (expanded && animate) {
                 section.alpha = 0.7f
@@ -756,17 +781,50 @@ class MainActivity : Activity() {
         container.removeAllViews()
         val formatter = SimpleDateFormat("dd MMM · HH:mm", Locale.getDefault())
         events.forEach { event ->
-            container.addView(TextView(this).apply {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
                 setBackgroundResource(R.drawable.bg_card)
-                val padding = (18 * resources.displayMetrics.density).toInt()
+                val padding = (14 * resources.displayMetrics.density).toInt()
                 setPadding(padding, padding, padding, padding)
-                setTextColor(getColor(R.color.paper))
-                textSize = 14f
-                text = "${event.eventClass.name}  ·  ${event.title}\n${event.detail}  ·  ${formatter.format(Date(event.timestamp))}"
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = (10 * resources.displayMetrics.density).toInt()
                 }
-            })
+            }
+            val icon = TextView(this).apply {
+                gravity = Gravity.CENTER
+                textSize = 18f
+                text = when (event.eventClass) {
+                    EventClass.REAL -> "!"
+                    EventClass.DRILL -> "≋"
+                    EventClass.SAFEGUARD -> "✓"
+                }
+                setTextColor(getColor(if (event.eventClass == EventClass.SAFEGUARD) R.color.safe else R.color.gold))
+                setBackgroundResource(if (event.eventClass == EventClass.SAFEGUARD) R.drawable.bg_status_ready else R.drawable.bg_brass_notice)
+                layoutParams = LinearLayout.LayoutParams((42 * resources.displayMetrics.density).toInt(), (42 * resources.displayMetrics.density).toInt())
+            }
+            val copy = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding((12 * resources.displayMetrics.density).toInt(), 0, 0, 0)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val type = TextView(this).apply {
+                text = "${event.eventClass.name}  ·  ${event.title}"
+                setTextColor(getColor(if (event.eventClass == EventClass.SAFEGUARD) R.color.safe else R.color.gold))
+                textSize = 12f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            val detail = TextView(this).apply {
+                text = "${event.detail}  ·  ${formatter.format(Date(event.timestamp))}"
+                setTextColor(getColor(R.color.paper_muted))
+                textSize = 12f
+                setPadding(0, (4 * resources.displayMetrics.density).toInt(), 0, 0)
+            }
+            copy.addView(type)
+            copy.addView(detail)
+            card.addView(icon)
+            card.addView(copy)
+            container.addView(card)
         }
     }
 
@@ -994,12 +1052,12 @@ class MainActivity : Activity() {
         val currentPinInput = findViewById<EditText>(R.id.current_pin_input)
         when {
             !trigger.matches(Regex("[0-9]{4}")) -> toast("Type exactly 4 numbers for your secret code")
-            !stopPin.matches(Regex("[0-9]{6}")) -> toast("Use exactly six digits for the Owner PIN")
-            editingCodes && !repository.stopPinMatches(currentPinInput.text.toString().toCharArray()) -> currentPinInput.error = "Enter your current Owner PIN"
+            !stopPin.matches(Regex("[0-9]{6}")) -> toast("Use exactly six digits for the deactivation code")
+            editingCodes && !repository.stopPinMatches(currentPinInput.text.toString().toCharArray()) -> currentPinInput.error = "Enter your current deactivation code"
             else -> {
                 AlertDialog.Builder(this)
                     .setTitle(if (editingCodes) "Change both codes?" else "Save your codes?")
-                    .setMessage("From now on, the text must end with $trigger. Keep your 6-digit PIN secret — it is the only thing that stops the alarm.")
+                    .setMessage("From now on, the text must end with $trigger. Keep your 6-digit deactivation code secret — it is the only thing that stops the alarm.")
                     .setPositiveButton("Yes, save them") { _, _ ->
                         if (editingCodes && codeChangeWaitMillis() > 0) {
                             toast("Codes can be changed once every 3 days")
@@ -1030,7 +1088,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.current_pin_input).visibility = View.VISIBLE
         findViewById<TextView>(R.id.code_change_note).apply {
             visibility = View.VISIBLE
-            text = if (repository.codesChangedAt == 0L) "Please double-check your new 4-digit code."
+            text = if (repository.codesChangedAt == 0L) "Please double-check your new 4-digit trigger code."
             else "Last changed ${SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(repository.codesChangedAt))}. Changing it means the old code your friends know will stop working."
         }
         changeCodesButton.visibility = View.GONE
@@ -1076,13 +1134,13 @@ class MainActivity : Activity() {
         refreshing = true
         when {
             repository.isRecoveryActive -> setStatus("The alarm is ringing.")
-            repository.isArmed -> setStatus("Your guard is on.")
+            repository.isArmed -> setStatus("Protection is on")
             repository.isConfigured -> setStatus("Stolen Guard is off right now.")
             else -> setStatus("Let’s get you ready.")
         }
         findViewById<TextView>(R.id.hero_subtitle).text = when {
             repository.isRecoveryActive -> "The alarm is on."
-            repository.isArmed -> "Anyone can text your phone to make it ring."
+            repository.isArmed -> "Send MISSING or STOLEN with your trigger code from another phone."
             repository.isConfigured -> "Tap below to turn protection on."
             else -> "Finish setting up — open Protection below."
         }
@@ -1101,7 +1159,13 @@ class MainActivity : Activity() {
     }
 
     private fun setStatus(title: String) {
-        heroTitle.text = title
+        val text = android.text.SpannableString(title)
+        if (title == "Protection is on") {
+            text.setSpan(android.text.style.ForegroundColorSpan(getColor(R.color.gold)), 14, title.length, 0)
+        }
+        heroTitle.text = text
+        findViewById<View>(R.id.home_status_chip).visibility =
+            if (repository.isArmed && !repository.isRecoveryActive) View.VISIBLE else View.GONE
     }
 
     private fun refreshReadiness() {
@@ -1125,7 +1189,7 @@ class MainActivity : Activity() {
             Triple(R.id.device_admin_button, "Lock the screen", checks[3].second),
             Triple(R.id.dnd_button, "Sound even on silent", checks[5].second),
             Triple(R.id.full_screen_button, "Show over the lock screen", checks[4].second),
-            Triple(R.id.battery_button, "Keep working to save battery", checks[6].second),
+            Triple(R.id.battery_button, "Run in the background", checks[6].second),
         ).forEach { (id, label, ready) ->
             findViewById<Button>(id).apply {
                 text = "${if (ready) "✓ Ready" else "Set up →"}  ·  $label"
@@ -1156,20 +1220,47 @@ class MainActivity : Activity() {
             RecoveryEventStore(this).record(RecoveryEvent(EventClass.SAFEGUARD, "Phone safety updated", "$readyCount of ${checks.size} safety steps ready"))
         }
         repository.saveGuardHealthSignature(signature)
-        findViewById<GuardRingView>(R.id.guard_ring).readyCount = readyCount
-        val level = when {
-            readyCount == checks.size -> "Fortress"
-            readyCount >= 4 -> "Strong"
-            else -> "Basic"
+        readinessSummary.text = "$readyCount of ${checks.size} safety checks ready"
+        findViewById<TextView>(R.id.safety_detail_status).apply {
+            text = if (readyCount == checks.size) "Ready · all safety checks active" else "$readyCount of ${checks.size} safety checks ready"
+            setTextColor(getColor(if (readyCount == checks.size) R.color.safe else R.color.paper))
         }
-        readinessSummary.text = "$level · $readyCount of ${checks.size} ready"
         val nextCard = findViewById<View>(R.id.next_action_card)
-        if (readyCount == checks.size) {
-            nextCard.visibility = View.GONE
-        } else {
-            nextCard.visibility = View.VISIBLE
-            findViewById<TextView>(R.id.next_action_label).text = "NEXT · ABOUT 20 SECONDS"
-            findViewById<TextView>(R.id.next_action_detail).text = "Enable ${checks.first { !it.second }.first}"
+        val missing = checks.indexOfFirst { !it.second }
+        val needsRepair = repository.isArmed && !repository.isRecoveryActive && missing >= 0
+        findViewById<View>(R.id.home_status_chip).visibility =
+            if (repository.isArmed && !repository.isRecoveryActive && missing < 0) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.protection_status_text).text = when {
+            repository.isRecoveryActive -> "Alarm active"
+            !repository.isArmed -> "Protection off"
+            missing < 0 -> "Protection active"
+            else -> "Protection needs attention"
+        }
+        nextCard.visibility = if (needsRepair) View.VISIBLE else View.GONE
+        if (needsRepair) {
+            val (status, explanation, action) = when (missing) {
+                0 -> Triple("Emergency texts are off", "Allow SMS so your phone can receive trigger texts.", "Turn texts back on")
+                1 -> Triple("The alert torch is off", "Camera access lets Stolen Guard flash the torch.", "Allow torch access")
+                2 -> Triple("Alert notifications are off", "Allow notifications so recovery alerts can appear.", "Allow notifications")
+                3 -> Triple("Automatic screen locking is off", "Allow Stolen Guard to lock the screen when a STOLEN text arrives.", "Set up screen locking")
+                4 -> Triple("Lock-screen alerts are off", "Allow the recovery screen to appear over the lock screen.", "Allow lock-screen alerts")
+                5 -> Triple("Do Not Disturb can silence the alarm", "Allow Stolen Guard to sound the alarm during Do Not Disturb.", "Allow alarm sound")
+                else -> Triple("Background protection is limited", "Battery saving may interrupt Stolen Guard.", "Set up battery access")
+            }
+            setStatus(status)
+            findViewById<TextView>(R.id.hero_subtitle).text = explanation
+            findViewById<Button>(R.id.open_protection_button).apply {
+                text = action
+                setOnClickListener {
+                    when (missing) {
+                        in 0..2 -> requestCorePermissions()
+                        3 -> requestDeviceAdmin()
+                        4 -> requestFullScreenAccess()
+                        5 -> requestDoNotDisturbAccess()
+                        else -> requestBatteryExemption()
+                    }
+                }
+            }
         }
     }
 
@@ -1244,7 +1335,7 @@ class MainActivity : Activity() {
         val message = TextView(this).apply {
             setPadding(56, 12, 56, 8)
             textSize = 17f
-            text = "Starting in 5 seconds. Remember your 6-digit PIN."
+            text = "Starting in 5 seconds. Remember your 6-digit deactivation code."
         }
         val dialog = AlertDialog.Builder(this)
             .setTitle("Practice ${mode.name}")
@@ -1253,7 +1344,7 @@ class MainActivity : Activity() {
             .create()
         val timer = object : CountDownTimer(5_000, 1_000) {
             override fun onTick(remaining: Long) {
-                message.text = "Starting in ${(remaining + 999) / 1_000} seconds. Remember your 6-digit PIN."
+                message.text = "Starting in ${(remaining + 999) / 1_000} seconds. Remember your 6-digit deactivation code."
             }
             override fun onFinish() {
                 if (!dialog.isShowing) return

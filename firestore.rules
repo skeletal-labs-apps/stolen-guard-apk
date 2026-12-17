@@ -18,7 +18,19 @@ service cloud.firestore {
         && request.resource.data.device is string
         && request.resource.data.device.size() <= 100
         && request.resource.data.created_at == request.time;
-      allow read, update, delete: if false;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /analytics_events/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
   }
+}
+
+function isAdmin() {
+  return request.auth != null
+      && request.auth.token.email != null
+      && (request.auth.token.email.matches('.*@skeletallabs\\.com')
+          || request.auth.token.email == 'godwinbusiness2019@gmail.com');
 }

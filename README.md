@@ -4,7 +4,7 @@ Android anti-theft alarm triggered by an SMS containing the owner's recovery cod
 
 ## Technical direction
 
-- Native Android: Kotlin + Jetpack Compose
+- Native Android: Kotlin + XML layouts (View system)
 - One recovery path from any sender: `STOLEN ####`
 - Offline SMS trigger
 - Full-screen alarm, maximum alarm-stream volume, vibration, and torch flashing
@@ -17,4 +17,4 @@ An ordinary Android application cannot enable Wi-Fi on modern Android or enable 
 
 ## Status
 
-An internal debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`. Command authorization unit tests pass. The APK has not yet completed real-device SMS, locked-screen, audio, torch, or Device Administrator testing and must not be described as production-ready.
+An internal debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`. Command authorization unit tests pass. Real-device testing completed on Samsung (trigger, unlock, PIN stop, reboot). Boot persistence is enabled.

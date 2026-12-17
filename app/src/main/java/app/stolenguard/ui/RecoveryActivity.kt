@@ -83,17 +83,17 @@ class RecoveryActivity : Activity() {
             pinInput.text.clear()
             if (repository.stopPinMatches(candidate)) {
                 limiter.clear()
-                stopRecovery(repository, "PIN accepted — alarm stopped")
+                stopRecovery(repository, "Deactivation code accepted — alarm stopped")
             } else {
                 limiter.recordFailure()
                 RecoveryEventStore(this).record(
                     RecoveryEvent(
                         if (repository.isRecoveryDrill) EventClass.DRILL else EventClass.REAL,
-                        "Wrong PIN typed",
+                        "Incorrect deactivation code typed",
                         "The alarm keeps ringing",
                     ),
                 )
-                toast("Wrong PIN — try again")
+                toast("Incorrect deactivation code — try again")
             }
         }
     }
@@ -107,7 +107,7 @@ class RecoveryActivity : Activity() {
                 BiometricPrompt.Builder(this@RecoveryActivity)
                     .setTitle("Stop the nearby ringing")
                     .setSubtitle("Confirm that you found your phone")
-                    .setNegativeButton("Use my PIN instead", mainExecutor) { _, _ -> }
+                    .setNegativeButton("Use my deactivation code", mainExecutor) { _, _ -> }
                     .build()
                     .authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
                         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
@@ -139,12 +139,12 @@ class RecoveryActivity : Activity() {
         findViewById<TextView>(R.id.recovery_status).text = if (missing) "MISSING SEARCH ACTIVE" else "RECOVERY ACTIVE"
         findViewById<TextView>(R.id.recovery_title).text = if (missing) "Your phone is ringing." else "This phone is lost."
         findViewById<TextView>(R.id.recovery_message).text = if (missing) {
-            "Listen for the ringing and watch for the flashing light. When you find the phone, type your 6-digit PIN."
+            "Listen for the ringing and watch for the flashing light. When you find the phone, type your 6-digit deactivation code."
         } else {
-            "Thank you for helping this phone get home. Please call the owner. The alarm won’t stop until the owner types their PIN."
+            "Thank you for helping this phone get home. Please call the owner. The alarm won’t stop until the owner types their deactivation code."
         }
         findViewById<TextView>(R.id.recovery_auth_title).text = if (missing) "Found it?" else "Owner? Unlock"
-        findViewById<TextView>(R.id.recovery_auth_message).text = "Type your 6-digit PIN to stop it. Your 4-digit code can’t stop it — it only starts it."
+        findViewById<TextView>(R.id.recovery_auth_message).text = "Type your 6-digit deactivation code to stop it. Your 4-digit trigger code can’t stop it — it only starts it."
     }
 
     private fun bindRecoveryContacts(repository: ProtectionRepository) {

@@ -54,13 +54,11 @@ class ProtectionRepository(context: Context) {
         RecoveryMode.valueOf(raw ?: RecoveryMode.STOLEN.name)
     }.getOrDefault(RecoveryMode.STOLEN)
     val isRecoveryDrill get() = preferences.getBoolean(KEY_RECOVERY_DRILL, false)
-    // Reboot persistence (alarm resumes after power-off) is OFF by default
-    // until the owner confirms on their own phone that unlock + PIN stop
-    // work peacefully. Mirrored to device-protected storage like the
-    // recovery-active flag so locked-boot reads can honour it.
+    // Reboot persistence (alarm resumes after power-off) is ON by default
+    // once Samsung unlock + PIN stop was confirmed working during testing.
     val bootPersistenceEnabled get() =
-        preferences.getBoolean(KEY_BOOT_PERSISTENCE, false) ||
-            (dpPreferences?.getBoolean(KEY_BOOT_PERSISTENCE, false) ?: false)
+        preferences.getBoolean(KEY_BOOT_PERSISTENCE, true) ||
+            (dpPreferences?.getBoolean(KEY_BOOT_PERSISTENCE, true) ?: false)
     fun saveBootPersistenceEnabled(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_BOOT_PERSISTENCE, enabled).apply()
         dpPreferences?.edit()?.putBoolean(KEY_BOOT_PERSISTENCE, enabled)?.apply()
@@ -158,7 +156,7 @@ class ProtectionRepository(context: Context) {
         )).firstOrNull { (_, number) -> normalizeSender(number).takeLast(8) == normalized.takeLast(8) }?.first?.takeIf(String::isNotBlank)
     }
 
-    fun saveConfiguration(triggerCode: CharArray, stopPin: CharArray) {
+    fun saveConfiguration(triggerCode: CharArray, stopPin: CharArray, armed: Boolean = true) {
         require(triggerCode.size == 4 && triggerCode.all(Char::isDigit))
         require(stopPin.size == 6 && stopPin.all(Char::isDigit))
         val triggerSalt = randomSalt()
@@ -169,7 +167,7 @@ class ProtectionRepository(context: Context) {
             .putString(KEY_TRIGGER_HASH, encode(derive(triggerCode, triggerSalt)))
             .putString(KEY_STOP_SALT, encode(stopSalt))
             .putString(KEY_STOP_HASH, encode(derive(stopPin, stopSalt)))
-            .putBoolean(KEY_ARMED, true)
+            .putBoolean(KEY_ARMED, armed)
             .putLong(KEY_CODES_CHANGED_AT, System.currentTimeMillis())
             .apply()
         triggerCode.fill('\u0000')
@@ -249,7 +247,7 @@ class ProtectionRepository(context: Context) {
         private const val KEY_ADAPTIVE_RECOVERY_REVIEWED = "adaptive_recovery_reviewed"
         private const val KEY_SETUP_REMINDER_AFTER = "setup_reminder_after"
         private const val KEY_LIGHT_MODE = "light_mode"
-    private const val KEY_CONTACTS_PROMPT_SKIPPED = "contacts_prompt_skipped"
+        private const val KEY_CONTACTS_PROMPT_SKIPPED = "contacts_prompt_skipped"
         private const val KEY_CODES_CHANGED_AT = "codes_changed_at"
         private const val KEY_OWNER_NAME = "owner_name"
         private const val KEY_OWNER_PHONE = "owner_phone"

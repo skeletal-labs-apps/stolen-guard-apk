@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Stolen Guard · Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #050507; color: #f5f1e8; font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; }
+        a { color: #c39a55; text-decoration: none; }
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+        nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-bottom: 1px solid rgba(28,28,38,0.5); backdrop-filter: blur(24px); background: rgba(5,5,7,0.65); }
+        nav .container { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+        .brand span { color: #c39a55; }
+        .nav-links { display: flex; gap: 32px; list-style: none; align-items: center; }
+        .nav-links a { color: #aeb7c2; font-size: 15px; font-weight: 500; }
+        .nav-links a:hover { color: #f5f1e8; }
+        .btn-signout { background: #c39a55; color: #16110a; padding: 8px 20px; border-radius: 10px; font-weight: 800; font-size: 14px; }
+        .hero { padding: 120px 28px 60px; text-align: center; }
+        .hero h1 { font-family: 'Fraunces', Georgia, serif; font-size: clamp(36px, 6vw, 56px); margin-bottom: 16px; letter-spacing: -.02em; }
+        .hero p { color: #aeb7c2; font-size: 17px; }
+        .card { background: rgba(17,17,24,0.5); border: 1px solid rgba(28,28,38,0.5); border-radius: 28px; padding: 40px 32px; margin-bottom: 32px; backdrop-filter: blur(16px); }
+        .card h2 { font-family: 'Fraunces', Georgia, serif; font-size: 24px; margin-bottom: 20px; letter-spacing: -0.01em; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; color: #aeb7c2; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; padding-bottom: 12px; font-weight: 700; }
+        td { padding: 12px 8px; border-bottom: 1px solid rgba(28,28,38,0.3); font-size: 14px; color: #f5f1e8; }
+        tr:last-child td { border-bottom: none; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(195,154,85,0.15); border: 1px solid #c39a55; border-radius: 100px; font-size: 11px; font-weight: 800; color: #c39a55; text-transform: uppercase; letter-spacing: 0.1em; }
+        .empty { color: #aeb7c2; font-style: italic; padding: 40px; text-align: center; }
+        .signin-card { max-width: 400px; margin: 60px auto; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 6px; color: #aeb7c2; font-size: 14px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(28,28,38,0.5); border-radius: 12px; color: #f5f1e8; font-size: 16px; }
+        .form-group input:focus { outline: none; border-color: #c39a55; }
+        .btn-primary { background: #c39a55; color: #16110a; width: 100%; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; }
+        .btn-primary:hover { opacity: 0.9; }
+        .error { color: #eab5a3; font-size: 14px; margin-top: 12px; display: none; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px; }
+        .stat-card { background: rgba(17,17,24,0.4); border: 1px solid rgba(28,28,38,0.5); border-radius: 20px; padding: 24px; }
+        .stat-value { font-family: 'Fraunces', Georgia, serif; font-size: 32px; font-weight: 900; color: #c39a55; }
+        .stat-label { color: #aeb7c2; font-size: 13px; margin-top: 4px; }
+        .loading { color: #aeb7c2; font-style: italic; padding: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <div class="brand">
+                <span>Stolen<span style="color:var(--gold, #c39a55)">Guard</span></span>
+            </div>
+            <div id="authActions" style="display:none;">
+                <span id="userEmail" style="color:#aeb7c2;font-size:14px;margin-right:16px;"></span>
+                <button class="btn-signout" id="btnSignout">Sign out</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="signinView" class="hero signin-card">
+        <h1>Admin Sign In</h1>
+        <p>Stolen Guard administrator access</p>
+            <div class="card">
+                <h2>Sign in with Google</h2>
+                <div id="signinError" class="error"></div>
+                <button class="btn-primary" id="btnSignin">Continue with Google</button>
+                <p style="margin-top:14px;color:#aeb7c2;font-size:13px;">
+                    Only @skeletallabs.com accounts can access the admin dashboard.
+                </p>
+            </div>
+    </div>
+
+    <div id="adminView" style="display:none;">
+        <div class="hero">
+            <h1>Admin Dashboard</h1>
+            <p>Stolen Guard · Support submissions and analytics</p>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="statSubmissions">–</div>
+                <div class="stat-label">Support Submissions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statEvents">–</div>
+                <div class="stat-label">Analytics Events</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Support Submissions</h2>
+            <div id="submissionsLoading" class="loading">Loading…</div>
+            <table id="submissionsTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>Created</th>
+                        <th>Category</th>
+                        <th>Contact</th>
+                        <th>Device</th>
+                        <th>App Version</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody id="submissionsBody"></tbody>
+            </table>
+            <div id="submissionsEmpty" class="empty" style="display:none;">No support submissions.</div>
+        </div>
+
+        <div class="card">
+            <h2>Analytics Events</h2>
+            <div id="eventsLoading" class="loading">Loading…</div>
+            <table id="eventsTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Event</th>
+                        <th>Device</th>
+                        <th>Country</th>
+                    </tr>
+                </thead>
+                <tbody id="eventsBody"></tbody>
+            </table>
+            <div id="eventsEmpty" class="empty" style="display:none;">No analytics events.</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, Timestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3TMWgZzLKTOtKY42Z0KtIAy_lif4SSzo",
+            authDomain: "stolen-guard.firebaseapp.com",
+            projectId: "stolen-guard",
+            storageBucket: "stolen-guard.firebasestorage.app",
+            messagingSenderId: "637830184455",
+            appId: "1:637830184455:android:1fcf2f0a67f46fd27074a2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        const signinView = document.getElementById('signinView');
+        const adminView = document.getElementById('adminView');
+        const authActions = document.getElementById('authActions');
+        const userEmailEl = document.getElementById('userEmail');
+        const signinError = document.getElementById('signinError');
+
+        function showAdmin() {
+            signinView.style.display = 'none';
+            adminView.style.display = 'block';
+            authActions.style.display = 'block';
+        }
+        function showSignin() {
+            signinView.style.display = 'block';
+            adminView.style.display = 'none';
+            authActions.style.display = 'none';
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email && (
+                user.email.endsWith('@skeletallabs.com') ||
+                user.email === 'godwinbusiness2019@gmail.com'
+            )) {
+                userEmailEl.textContent = user.email;
+                showAdmin();
+                loadData();
+            } else {
+                signOut(auth);
+                showSignin();
+            }
+        });
+
+        document.getElementById('btnSignin').addEventListener('click', async () => {
+            signinError.style.display = 'none';
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (e) {
+                signinError.textContent = e.message;
+                signinError.style.display = 'block';
+            }
+        });
+
+        document.getElementById('btnSignout').addEventListener('click', () => {
+            signOut(auth);
+        });
+
+        function fmtDate(ts) {
+            if (!ts) return '–';
+            const d = ts.toDate ? ts.toDate() : new Date(ts);
+            return d.toISOString().slice(0, 16).replace('T', ' ');
+        }
+
+        function loadData() {
+            // Support submissions
+            const subQ = query(collection(db, 'support_submissions'), orderBy('created_at', 'desc'));
+            const unsubSub = onSnapshot(subQ, (snap) => {
+                const tbody = document.getElementById('submissionsBody');
+                const table = document.getElementById('submissionsTable');
+                const loading = document.getElementById('submissionsLoading');
+                const empty = document.getElementById('submissionsEmpty');
+                document.getElementById('statSubmissions').textContent = snap.size;
+                tbody.innerHTML = '';
+                if (snap.empty) {
+                    table.style.display = 'none';
+                    empty.style.display = 'block';
+                    loading.style.display = 'none';
+                    return;
+                }
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${fmtDate(d.created_at)}</td>
+                        <td><span class="badge">${d.category}</span></td>
+                        <td>${d.contact || '–'}</td>
+                        <td>${d.device || '–'}</td>
+                        <td>${d.app_version || '–'}</td>
+                        <td>${d.message || '–'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                table.style.display = 'table';
+                empty.style.display = 'none';
+                loading.style.display = 'none';
+            });
+
+            // Analytics events
+            const evtQ = query(collection(db, 'analytics_events'), orderBy('created_at', 'desc'));
+            const unsubEvt = onSnapshot(evtQ, (snap) => {
+                const tbody = document.getElementById('eventsBody');
+                const table = document.getElementById('eventsTable');
+                const loading = document.getElementById('eventsLoading');
+                const empty = document.getElementById('eventsEmpty');
+                document.getElementById('statEvents').textContent = snap.size;
+                tbody.innerHTML = '';
+                if (snap.empty) {
+                    table.style.display = 'none';
+                    empty.style.display = 'block';
+                    loading.style.display = 'none';
+                    return;
+                }
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${fmtDate(d.created_at)}</td>
+                        <td>${d.event || '–'}</td>
+                        <td>${d.device || '–'}</td>
+                        <td>${d.country || '–'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                table.style.display = 'table';
+                empty.style.display = 'none';
+                loading.style.display = 'none';
+            });
+        }
+    </script>
+</body>
+</html>
